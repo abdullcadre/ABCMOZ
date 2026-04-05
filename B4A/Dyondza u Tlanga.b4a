@@ -1,0 +1,190 @@
+﻿Build1=Default,app.game
+File1=abrirCertificado.png
+File10=card2.png
+File11=card3.png
+File12=card4.png
+File13=card5.png
+File14=card6.png
+File15=card7.png
+File16=card8.png
+File17=card9.png
+File18=cert.png
+File19=clear.png
+File2=animal.bal
+File20=click.wav
+File21=config.png
+File22=draw.bal
+File23=fundoBloqueado.png
+File24=fundoGrelha.png
+File25=home.bal
+File26=letrasGrelha.bal
+File27=locked.wav
+File28=logoapp.png
+File29=logoLEma.png
+File3=Anterior.png
+File30=loser.wav
+File31=MainPage.bal
+File32=parabens.bal
+File33=parabens.png
+File34=perfil.png
+File35=pronto.png
+File36=proximo.png
+File37=redo.png
+File38=sobre.png
+File39=splash.mp3
+File4=assetPontos.png
+File40=splashcapa.png
+File41=SuperKinds-q2yor.ttf
+File42=trace.ttf
+File43=Trace-lxy0.ttf
+File44=voltar.png
+File45=win.wav
+File5=Baby Gemoy.ttf
+File6=bg.png
+File7=card_letter.bal
+File8=card1.bal
+File9=card1.png
+FileGroup1=Default Group
+FileGroup10=Default Group
+FileGroup11=Default Group
+FileGroup12=Default Group
+FileGroup13=Default Group
+FileGroup14=Default Group
+FileGroup15=Default Group
+FileGroup16=Default Group
+FileGroup17=Default Group
+FileGroup18=Default Group
+FileGroup19=Default Group
+FileGroup2=Default Group
+FileGroup20=Default Group
+FileGroup21=Default Group
+FileGroup22=Default Group
+FileGroup23=Default Group
+FileGroup24=Default Group
+FileGroup25=Default Group
+FileGroup26=Default Group
+FileGroup27=Default Group
+FileGroup28=Default Group
+FileGroup29=Default Group
+FileGroup3=Default Group
+FileGroup30=Default Group
+FileGroup31=Default Group
+FileGroup32=Default Group
+FileGroup33=Default Group
+FileGroup34=Default Group
+FileGroup35=Default Group
+FileGroup36=Default Group
+FileGroup37=Default Group
+FileGroup38=Default Group
+FileGroup39=Default Group
+FileGroup4=Default Group
+FileGroup40=Default Group
+FileGroup41=Default Group
+FileGroup42=Default Group
+FileGroup43=Default Group
+FileGroup44=Default Group
+FileGroup45=Default Group
+FileGroup5=Default Group
+FileGroup6=Default Group
+FileGroup7=Default Group
+FileGroup8=Default Group
+FileGroup9=Default Group
+Group=Default Group
+Library1=b4xpages
+Library2=core
+Library3=designerutils
+Library4=phone
+Library5=xcustomlistview
+Library6=xui views
+Library7=sql
+ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.LightTheme)~\n~'End of default text.~\n~~\n~~\n~'****** text recognition *****~\n~AddApplicationText(~\n~ <meta-data~\n~          android:name="com.google.mlkit.vision.DEPENDENCIES"~\n~          android:value="ocr" />~\n~)~\n~'**********~\n~~\n~'*********  ML kit + subject segmentation +  text recognition **********~\n~AddApplicationText(~\n~ <activity~\n~            android:name="com.google.mlkit.vision.documentscanner.internal.GmsDocumentScanningDelegateActivity"~\n~            android:exported="false"~\n~            android:screenOrientation="portrait"~\n~            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"~\n~             >~\n~        </activity>~\n~		 <provider~\n~            android:name="com.google.mlkit.common.internal.MlKitInitProvider"~\n~            android:authorities="${applicationId}.mlkitinitprovider"~\n~            android:exported="false"~\n~            android:initOrder="99" />~\n~~\n~        <service~\n~            android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService"~\n~            android:directBootAware="true"~\n~            android:exported="false"~\n~             >~\n~            <meta-data~\n~                android:name="com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar"~\n~                android:value="com.google.firebase.components.ComponentRegistrar" />~\n~			 <meta-data~\n~                android:name="com.google.firebase.components:com.google.mlkit.vision.segmentation.subject.internal.SubjectSegmentationRegistrar"~\n~                android:value="com.google.firebase.components.ComponentRegistrar" />~\n~			<meta-data~\n~                android:name="com.google.firebase.components:com.google.mlkit.vision.text.internal.TextRegistrar"~\n~                android:value="com.google.firebase.components.ComponentRegistrar" />~\n~        </service>~\n~)
+Module1=AC_Home
+Module10=Starter
+Module11=|relative|..\Utils
+Module2=AC_LetterGrid
+Module3=AC_PlayLetters
+Module4=animais
+Module5=|relative|..\ASDraw
+Module6=|relative|..\B4XMainPage
+Module7=keyboard1
+Module8=|relative|..\mTextRecognizer
+Module9=rain
+NumberOfFiles=45
+NumberOfLibraries=7
+NumberOfModules=11
+Version=13.4
+@EndOfDesignText@
+#Region  Project Attributes 
+	#ApplicationLabel: Dyondza u tlanga
+	#VersionCode: 1
+	#VersionName: 
+	'SupportedOrientations possible values: unspecified, landscape or portrait.
+	#SupportedOrientations: portrait
+	#CanInstallToExternalStorage: False
+#End Region
+
+'#BridgeLogger: True
+#AdditionalJar: com.google.android.gms:play-services-mlkit-text-recognition
+#AdditionalJar: kotlin-stdlib-1.6.10
+#AdditionalJar: androidx.arch.core:core-runtime
+#AdditionalJar: com.google.android.gms:play-services-mlkit-text-recognition-chinese
+
+#Region  Activity Attributes 
+	#FullScreen: False
+	#IncludeTitle: false
+#End Region
+
+#BridgeLogger: True
+
+Sub Process_Globals
+	Public ActionBarHomeClicked As Boolean
+End Sub
+
+Sub Globals
+
+End Sub
+
+Sub Activity_Create(FirstTime As Boolean)
+	Dim pm As B4XPagesManager
+	pm.Initialize(Activity)
+End Sub
+
+'Template version: B4A-1.01
+#Region Delegates
+
+Sub Activity_ActionBarHomeClick
+	ActionBarHomeClicked = True
+	B4XPages.Delegate.Activity_ActionBarHomeClick
+	ActionBarHomeClicked = False
+End Sub
+
+Sub Activity_KeyPress (KeyCode As Int) As Boolean
+	Return B4XPages.Delegate.Activity_KeyPress(KeyCode)
+End Sub
+
+Sub Activity_Resume
+	B4XPages.Delegate.Activity_Resume
+End Sub
+
+Sub Activity_Pause (UserClosed As Boolean)
+	B4XPages.Delegate.Activity_Pause
+End Sub
+
+Sub Activity_PermissionResult (Permission As String, Result As Boolean)
+	B4XPages.Delegate.Activity_PermissionResult(Permission, Result)
+End Sub
+
+Sub Create_Menu (Menu As Object)
+	B4XPages.Delegate.Create_Menu(Menu)
+End Sub
+
+#if Java
+public boolean _onCreateOptionsMenu(android.view.Menu menu) {
+	 processBA.raiseEvent(null, "create_menu", menu);
+	 return true;
+	
+}
+#End If
+#End Region
+
+'Program code should go into B4XMainPage and other pages.

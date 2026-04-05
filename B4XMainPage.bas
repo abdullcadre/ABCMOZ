@@ -1,0 +1,73 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=Class
+Version=9.85
+@EndOfDesignText@
+#Region Shared Files
+#CustomBuildAction: folders ready, %WINDIR%\System32\Robocopy.exe,"..\..\Shared Files" "..\Files"
+'Ctrl + click to sync files: ide://run?file=%WINDIR%\System32\Robocopy.exe&args=..\..\Shared+Files&args=..\Files&FilesSync=True
+#End Region
+
+'Ctrl + click to export as zip: ide://run?File=%B4X%\Zipper.jar&Args=%PROJECT_NAME%.zip
+
+Sub Class_Globals
+	Private Root As B4XView
+	Private xui As XUI
+	' Page Instances
+	Private HomeContainer As AC_Home
+	Private LetterGrid As AC_LetterGrid
+	Private PlayLettersController As AC_PlayLetters
+	' Media
+	Private BackgroundPlayer As MediaPlayer
+End Sub
+
+Public Sub Initialize
+	' Standard B4XPages Manager configuration
+	B4XPages.GetManager.LogEvents = True
+	B4XPages.GetManager.TransitionAnimationDuration = 0
+End Sub
+
+' This event will be called once, before the page becomes visible.
+Private Sub B4XPage_Created (Root1 As B4XView)
+	Root = Root1
+	Root.LoadLayout("MainPage")
+    
+	InitializeMedia
+	InitializeNavigationPages
+    
+	BackgroundPlayer.Play
+End Sub
+
+Private Sub InitializeMedia
+	BackgroundPlayer.Initialize2("BackgroundPlayer")
+	BackgroundPlayer.Load(File.DirAssets, "splash.mp3")
+End Sub
+
+Private Sub InitializeNavigationPages
+	' Initialize Page Objects
+	HomeContainer.Initialize
+	LetterGrid.Initialize
+	PlayLettersController.Initialize
+    
+	' Register Pages to Manager
+	B4XPages.AddPage("home", HomeContainer)
+	B4XPages.AddPage("grelhaLetras", LetterGrid)
+	B4XPages.AddPage("PlayLetters", PlayLettersController)
+End Sub
+
+' Event triggered when the splash sound finishes
+Private Sub BackgroundPlayer_Complete
+	B4XPages.ShowPage("home")
+End Sub
+
+Private Sub B4XPage_Appear
+	ApplySystemUITheme
+End Sub
+
+Private Sub ApplySystemUITheme
+	' Using Utils for System Bar styling
+	Utils.SetStatusNavBarColor(0xff2281FC, 0xff012E1E)
+	Utils.SetSystemBarsMode("dark")
+	Utils.SetSystemBarsMode("navdark")
+End Sub
