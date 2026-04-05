@@ -28,7 +28,7 @@ Sub Class_Globals
     
 	' Constants
 	Private Const ITEMS_PER_ROW As Int = 5
-	Private Const DB_NAME As String = "curio_learning.db"
+	Private Const DB_NAME As String = "curio_learning1.db"
 End Sub
 
 Public Sub Initialize As Object
@@ -66,9 +66,9 @@ Public Sub InitDatabase
     #if DEBUG
 	' File.Delete(xui.DefaultFolder, DB_NAME) ' Uncomment to reset during tests
     #end if
-    
+ 
 	If sqlAlphabet.IsInitialized = False Then
-		sqlAlphabet.Initialize(xui.DefaultFolder, DB_NAME, True)
+		sqlAlphabet.Initialize(File.DirInternal, DB_NAME, True)
 	End If
     
 	sqlAlphabet.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_alphabet (letter TEXT PRIMARY KEY, status INTEGER)")
@@ -124,8 +124,8 @@ End Sub
 
 Private Sub CreateAlphabetRow(DataMap As Map) As B4XView
 	Dim pBase As B4XView = xui.CreatePanel("")
-	Dim RowHeight As Int = 80dip
-    
+	Dim RowHeight As Int = 58dip
+    Dim size As Int=55dip
 	pBase.SetLayoutAnimated(0, 0, 0, clvAlphabet.AsView.Width, RowHeight)
 	pBase.LoadLayout("card_letter")
     
@@ -138,17 +138,18 @@ Private Sub CreateAlphabetRow(DataMap As Map) As B4XView
 		If DataMap.ContainsKey(Key) Then
 			Dim Item As Map = DataMap.Get(Key)
 			Dim Letter As String = Item.Get("letter")
-			Dim IsLocked As Boolean = Item.Get("locked")
-            
+			Dim IsLocked As Boolean = Item.Get("locked") 
 			CurrentLabel.Visible = True
 			CurrentLabel.Text = IIf(IsLocked, "", Letter)
 			CurrentLabel.Tag = IIf(IsLocked, "LOCKED", Letter)
-            
+'			Log(IsLocked)
 			Dim BmpName As String = IIf(IsLocked, "fundoBloqueado.png", "fundoGrelha.png")
-            
-			If File.Exists(File.DirAssets, BmpName) Then
-				CurrentLabel.SetBitmap(xui.LoadBitmapResize(File.DirAssets, BmpName, _
-                    CurrentLabel.Width, CurrentLabel.Height, True))
+'			Log(BmpName)
+'			Log(CurrentLabel.Width)
+'			Log(CurrentLabel.Height)
+			Log(BmpName&" - "&File.Exists(File.DirAssets, BmpName))
+			If File.Exists(File.DirAssets, BmpName) Then 
+				CurrentLabel.SetBitmap(xui.LoadBitmapResize(File.DirAssets, BmpName,size, size, True))
 			End If
 		Else
 			CurrentLabel.Visible = False

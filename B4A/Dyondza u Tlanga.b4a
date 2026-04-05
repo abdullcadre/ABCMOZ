@@ -1,4 +1,4 @@
-﻿Build1=Default,app.game
+﻿Build1=Default,eapp.game
 File1=abrirCertificado.png
 File10=card2.png
 File11=card3.png
@@ -14,7 +14,7 @@ File2=animal.bal
 File20=click.wav
 File21=config.png
 File22=draw.bal
-File23=fundoBloqueado.png
+File23=fundobloquead.png
 File24=fundoGrelha.png
 File25=home.bal
 File26=letrasGrelha.bal

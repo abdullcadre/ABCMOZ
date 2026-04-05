@@ -75,8 +75,7 @@ Private Sub UpdateDrawingCanvas
 	If ASDraw1.IsInitialized Then
 		ASDraw1.Clear
 		ASDraw1.StrokeWidth = 8dip
-		ASDraw1.setText(Letra.ToUpperCase & " " & Letra.ToLowerCase)
-        
+		ASDraw1.setText(Letra.ToUpperCase & " " & Letra.ToLowerCase) 
 		' Dynamic instruction text
 		ParticleEffect.ColorizeText(lblInstructions, _
             "Siga os pontinhos e aprenda a escrever a letra " & Letra) 
