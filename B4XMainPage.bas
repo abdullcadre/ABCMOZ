@@ -18,6 +18,7 @@ Sub Class_Globals
 	Private HomeContainer As AC_Home
 	Private LetterGrid As AC_LetterGrid
 	Private PlayLettersController As AC_PlayLetters
+	Private animals_c As animals
 	' Media
 	Private BackgroundPlayer As MediaPlayer
 End Sub
@@ -31,11 +32,9 @@ End Sub
 ' This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	Root.LoadLayout("MainPage")
-    
+	Root.LoadLayout("MainPage") 
 	InitializeMedia
-	InitializeNavigationPages
-    
+	InitializeNavigationPages 
 	BackgroundPlayer.Play
 End Sub
 
@@ -48,17 +47,18 @@ Private Sub InitializeNavigationPages
 	' Initialize Page Objects
 	HomeContainer.Initialize
 	LetterGrid.Initialize
-	PlayLettersController.Initialize
-    
+	PlayLettersController.Initialize 
+	animals_c.Initialize
 	' Register Pages to Manager
 	B4XPages.AddPage("home", HomeContainer)
-	B4XPages.AddPage("grelhaLetras", LetterGrid)
+	B4XPages.AddPageAndCreate("grelhaLetras", LetterGrid)
 	B4XPages.AddPage("PlayLetters", PlayLettersController)
+	B4XPages.AddPage("animals", animals_c)
 End Sub
 
 ' Event triggered when the splash sound finishes
 Private Sub BackgroundPlayer_Complete
-	B4XPages.ShowPage("home")
+	B4XPages.ShowPageAndRemovePreviousPages("home")
 End Sub
 
 Private Sub B4XPage_Appear
@@ -66,7 +66,6 @@ Private Sub B4XPage_Appear
 End Sub
 
 Private Sub ApplySystemUITheme
-	' Using Utils for System Bar styling
 	Utils.SetStatusNavBarColor(0xff2281FC, 0xff012E1E)
 	Utils.SetSystemBarsMode("dark")
 	Utils.SetSystemBarsMode("navdark")

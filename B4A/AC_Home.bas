@@ -28,7 +28,7 @@ Sub Class_Globals
     
 	' Constants
 	Private Const ITEMS_PER_ROW As Int = 3
-	Private Const TOTAL_GAMES As Int = 9
+	Private Const TOTAL_GAMES As Int = 9 
 End Sub
 
 Public Sub Initialize As Object
@@ -139,9 +139,19 @@ End Sub
 
 Private Sub HandleGameSelection(GameTitle As String)
 	Log("Selected: " & GameTitle)
+	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
+	
 	Select GameTitle
-		Case "Jogo 1"
-			B4XPages.ShowPage("grelhaLetras")
+		Case "Jogo 1"  
+			GridPage.CurrentCategory="ALPHABET" ' Para mostrar os números 1-20
+			GridPage.FillGrid
+			B4XPages.ShowPage("grelhaLetras") 
+		Case "Jogo 2"  
+			GridPage.CurrentCategory="NUMBERS" ' Para mostrar os números 1-20
+			GridPage.FillGrid
+			B4XPages.ShowPage("grelhaLetras") 
+		Case "Jogo 3"
+			B4XPages.ShowPage("animals")
 		Case Else
 			' Logic for other games
 			Log("Game selection logic for: " & GameTitle)

@@ -6,7 +6,7 @@ Version=10
 @EndOfDesignText@
 ' Static utility code module
 Sub Process_Globals
-	Dim xui As XUI
+	Dim xui As XUI 
 End Sub
 
 
@@ -284,6 +284,10 @@ Public Sub HexToColor(HexColor As String) As Int
 	Return res
 End Sub
   
+  
+Sub fntSuperKids(size As Int) As B4XFont
+ Return xui.CreateFont(Typeface.LoadFromAssets("SuperKinds-q2yor.ttf"), size)
+End Sub
   
  
 #If B4J
