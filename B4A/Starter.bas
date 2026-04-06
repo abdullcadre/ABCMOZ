@@ -14,7 +14,7 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 	' Database & Media
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "curio_learning_v2.db"
+	Private Const DB_NAME As String = "curio_learning_v23.db"
 End Sub
 
 Sub Service_Create
@@ -49,9 +49,21 @@ Public Sub InitDatabase
 	' Tabela unificada para Letras e Números
 	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_items (id TEXT, category TEXT, status INTEGER, PRIMARY KEY (id, category))")
 	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_items")
-	If count = 0 Then PopulateDefaultData
+If count = 0 Then PopulateDefaultData
+'Private Sub SetupDatabase
+	' Adicionamos a coluna 'vencido' (0 = não, 1 = sim)
+	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS animals (id INTEGER PRIMARY KEY, name TEXT, vencido INTEGER DEFAULT 0)")
+    
+	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals")
+	If count = 0 Then
+		Dim names As List = Array As String("GATO", "CÃO", "LEÃO", "TIGRE", "ZEBRA", "GIRAFA", "MACACO", "COELHO", _
+                                            "RATO", "PORCO", "VACA", "CAVALO", "ELEFANTE", "PATO", "GALINHA", _
+                                            "PERU", "OVELHA", "CABRA", "PEIXE", "COBRA")
+		For Each n As String In names
+			sqlCurio.ExecNonQuery2("INSERT INTO animals (name, vencido) VALUES (?, 0)", Array As Object(n))
+		Next
+	End If
 End Sub
-
 Private Sub PopulateDefaultData
 	sqlCurio.BeginTransaction
 	Try

@@ -286,9 +286,43 @@ End Sub
   
   
 Sub fntSuperKids(size As Int) As B4XFont
- Return xui.CreateFont(Typeface.LoadFromAssets("SuperKinds-q2yor.ttf"), size)
+	Return xui.CreateFont(Typeface.LoadFromAssets("SuperKinds-q2yor.ttf"), size)
 End Sub
   
+  
+ Sub GenerateLetterSalad(TargetWord As String) As List
+	Dim salad As List
+	salad.Initialize
+	
+	' 1. Adiciona as letras da palavra-chave
+	For i = 0 To TargetWord.Length - 1 
+		salad.Add(TargetWord.CharAt(i))
+	Next
+	
+	' 2. Preenche o restante com letras aleatórias até ter 15 letras
+	Dim alphabet As String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	Do While salad.Size < 15
+		Dim randomLetter As String = alphabet.CharAt(Rnd(0, alphabet.Length))
+		' Opcional: Evitar letras repetidas que já estão na salada
+		If salad.IndexOf(randomLetter) = -1 Then
+			salad.Add(randomLetter)
+		End If
+	Loop
+	
+	' 3. Embaralha as 15 letras
+	Dim shuffled As List
+	shuffled.Initialize
+	Do While salad.Size > 0
+		Dim index As Int = Rnd(0, salad.Size)
+		shuffled.Add(salad.Get(index))
+		salad.RemoveAt(index)
+	Loop
+	
+	' 4. Adiciona obrigatoriamente o "Canc" na posição 16 (fim)
+	shuffled.Add("Canc")
+	
+	Return shuffled
+End Sub
  
 #If B4J
 #if Java

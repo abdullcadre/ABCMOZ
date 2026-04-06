@@ -5,77 +5,146 @@ Type=Class
 Version=13.4
 @EndOfDesignText@
 Sub Class_Globals
-	Private Root As B4XView 'ignore
-	Private xui As XUI 'ignore
-'	Private AC_WordGameView1 As AC_WordGameView
+	Private Root As B4XView
+	Private xui As XUI
 	Private SD_Keyboard1 As SD_Keyboard
-'	Private EditText1 As B4XView
-	Private AC_WordGameView1 As AC_WordGameView
-	Dim rain_effect As rain
+	Private AC_WordGameView1 As AC_WordGameView ' Nome da nossa classe customizada
+	Private rain_effect As rain
+	
+	' UI Elements
+	Private imgAnimal As B4XView
+	Private lblProgresso As B4XView ' Opcional: Para mostrar 1/20
+	 
+	' Database & Logic
+'	Private sql As SQL
+	Private availableIDs As List
+	Private currentAnimalName As String
+	Private hiddenInput As EditText
 End Sub
 
-'You can add more parameters here.
 Public Sub Initialize As Object
 	Return Me
 End Sub
 
-'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	'load the layout to Root
 	Root.LoadLayout("animal") 
+	ResetAvailableAnimals
+	' 2. Configura o Rain Effect e Teclado
 	rain_effect.Initialize(Root)
-	SD_Keyboard1.SpecialKeyFont=xui.CreateMaterialIcons(16)
-	AC_WordGameView1.SetWord("GATO")
-	' 1. Inicializa o Teclado e as Teclas
-	Dim Ck As CustomKey
-	Ck.Initialize
-	Ck.AddSimpleCharToNewRow(Regex.Split(",","Q,W,E,R,T,Y,U,I,O,P"))
-	Ck.AddSimpleCharToNewRow(Regex.Split(",","A,S,D,F,G,H,J,K,L"))
-	' Importante: "Canc" deve ser tratado no evento DigitSpecialKey
-	Ck.AddSimpleCharToNewRow(Regex.Split(",","Z,X,C,V,B,N,M,Canc"))
-	' No Sub Class_Globals, adicione:
-	Private hiddenInput As EditText
-	' No Sub DesignerCreateView, adicione no final:
+	SD_Keyboard1.SpecialKeyFont = xui.CreateMaterialIcons(16)  
+	' 3. Setup do Input Invisível (Âncora para o SD_Keyboard)
 	hiddenInput.Initialize("HiddenInput")
-	Dim xHidden As B4XView = hiddenInput
-	xHidden.Visible = False ' Fica invisível
-	Root.AddView(xHidden, 0, 0, 10dip, 10dip) ' Adicionado ao painel mas escondido
-	SD_Keyboard1.SetKeyboard(xHidden,"TextField2",Ck,False,xHidden)
+	Root.AddView(hiddenInput, 0, 0, 10dip, 10dip)
+	hiddenInput.Visible = False 
+	' 4. Inicia o Jogo
+	LoadNextAnimal
+End Sub
+ 
+Private Sub ResetAvailableAnimals
+	availableIDs.Initialize
+	' Só busca animais que o utilizador ainda não acertou
+	Dim rs As ResultSet = Starter.sqlCurio.ExecQuery("SELECT id FROM animals WHERE vencido = 0")
+	Do While rs.NextRow
+		availableIDs.Add(rs.GetInt("id"))
+	Loop
+	rs.Close
+    
+	' Atualiza o label de pontuação (Ex: 5/20)
+	UpdateScoreLabel
 End Sub
 
-' No evento do dígito (Letras)
-Private Sub SD_Keyboard1_Digit(Key As String)
-	' 1. Limpeza básica (remover espaços se existirem)
-	Dim CleanKey As String = Key.Trim
-'	Log("CleanKey: "&CleanKey)
-	' 2. Se for vazio, não fazemos nada (ou tratamos como backspace se o teclado enviar vazio no delete)
-	If CleanKey = "" Then 
-		Log("here")
+Private Sub UpdateScoreLabel
+	Dim total As Int = Starter.sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals")
+	Dim feitos As Int = Starter.sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals WHERE vencido = 1")
+	lblProgresso.Text = feitos & " / " & total
+End Sub
+Private Sub LoadNextAnimal
+	If availableIDs.Size = 0 Then
+		Log("Ciclo completo! Reiniciando...")
+		ResetAvailableAnimals
 	End If
-'	Log(IsLetter(CleanKey))
-	' 3. Validação: Só processa se for uma letra
+	
+	' Sorteio Aleatório
+	Dim listIndex As Int = Rnd(0, availableIDs.Size)
+	Dim animalID As Int = availableIDs.Get(listIndex)
+	
+	currentAnimalName = Starter.sqlCurio.ExecQuerySingleResult2("SELECT name FROM animals WHERE id = ?", Array As String(animalID))
+	availableIDs.RemoveAt(listIndex)
+	
+	UpdateGameUI(currentAnimalName)
+End Sub
+
+' --- INTERFACE E TECLADO ---
+
+Private Sub UpdateGameUI(AnimalName As String)
+	Log("AnimalName: "&AnimalName)
+	' 1. Configura a WordView (AC_WordInputRow)
+	AC_WordGameView1.ClearAll
+	AC_WordGameView1.SetWord(AnimalName) 
+	' 2. Carrega a Imagem (Deve existir no DirAssets como gato.png, cão.png, etc)
+	Try
+		' Usamos ToLowerCase para compatibilidade de ficheiros no Android
+'		Dim fileName As String = AnimalName.ToLowerCase & ".png"
+		Dim fileName As String = "card4.png"
+		imgAnimal.SetBitmap(xui.LoadBitmapResize(File.DirAssets, fileName, imgAnimal.Width, imgAnimal.Height, True))
+	Catch
+		Log("Erro: Imagem não encontrada para " & AnimalName)
+	End Try
+
+	' 3. Gera o Teclado Salada 4x4
+	Dim Ck As CustomKey
+	Ck.Initialize
+	' A função Utils deve estar no seu módulo de ferramentas
+	Dim MyLetters As List = Utils.GenerateLetterSalad(AnimalName)
+	
+	For i = 0 To 15 Step 4
+		Dim Row(4) As String
+		For j = 0 To 3
+'			Log(Row(j))
+			Row(j) = MyLetters.Get(i + j)
+		
+		Next
+		Ck.AddSimpleCharToNewRow(Row)
+	Next
+	SD_Keyboard1.SetKeyboard(hiddenInput, "TextField2", Ck, True, hiddenInput)
+	SD_Keyboard1.ShifOn(True)'(hiddenInput, "TextField2", Ck, True, hiddenInput)
+End Sub
+
+' --- EVENTOS ---
+
+Private Sub SD_Keyboard1_Digit(Key As String)
+	SD_Keyboard1.ShifOn(True)
+	Dim CleanKey As String = Key.Trim
+'	Log(CleanKey)
 	If IsLetter(CleanKey) Then
-		AC_WordGameView1.AddChar(CleanKey)	 
-	Else
+		AC_WordGameView1.AddChar(CleanKey)
+	Else If CleanKey = "" Then
 		AC_WordGameView1.Backspace
 	End If
+	
 End Sub
  
 Sub IsLetter (c As String) As Boolean
-	Dim pattern As String = "\p{L}+"
-	Return Regex.IsMatch( pattern, c)
+	' Aceita qualquer letra, incluindo acentuadas (Ã, É, etc)
+	Return Regex.IsMatch("\p{L}", c)
 End Sub
-'
- ' Este evento é disparado automaticamente pela classe quando a última letra é inserida
+ 
 Sub AC_WordGameView1_Finished (FullWord As String, Success As Boolean)
 	If Success Then
-		Log("Excelente! Palavra correta: " & FullWord)
-		rain_effect.Celebrate(rain_effect.MODE_EXPLOSION)
-		' Aqui pode carregar o próximo nível ou mostrar um som de vitória
+		Log("Sucesso: " & FullWord) 
+		' 1. Marcar como vencido no SQLite para nunca mais aparecer
+		Starter.sqlCurio.ExecNonQuery2("UPDATE animals SET vencido = 1 WHERE name = ?", Array As Object(FullWord)) 
+		' 2. Efeito visual e som
+		rain_effect.Celebrate(rain_effect.MODE_EXPLOSION) 
+		' 3. Atualiza a pontuação na tela
+		UpdateScoreLabel 
+		' 4. Espera e carrega o próximo
+		Sleep(2000)
+		LoadNextAnimal
 	Else
-		AC_WordGameView1.Shake 
-		Sleep(500)
+		AC_WordGameView1.Shake
 		AC_WordGameView1.ClearAll
+		Sleep(500)
 	End If
 End Sub
