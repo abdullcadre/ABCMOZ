@@ -7,6 +7,7 @@ Version=10
 ' Static utility code module
 Sub Process_Globals
 	Dim xui As XUI 
+
 End Sub
 
 
@@ -284,11 +285,11 @@ Public Sub HexToColor(HexColor As String) As Int
 	Return res
 End Sub
   
-  
-Sub fntSuperKids(size As Int) As B4XFont
-	Return xui.CreateFont(Typeface.LoadFromAssets("SuperKinds-q2yor.ttf"), size)
-End Sub
-  
+'  
+'Sub fntSuperKids(size As Int) As B4XFont
+'	Return xui.CreateFont(Typeface.LoadFromAssets("SuperKinds-q2yor.ttf"), size)
+'End Sub
+'  
   
  Sub GenerateLetterSalad(TargetWord As String) As List
 	Dim salad As List
@@ -320,9 +321,105 @@ End Sub
 	
 	' 4. Adiciona obrigatoriamente o "Canc" na posição 16 (fim)
 	shuffled.Add("Canc")
-	
+	shuffled.Add("ShiftLock")
 	Return shuffled
 End Sub
+ 
+ 'autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+'Description: Removes accents and special characters from a string for file naming.
+ Sub NormalizeFileName(Text As String) As String
+	Dim res As String = Text.ToLowerCase
+    
+	' Mapeamento de caracteres comuns em Português
+	Dim replacements As Map = CreateMap( _
+        "á": "a", "à": "a", "â": "a", "ã": "a", _
+        "é": "e", "ê": "e", _
+        "í": "i", _
+        "ó": "o", "ô": "o", "õ": "o", _
+        "ú": "u", "ü": "u", _
+        "ç": "c")
+    
+	For Each key As String In replacements.Keys
+		res = res.Replace(key, replacements.Get(key))
+	Next
+    
+	' Remove espaços ou caracteres que não sejam letras/números (opcional)
+	res = Regex.Replace("[^a-z0-9]", res, "")
+    
+	Return res
+End Sub
+
+ ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 06/04/2026
+' Version: 1.0.0
+' Description: Converts an animal name into its corresponding emoji representation.
+
+#Region Logic
+Public Sub GetAnimalEmoji(AnimalName As String) As String
+	Dim Emoji As String
+	
+	Select AnimalName.ToUpperCase
+		Case "GATO"
+			Emoji = "🐱"
+		Case "CÃO"
+			Emoji = "🐶"
+		Case "LEÃO"
+			Emoji = "🦁"
+		Case "TIGRE"
+			Emoji = "🐯"
+		Case "ZEBRA"
+			Emoji = "🦓"
+		Case "GIRAFA"
+			Emoji = "🦒"
+		Case "MACACO"
+			Emoji = "🐒"
+		Case "COELHO"
+			Emoji = "🐰"
+		Case "RATO"
+			Emoji = "🐭"
+		Case "PORCO"
+			Emoji = "🐷"
+		Case "VACA"
+			Emoji = "🐮"
+		Case "CAVALO"
+			Emoji = "🐴"
+		Case "ELEFANTE"
+			Emoji = "🐘"
+		Case "PATO"
+			Emoji = "🦆"
+		Case "GALINHA"
+			Emoji = "🐔"
+		Case "PERU"
+			Emoji = "🦃"
+		Case "OVELHA"
+			Emoji = "🐑"
+		Case "CABRA"
+			Emoji = "🐐"
+		Case "PEIXE"
+			Emoji = "🐟"
+		Case "COBRA"
+			Emoji = "🐍"
+		Case Else
+			Emoji = "❓"
+	End Select
+	
+	Return Emoji
+End Sub
+'
+'Private Sub RefreshScoreDisplay(ShowEffect As Boolean, lblScore As Label, parent As B4XView)
+'	Try 
+'		Dim rain_effect As rain
+'		rain_effect.Initialize(parent)
+'		Dim completed As Int = Starter.sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals WHERE vencido = 1")
+'		If lblScore.IsInitialized Then lblScore.Text = completed
+'		If ShowEffect Then
+'			If lblScore.IsInitialized Then rain_effect.Celebrate2("+1", lblScore)
+'		End If
+'	Catch
+'		Log("Error updating score: " & LastException.Message)
+'	End Try
+'End Sub
+#End Region
  
 #If B4J
 #if Java

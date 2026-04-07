@@ -19,8 +19,10 @@ Sub Class_Globals
 	Private LetterGrid As AC_LetterGrid
 	Private PlayLettersController As AC_PlayLetters
 	Private animals_c As animals
+	Private vitoryscreen As ShowVictoryScreen
 	' Media
 	Private BackgroundPlayer As MediaPlayer
+'	Private svg1 As svg
 End Sub
 
 Public Sub Initialize
@@ -36,7 +38,19 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	InitializeMedia
 	InitializeNavigationPages 
 	BackgroundPlayer.Play
+	
+'	svg1.LoadSVGAsset("mz.svg")
 End Sub
+
+
+'No seu Activity ou B4XMainPage
+Sub Button1_Click
+
+End Sub
+
+'Sub HighlightProvince
+'	svg1.StartBlink("Inhambane")
+'End Sub
 
 Private Sub InitializeMedia
 	BackgroundPlayer.Initialize2("BackgroundPlayer")
@@ -48,17 +62,20 @@ Private Sub InitializeNavigationPages
 	HomeContainer.Initialize
 	LetterGrid.Initialize
 	PlayLettersController.Initialize 
+	vitoryscreen.Initialize
 	animals_c.Initialize
 	' Register Pages to Manager
 	B4XPages.AddPage("home", HomeContainer)
 	B4XPages.AddPageAndCreate("grelhaLetras", LetterGrid)
 	B4XPages.AddPage("PlayLetters", PlayLettersController)
 	B4XPages.AddPage("animals", animals_c)
+	B4XPages.AddPage("vitoryscreen", vitoryscreen)
 End Sub
 
 ' Event triggered when the splash sound finishes
 Private Sub BackgroundPlayer_Complete
-	B4XPages.ShowPageAndRemovePreviousPages("home")
+	B4XPages.ShowPageAndRemovePreviousPages("home") 
+'	svg1.LoadSVGAsset("mz.svg") 
 End Sub
 
 Private Sub B4XPage_Appear
@@ -70,3 +87,16 @@ Private Sub ApplySystemUITheme
 	Utils.SetSystemBarsMode("dark")
 	Utils.SetSystemBarsMode("navdark")
 End Sub
+
+ 
+
+' Evento disparado quando clicas em uma província
+Sub svg1_Click (ProvinceId As String)
+	Log("Província selecionada: " & ProvinceId) 
+	' Para o blink anterior (se houver) e inicia no novo alvo
+'	svg1.StopBlink
+'	svg1.StartBlink(ProvinceId) 
+'	' Exemplo: Mudar a borda (risca) da província clicada para Preto e mais grossa
+'	svg1.SetProvinceStroke(ProvinceId, "#000000", "3px")
+End Sub
+ 

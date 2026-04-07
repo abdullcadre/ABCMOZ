@@ -14,7 +14,7 @@ Sub Process_Globals
 	'These variables can be accessed from all modules.
 	' Database & Media
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "curio_learning_v23.db"
+	Private Const DB_NAME As String = "curio_learning1.db"
 End Sub
 
 Sub Service_Create
@@ -57,9 +57,12 @@ If count = 0 Then PopulateDefaultData
 	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals")
 	If count = 0 Then
 		Dim names As List = Array As String("GATO", "CÃO", "LEÃO", "TIGRE", "ZEBRA", "GIRAFA", "MACACO", "COELHO", _
-                                            "RATO", "PORCO", "VACA", "CAVALO", "ELEFANTE", "PATO", "GALINHA", _
+                                            "RATO", "VACA", "CAVALO", "ELEFANTE", "PATO", "GALINHA", _
                                             "PERU", "OVELHA", "CABRA", "PEIXE", "COBRA")
-		For Each n As String In names
+											
+											
+		Dim namesTest As List = Array As String("GATO", "CÃO", "LEÃO")
+		For Each n As String In namesTest
 			sqlCurio.ExecNonQuery2("INSERT INTO animals (name, vencido) VALUES (?, 0)", Array As Object(n))
 		Next
 	End If
@@ -92,7 +95,5 @@ End Sub
 
 Public Sub GetTotalPoints(Category As String) As Int
 	Dim query As String = "SELECT count(*) FROM tbl_items WHERE status = 0  AND category = '"&Category&"'"
-	Log(query)
-	Log(sqlCurio.ExecQuerySingleResult(query))
 	Return sqlCurio.ExecQuerySingleResult(query)
 End Sub

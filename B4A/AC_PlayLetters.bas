@@ -54,13 +54,15 @@ End Sub
 Public Sub OpenGame
 	Root.RemoveAllViews
 	Root.LoadLayout("draw")
-	UpdatePointsDisplay
+	UpdatePointsDisplay(False)
 	UpdateDrawingCanvas
 End Sub
 
-Private Sub UpdatePointsDisplay 
-'	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
-	lblScore.Text = Starter.GetTotalPoints(GameMode)
+Private Sub UpdatePointsDisplay (ShowEffect As Boolean) 
+	lblScore.Text = Starter.GetTotalPoints(GameMode) 
+	If ShowEffect Then
+		If lblScore.IsInitialized Then ParticleEffect.Celebrate2("+1", lblScore)
+	End If
 End Sub
 
 Private Sub UpdateDrawingCanvas
@@ -97,10 +99,11 @@ Private Sub HandleSuccess
 		' Desbloqueia o próximo e atualiza os pontos
 		GridPage.UnlockItem(NextItem)
 		CurrentItem = NextItem
-		UpdatePointsDisplay
+		UpdatePointsDisplay(True)
 		UpdateDrawingCanvas
 	Else
-		ShowVictoryScreen
+'		ShowVictoryScreen
+		B4XPages.ShowPageAndRemovePreviousPages("vitoryscreen")
 	End If
 End Sub
 
@@ -118,11 +121,11 @@ Private Sub GetNextInSequence(Current As String) As String
 	End If
 End Sub
 
-Private Sub ShowVictoryScreen
-	Root.RemoveAllViews
-	Root.LoadLayout("parabens")
-	ParticleEffect.Celebrate(ParticleEffect.MODE_RAIN)
-End Sub
+'Private Sub ShowVictoryScreen
+'	Root.RemoveAllViews
+'	Root.LoadLayout("parabens")
+'	ParticleEffect.Celebrate(ParticleEffect.MODE_RAIN)
+'End Sub
 
 ' ==========================================================
 ' Event Handlers

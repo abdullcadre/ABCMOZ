@@ -84,7 +84,7 @@ Private Sub CreateCells
         
 		xlbl.TextColor = mTextColor
 		xlbl.SetTextAlignment("CENTER", "CENTER")
-		xlbl.Font = xui.CreateDefaultBoldFont(20)
+		xlbl.Font = xui.CreateDefaultBoldFont(22)
 		xlbl.Tag = i
 		
 		' Desenha o estado inicial

@@ -138,9 +138,8 @@ Private Sub PlayFeedback
 End Sub
 
 Private Sub HandleGameSelection(GameTitle As String)
-	Log("Selected: " & GameTitle)
-	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
-	
+'	Log("Selected: " & GameTitle)
+	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras") 
 	Select GameTitle
 		Case "Jogo 1"  
 			GridPage.CurrentCategory="ALPHABET" ' Para mostrar os números 1-20
@@ -150,7 +149,7 @@ Private Sub HandleGameSelection(GameTitle As String)
 			GridPage.CurrentCategory="NUMBERS" ' Para mostrar os números 1-20
 			GridPage.FillGrid
 			B4XPages.ShowPage("grelhaLetras") 
-		Case "Jogo 3"
+		Case "Jogo 5"
 			B4XPages.ShowPage("animals")
 		Case Else
 			' Logic for other games
