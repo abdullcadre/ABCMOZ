@@ -22,6 +22,7 @@ Sub Class_Globals
 	Private vitoryscreen As ShowVictoryScreen 
 '	Private ChoiceChallenge_C As ChoiceChallenge
 	Private GameEngine_c As GameEngine
+	Private Panel2 As Panel
 End Sub
 
 Public Sub Initialize
@@ -35,7 +36,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("MainPage") 
 	InitializeNavigationPages 
-	Utils.PlayFeedback(Me,"splash.mp3")
+	Utils.PlayFeedback(Me,"splash.mp3")  
 End Sub
 
 
@@ -62,7 +63,7 @@ End Sub
 
 ' Event triggered when the splash sound finishes
 Private Sub MP_Complete
-	B4XPages.ShowPageAndRemovePreviousPages("home") 
+	B4XPages.ShowPageAndRemovePreviousPages("home")
 '	svg1.LoadSVGAsset("mz.svg") 
 End Sub
 

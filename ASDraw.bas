@@ -50,7 +50,7 @@ V1.10
 Sub Class_Globals
 	Private mEventName As String 'ignore
 	Private mCallBack As Object 'ignore
-	public mBase As B4XView 'ignore
+	Public mBase As B4XView 'ignore
 	Private xui As XUI 'ignore
 	
 	Private xpnl_base As B4XView
