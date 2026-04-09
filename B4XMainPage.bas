@@ -17,12 +17,11 @@ Sub Class_Globals
 	' Page Instances
 	Private HomeContainer As AC_Home
 	Private LetterGrid As AC_LetterGrid
-	Private PlayLettersController As AC_PlayLetters
-	Private animals_c As animals
-	Private vitoryscreen As ShowVictoryScreen
-	' Media
-	Private BackgroundPlayer As MediaPlayer
-'	Private svg1 As svg
+'	Private TraceChallenge_c As TraceChallenge
+'	Private SpellingChallenge_C As SpellingChallenge
+	Private vitoryscreen As ShowVictoryScreen 
+'	Private ChoiceChallenge_C As ChoiceChallenge
+	Private GameEngine_c As GameEngine
 End Sub
 
 Public Sub Initialize
@@ -35,45 +34,34 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("MainPage") 
-	InitializeMedia
 	InitializeNavigationPages 
-	BackgroundPlayer.Play
-	
-'	svg1.LoadSVGAsset("mz.svg")
+	Utils.PlayFeedback(Me,"splash.mp3")
 End Sub
 
 
-'No seu Activity ou B4XMainPage
-Sub Button1_Click
-
-End Sub
-
-'Sub HighlightProvince
-'	svg1.StartBlink("Inhambane")
-'End Sub
-
-Private Sub InitializeMedia
-	BackgroundPlayer.Initialize2("BackgroundPlayer")
-	BackgroundPlayer.Load(File.DirAssets, "splash.mp3")
-End Sub
+ 
 
 Private Sub InitializeNavigationPages
 	' Initialize Page Objects
 	HomeContainer.Initialize
+	GameEngine_c.Initialize
 	LetterGrid.Initialize
-	PlayLettersController.Initialize 
+'	TraceChallenge_c.Initialize
 	vitoryscreen.Initialize
-	animals_c.Initialize
+'	SpellingChallenge_C.Initialize
+'	ChoiceChallenge_C.Initialize
 	' Register Pages to Manager
+	B4XPages.AddPageAndCreate("GameEngine", GameEngine_c)
 	B4XPages.AddPage("home", HomeContainer)
 	B4XPages.AddPageAndCreate("grelhaLetras", LetterGrid)
-	B4XPages.AddPage("PlayLetters", PlayLettersController)
-	B4XPages.AddPage("animals", animals_c)
+'	B4XPages.AddPage("PlayLetters", TraceChallenge_c)
+'	B4XPages.AddPageAndCreate("SpellingChallenge", SpellingChallenge_C)
 	B4XPages.AddPage("vitoryscreen", vitoryscreen)
+'	B4XPages.AddPageAndCreate("ChoiceChallenge", ChoiceChallenge_C)
 End Sub
 
 ' Event triggered when the splash sound finishes
-Private Sub BackgroundPlayer_Complete
+Private Sub MP_Complete
 	B4XPages.ShowPageAndRemovePreviousPages("home") 
 '	svg1.LoadSVGAsset("mz.svg") 
 End Sub
@@ -86,17 +74,4 @@ Private Sub ApplySystemUITheme
 	Utils.SetStatusNavBarColor(0xff2281FC, 0xff012E1E)
 	Utils.SetSystemBarsMode("dark")
 	Utils.SetSystemBarsMode("navdark")
-End Sub
-
- 
-
-' Evento disparado quando clicas em uma província
-Sub svg1_Click (ProvinceId As String)
-	Log("Província selecionada: " & ProvinceId) 
-	' Para o blink anterior (se houver) e inicia no novo alvo
-'	svg1.StopBlink
-'	svg1.StartBlink(ProvinceId) 
-'	' Exemplo: Mudar a borda (risca) da província clicada para Preto e mais grossa
-'	svg1.SetProvinceStroke(ProvinceId, "#000000", "3px")
-End Sub
- 
+End Sub 

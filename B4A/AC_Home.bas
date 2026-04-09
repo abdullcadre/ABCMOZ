@@ -24,7 +24,7 @@ Sub Class_Globals
 	Private ImageView1, ImageView2, ImageView3 As B4XView
     
 	' Media
-	Private ClickSound As MediaPlayer
+'	Private ClickSound As MediaPlayer
     
 	' Constants
 	Private Const ITEMS_PER_ROW As Int = 3
@@ -38,7 +38,7 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("home") 
-	InitializeAudio
+'	InitializeAudio
 	FillGameList
 End Sub
 
@@ -50,10 +50,7 @@ End Sub
 ' Initialization & Setup
 ' ==========================================================
 
-Private Sub InitializeAudio
-	ClickSound.Initialize2("ClickSound")
-	ClickSound.Load(File.DirAssets, "click.wav")
-End Sub
+
 
 Private Sub ApplyTheme
 	Utils.SetStatusNavBarColor(0xff4AB5FD, 0xff237843)
@@ -74,14 +71,9 @@ Private Sub FillGameList
         
 		' Build a map for the current row (up to 3 items)
 		For j = 0 To ITEMS_PER_ROW - 1
-			Dim GameIndex As Int = i + j
-            
+			Dim GameIndex As Int = i + j 
 			If GameIndex <= TOTAL_GAMES Then
-				Dim ItemData As Map = CreateItemMap( _
-                    "card" & GameIndex & ".png", _
-                    "Jogo " & GameIndex, _
-                    "6 jogos", _
-                    0xffF4E9F2)
+				Dim ItemData As Map = CreateItemMap("card" & GameIndex & ".png","Jogo " & GameIndex, "6 jogos", 0xffF4E9F2)
                 
 				RowData.Put("item" & j, ItemData)
 			End If
@@ -132,39 +124,125 @@ End Sub
 ' ==========================================================
 ' Events & Navigation
 ' ==========================================================
-
-Private Sub PlayFeedback
-	ClickSound.Play
-End Sub
-
+ 
 Private Sub HandleGameSelection(GameTitle As String)
-'	Log("Selected: " & GameTitle)
-	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras") 
+	' Referências das páginas
+	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
+	Dim Engine As GameEngine = B4XPages.GetPage("GameEngine") ' Usando a sua nova Engine
+    
+	Log("Selected Game: " & GameTitle)
+    
 	Select GameTitle
-		Case "Jogo 1"  
-			GridPage.CurrentCategory="ALPHABET" ' Para mostrar os números 1-20
+		Case "Jogo 1" ' 1. Abre grelha (Números 1-20)
+			GridPage.CurrentCategory = "ALPHABET"
 			GridPage.FillGrid
-			B4XPages.ShowPage("grelhaLetras") 
-		Case "Jogo 2"  
-			GridPage.CurrentCategory="NUMBERS" ' Para mostrar os números 1-20
+			B4XPages.ShowPage("grelhaLetras")
+
+		Case "Jogo 2" ' 2. Abre grelha (Alfabeto A-Z)
+			GridPage.CurrentCategory = "NUMBERS"
 			GridPage.FillGrid
-			B4XPages.ShowPage("grelhaLetras") 
-		Case "Jogo 5"
-			B4XPages.ShowPage("animals")
+			B4XPages.ShowPage("grelhaLetras")
+
+		Case "Jogo 3" ' 3. Frutas (Usando a Engine Universal)
+			Engine.SetupGame("FRUITS", "CHOICE","") ' Ou "CHOICE", como preferir
+			Engine.openGame
+			B4XPages.ShowPage("GameEngine")
+
+		Case "Jogo 4" ' 4. Formas (Shapes)
+			Engine.SetupGame("SHAPES", "CHOICE","")
+			Engine.openGame
+			B4XPages.ShowPage("GameEngine")
+
+		Case "Jogo 5" ' 5. Animais
+			Engine.SetupGame("ANIMALS", "SPELLING","")
+			Engine.openGame
+			B4XPages.ShowPage("GameEngine")
+            
+		Case "Jogo 6" ' Símbolos Nacionais
+			Engine.SetupGame("NATIONAL_SYMBOLS", "CHOICE","")
+			Engine.openGame
+			B4XPages.ShowPage("GameEngine")
+
 		Case Else
-			' Logic for other games
-			Log("Game selection logic for: " & GameTitle)
+			Log("Nenhuma ação definida para: " & GameTitle)
 	End Select
 End Sub
+
+'Private Sub HandleGameSelection(GameTitle As String)
+''	Log("Selected: " & GameTitle)
+'	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras") 
+'	Log("Game " & GameTitle)
+'	Select GameTitle 
+'		Case "Jogo 1"  
+'			GridPage.CurrentCategory="ALPHABET" ' Para mostrar os números 1-20
+'			GridPage.FillGrid
+'			B4XPages.ShowPage("grelhaLetras") 
+'		Case "Jogo 2"  
+'			GridPage.CurrentCategory="NUMBERS" ' Para mostrar os números 1-20
+'			GridPage.FillGrid
+'			B4XPages.ShowPage("grelhaLetras") 
+'		Case "Jogo 1" 
+''			' Obtém a referência da classe de lógica
+''			Dim pg As SpellingChallenge = B4XPages.GetPage("SpellingChallenge")
+''			pg.SetCategory("ANIMALS") 
+''			pg.openGame 
+''			B4XPages.ShowPage("SpellingChallenge")
+'
+'
+'			' 1. Pega a instância da página
+'			Dim pg1 As test = B4XPages.GetPage("test")
+'    
+'			' 2. Configura a Categoria e o Modo desejado
+'			' Opções de Modo: "KEYBOARD", "TRACE" ou "CHOICE"
+'			pg1.SetupGame("NUMBERS", "TRACE")
+''			Engine: Iniciar ANIMALS em modo CHOICE
+'			' 3. Prepara o jogo (carrega layout e banco)
+''			Engine: Iniciar NUMBERS em modo TRACE
+'			pg1.openGame
+'    
+'			' 4. Mostra a página
+'			B4XPages.ShowPage("test")
+'		Case "Jogo 3" 
+'			Dim pg As SpellingChallenge = B4XPages.GetPage("SpellingChallenge")
+'			pg.SetCategory("FRUITS")
+'			pg.openGame 
+'			B4XPages.ShowPage("SpellingChallenge")
+'		Case "Jogo 4"
+'			Dim pg As SpellingChallenge = B4XPages.GetPage("SpellingChallenge")
+'			pg.SetCategory("SHAPES")
+'			pg.openGame
+'			B4XPages.ShowPage("animals") 
+'		Case "Jogo 6"
+'			Log("HERE")
+''			Dim pg1 As ChoiceChallenge = B4XPages.GetPage("ChoiceChallenge")
+''			pg1.SetCategory("NATIONAL_SYMBOLS")
+''			pg1.SetCategory("NATIONAL_SYMBOLS")
+''			B4XPages.ShowPage("ChoiceChallenge")
+'			
+'			
+'			' Obtém a página pelo nome da classe
+'			Dim ChoiceChallengePage As ChoiceChallenge = B4XPages.GetPage("ChoiceChallenge")
+'    
+'			' Configura a categoria (Ex: Símbolos Nacionais)
+'			ChoiceChallengePage.SetCategory("NATIONAL_SYMBOLS") 
+'			' Prepara o banco e a UI (conforme o padrão da classe animals)
+'			ChoiceChallengePage.openGame 
+'			' Exibe a página
+'			B4XPages.ShowPage("ChoiceChallenge")
+'		Case Else
+'			' Logic for other games
+'			Log("Game " & GameTitle)
+'	End Select
+'End Sub
+
 
 ' UI Event Handlers
 Private Sub game_Click
 	Dim View As B4XView = Sender
-	PlayFeedback
+	Utils.PlayFeedback(Me,"click.wav")
 	HandleGameSelection(View.Tag)
 End Sub
 
 Private Sub bottommenu_Click
-	PlayFeedback
-	' Handle menu navigation
+	Utils.PlayFeedback(Me,"click.wav")
 End Sub

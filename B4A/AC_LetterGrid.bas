@@ -4,22 +4,21 @@ ModulesStructureVersion=1
 Type=Class
 Version=13.4
 @EndOfDesignText@
-' ==========================================================
+' ############################################################
 ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-' Date: 05/04/2026
-' Version: 1.6.0
+' Date: 08/04/2026
+' Version: 1.7.0
 ' Description: Optimized Grid for Alphabet and Numbers. 
-'              Uses Bitmap Caching to prevent lag during FillGrid.
-' ==========================================================
+' Uses Bitmap Caching and unified database structure (tbl_content).
+' ############################################################
 
 Sub Class_Globals
-	Private Root As B4XView 'ignore
-	Private xui As XUI 'ignore
+	Private Root As B4XView
+	Private xui As XUI
     
 	' UI Components
 	Private clvAlphabet As CustomListView
-	Private Label1, Label2, Label3, Label4, Label5 As B4XView
-	Private GameSound As MediaPlayer
+	Private Label1, Label2, Label3, Label4, Label5 As B4XView 
     
 	' Constants
 	Private Const ITEMS_PER_ROW As Int = 5
@@ -27,7 +26,7 @@ Sub Class_Globals
 	' State
 	Public CurrentCategory As String = "ALPHABET"
     
-	' CACHE DE BITMAPS (O segredo da performance)
+	' BITMAP CACHE (Performance boost)
 	Private bmpLocked As B4XBitmap
 	Private bmpUnlocked As B4XBitmap
 End Sub
@@ -39,17 +38,20 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("letrasGrelha")
-	InitializeResources
-	PreloadBitmaps ' Carrega as imagens na memória uma única vez
+	PreloadBitmaps
 End Sub
 
-' ==========================================================
-' Optimization: Pre-loading
-' ==========================================================
+Private Sub B4XPage_Appear
+	' Refresh grid every time we return to this page
+'	FillGrid
+End Sub
+
+' ############################################################
+' OPTIMIZATION: PRE-LOADING
+' ############################################################
 
 Private Sub PreloadBitmaps
-	' Carregamos e redimensionamos apenas UMA VEZ para a memória
-	' Isso evita que o app leia o arquivo do disco 50 vezes no loop
+	' Prevents disk I/O lag during list scrolling
 	Dim size As Int = 55dip
 	If File.Exists(File.DirAssets, "fundobloquead.png") Then
 		bmpLocked = xui.LoadBitmapResize(File.DirAssets, "fundobloquead.png", size, size, True)
@@ -59,14 +61,10 @@ Private Sub PreloadBitmaps
 		bmpUnlocked = xui.LoadBitmapResize(File.DirAssets, "fundogrelha.png", size, size, True)
 	End If
 End Sub
-
-Private Sub InitializeResources
-	If GameSound.IsInitialized = False Then GameSound.Initialize2("GameSound")
-End Sub
-
-' ==========================================================
-' Grid Logic (Optimized)
-' ==========================================================
+ 
+' ############################################################
+' GRID LOGIC (OPTIMIZED)
+' ############################################################
 
 Public Sub SetCategory(Category As String)
 	CurrentCategory = Category.ToUpperCase
@@ -75,16 +73,19 @@ End Sub
 Sub FillGrid
 	clvAlphabet.Clear
     
-	' Query otimizada
-	Dim rs As ResultSet = Starter.sqlCurio.ExecQuery2("SELECT id, status FROM tbl_items WHERE category = ? ORDER BY (id + 0), id ASC", Array As String (CurrentCategory))
+	' Optimized query for unified table
+	' ORDER BY (item_name + 0) ensures numbers are sorted 1, 2, 10 instead of 1, 10, 2
+	Dim query As String = "SELECT item_name, status FROM tbl_content WHERE category = ? ORDER BY (item_name + 0), item_name ASC"
+	Dim rs As ResultSet = Starter.sqlCurio.ExecQuery2(query, Array As String(CurrentCategory))
     
 	Dim allItems As List : allItems.Initialize
 	Do While rs.NextRow
-		allItems.Add(CreateMap("id": rs.GetString("id"), "locked": (rs.GetInt("status") = 1)))
+		' status 0 = unlocked, status 1 = locked (per your logic)
+		allItems.Add(CreateMap("id": rs.GetString("item_name"), "locked": (rs.GetInt("status") = 0)))
 	Loop
 	rs.Close
 	
-	' Processamento em lotes
+	' Batch row processing
 	For i = 0 To allItems.Size - 1 Step ITEMS_PER_ROW
 		Dim RowData As Map : RowData.Initialize
 		For j = 0 To ITEMS_PER_ROW - 1
@@ -93,18 +94,14 @@ Sub FillGrid
 				RowData.Put("item" & j, allItems.Get(idx))
 			End If
 		Next
-		
-		' Adicionamos usando um painel base para evitar overhead do CLV
 		clvAlphabet.Add(CreateRow(RowData), "")
 	Next
 End Sub
 
 Private Sub CreateRow(DataMap As Map) As B4XView
 	Dim pBase As B4XView = xui.CreatePanel("")
-	Dim RowHeight As Int = 60dip
+	Dim RowHeight As Int = 65dip ' Adjusted for spacing
     
-	' IMPORTANTE: Layouts complexos no LoadLayout dentro de loops causam lag.
-	' card_letter deve ser o mais simples possível.
 	pBase.SetLayoutAnimated(0, 0, 0, clvAlphabet.AsView.Width, RowHeight)
 	pBase.LoadLayout("card_letter")
     
@@ -116,15 +113,19 @@ Private Sub CreateRow(DataMap As Map) As B4XView
         
 		If DataMap.ContainsKey(Key) Then
 			Dim Item As Map = DataMap.Get(Key)
-			Dim ID As String = Item.Get("id")
+			Dim ItemID As String = Item.Get("id")
 			Dim IsLocked As Boolean = Item.Get("locked")
+'			Log("ItemID: "&ItemID)
+'			Log("Key: "&Key)
+		If ItemID="A" Or ItemID="1" Then
+				Dim IsLocked As Boolean=False
+			End If
             
 			currLabel.Visible = True
-			currLabel.Text = IIf(IsLocked, "", ID)
-			currLabel.Tag = IIf(IsLocked, "LOCKED", ID)
+			currLabel.Text = IIf(IsLocked, "", ItemID)
+			currLabel.Tag = IIf(IsLocked, "LOCKED", ItemID)
             
-			' PERFORMANCE: Usando o cache em vez de carregar do disco
-			currLabel.Height = currLabel.Width
+			' Apply Cached Bitmaps
 			If IsLocked Then
 				If bmpLocked.IsInitialized Then currLabel.SetBitmap(bmpLocked)
 			Else
@@ -137,32 +138,58 @@ Private Sub CreateRow(DataMap As Map) As B4XView
 	Return pBase
 End Sub
 
-' ==========================================================
-' Actions & Events
-' ==========================================================
+' ############################################################
+' ACTIONS & EVENTS
+' ############################################################
 
+''' <summary>
+''' Updates the status of an item to 'unlocked' (status 1) in the unified table.
+''' </summary>
 Public Sub UnlockItem(ItemID As String)
 	Try
-		Starter.sqlCurio.ExecNonQuery2("UPDATE tbl_items SET status = 0 WHERE id = ? AND category = ?", Array(ItemID, CurrentCategory))
+'		Log("UnlockItem: "&ItemID)
+		Starter.sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", _
+									  Array(ItemID, CurrentCategory))
 		FillGrid
 	Catch
-		Log("Error unlocking: " & LastException)
+		Log("Error unlocking item: " & LastException)
 	End Try
 End Sub
 
 Private Sub letra_Click
 	Dim View As B4XView = Sender
 	Dim TagValue As String = View.Tag
-    
 	If TagValue <> "LOCKED" Then
-		Dim pg As AC_PlayLetters = B4XPages.GetPage("PlayLetters")
-		pg.CurrentItem = TagValue
-		pg.GameMode = CurrentCategory
-		B4XPages.ShowPage("PlayLetters")
-		pg.OpenGame
+		Utils.PlayFeedback(Me,"click.wav")
+		' Logic to open game page
+'		Dim pg As TraceChallenge = B4XPages.GetPage("TraceChallenge")
+'		pg.CurrentItem = TagValue
+'		pg.GameMode = CurrentCategory
+'		B4XPages.ShowPage("PlayLetters")
+'		pg.OpenGame
+'		Log(CurrentCategory)
+		' 1. Pega a instância da página
+		Dim GameEnginePage As GameEngine = B4XPages.GetPage("GameEngine")
+'		pg1.currentItemName = TagValue
+		' 2. Configura a Categoria e o Modo desejado
+		' Opções de Modo: "KEYBOARD", "TRACE" ou "CHOICE"
+		GameEnginePage.SetupGame(CurrentCategory, "TRACE",TagValue)
+    
+		' 3. Prepara o jogo (carrega layout e banco)
+		GameEnginePage.openGame
+
+		B4XPages.ShowPage("GameEngine")
+
+
+
+	Else
+		Utils.PlayFeedback(Me,"locked.wav") 
+		' Optional: Play a "locked" sound effect here
+		Log("Item is locked.")
 	End If
 End Sub
 
 Private Sub ImageView1back_Click
+	Utils.PlayFeedback(Me,"click.wav")
 	B4XPages.ClosePage(Me)
 End Sub

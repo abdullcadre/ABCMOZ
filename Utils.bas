@@ -7,7 +7,7 @@ Version=10
 ' Static utility code module
 Sub Process_Globals
 	Dim xui As XUI 
-
+	Dim target1 As Object
 End Sub
 
 
@@ -80,25 +80,6 @@ End Sub
 ' Generates menu items with title, icon, layout and image
 '======================================================
 
-Public Sub GetMenus As List
-	Dim items As List
-	items.Initialize
-	items.Add(CreateMenu("Home",     Chr(0xE88A), "menu.bal",    "home.png"))
-	items.Add(CreateMenu("Maps",     Chr(0xE55B), "maps.bal",    "maps.png"))
-	items.Add(CreateMenu("Contact",  Chr(0xE8A3), "contact.bal", "contact.png"))
-'	items.Add(CreateMenu("Settings", Chr(0xE8B8), "settings.bal","settings.png"))
-	Return items
-End Sub
-
-Private Sub CreateMenu(title As String, icon As String, layout As String, image As String) As Map
-	Return CreateMap( _
-        "title": title, _
-        "icon": icon, _
-        "layout": layout, _
-        "image": image _
-    )
-End Sub
-
 
 '======================================================
 ' Sets corner radius individually for each corner
@@ -151,112 +132,6 @@ Public Sub PageExists(PageID As String) As Boolean
 	End Try 
 	Return Result
 End Sub
-'======================================================
-' Returns a random Material icon and random color
-'======================================================
-Public Sub GetRandomMaterialIconAndColor As Map
-	Dim icons As List = Array As String( _
-        Chr(0xE88A), _
-        Chr(0xE55F), _
-        Chr(0xE8B8), _
-        Chr(0xE8CC), _
-        Chr(0xE7FD), _
-        Chr(0xE8A1), _
-        Chr(0xE0B7), _
-        Chr(0xE5D2) _
-    )
-
-	Dim Colorse As List = Array As Int( _
-        0xFFCBAF64, _
-        0xFF4E42C1, _
-        0xFF84E2CC, _
-        0xFF42A5F5, _
-        0xFF26C6DA, _
-        0xFF66BB6A, _
-        0xFFFFCA28, _
-        0xFFEC407A _
-    )
-
-	Dim icon As String = icons.Get(Rnd(0, icons.Size))
-	Dim color As Int = Colorse.Get(Rnd(0, Colorse.Size))
-
-	Return CreateMap("icon": icon, "color": color)
-End Sub
-
-'
-''======================================================
-'' Sets label line spacing (Android Only)
-''======================================================
-'Sub setLineSpacing(lbl As Label)
-'	#IF B4A 
-'	Dim Obj1 As Reflector
-'	Obj1.Target = lbl
-'	Obj1.RunMethod3("setLineSpacing", 1, "java.lang.float", 1.2, "java.lang.float")
-'	#End If	
-'End Sub
-
-
-'======================================================
-' Parses an events Map structure into a clean list
-'======================================================
-#Region ParseEvents
-'======================================================
-' ParseEvents
-' Converts the XML <List> structure into a clean list of maps
-' Keeps your original GPS parsing logic untouched
-'======================================================
-Public Sub ParseEvents(m As Map) As List
-	Dim out As List
-	out.Initialize
-    
-	' If no "List" node exists, return an empty list
-	If m.ContainsKey("List") = False Then Return out
-    
-	Dim lst As List = m.Get("List")
-    
-	For Each item As Map In lst
-        
-		Dim event As Map
-		event.Initialize
-        
-		' Basic fields with defaults
-		event.Put("ID", item.GetDefault("ID", 0))
-		event.Put("Icon", item.GetDefault("icon", ""))
-		event.Put("RangeFrom", item.GetDefault("RangeFrom", ""))
-		event.Put("RangeTo", item.GetDefault("RangeTo", ""))
-		event.Put("Title", item.GetDefault("Title", ""))
-		event.Put("Subtitle", item.GetDefault("Subtitle", ""))
-        
-        
-		'======================================================
-		' GPS comes as string: "lat, lon"
-		' Your original parsing logic is kept exactly the same
-		'======================================================
-		Dim gpsRaw As String = item.GetDefault("GPS", "")
-		Dim lat As Double = 0
-		Dim lon As Double = 0
-        
-		If gpsRaw.Contains(",") Then
-			Dim parts() As String = Regex.Split(",", gpsRaw)
-			If parts.Length = 2 Then
-				lat = parts(0).Trim
-				lon = parts(1).Trim
-			End If
-		End If
-        
-		' Store parsed GPS values
-		event.Put("Lat", lat)
-		event.Put("Lon", lon)
-        
-		' Add the event into output list
-		out.Add(event)
-        
-	Next
-    
-	Return out
-End Sub
-#End Region
-
 
 '======================================================
 ' Rounds view corners (B4A / B4J)
@@ -291,26 +166,36 @@ End Sub
 'End Sub
 '  
   
- Sub GenerateLetterSalad(TargetWord As String) As List
+' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 08/04/2026
+' Version: 1.0.0
+' Description: Generates a unique list of characters based on a target word, 
+' filling the remaining slots with random unique letters and adding control tags.
+
+Sub GenerateLetterSalad(TargetWord As String) As List
 	Dim salad As List
 	salad.Initialize
-	
-	' 1. Adiciona as letras da palavra-chave
-	For i = 0 To TargetWord.Length - 1 
-		salad.Add(TargetWord.CharAt(i))
-	Next
-	
-	' 2. Preenche o restante com letras aleatórias até ter 15 letras
+    
+	Dim upperTarget As String = TargetWord.ToUpperCase
 	Dim alphabet As String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    
+	' 1. Add unique letters from the target word
+	For i = 0 To upperTarget.Length - 1
+		Dim char1 As String = upperTarget.CharAt(i)
+		If salad.IndexOf(char1) = -1 Then
+			salad.Add(char1)
+		End If
+	Next
+    
+	' 2. Fill with unique random letters until size is 15
 	Do While salad.Size < 15
 		Dim randomLetter As String = alphabet.CharAt(Rnd(0, alphabet.Length))
-		' Opcional: Evitar letras repetidas que já estão na salada
 		If salad.IndexOf(randomLetter) = -1 Then
 			salad.Add(randomLetter)
 		End If
 	Loop
-	
-	' 3. Embaralha as 15 letras
+    
+	' 3. Shuffle the 15 unique letters
 	Dim shuffled As List
 	shuffled.Initialize
 	Do While salad.Size > 0
@@ -318,10 +203,11 @@ End Sub
 		shuffled.Add(salad.Get(index))
 		salad.RemoveAt(index)
 	Loop
-	
-	' 4. Adiciona obrigatoriamente o "Canc" na posição 16 (fim)
+    
+	' 4. Append control tags at the end
 	shuffled.Add("Canc")
 	shuffled.Add("ShiftLock")
+    
 	Return shuffled
 End Sub
  
@@ -349,89 +235,23 @@ End Sub
 	Return res
 End Sub
 
- ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-' Date: 06/04/2026
-' Version: 1.0.0
-' Description: Converts an animal name into its corresponding emoji representation.
 
-#Region Logic
-Public Sub GetAnimalEmoji(AnimalName As String) As String
-	Dim Emoji As String
-	
-	Select AnimalName.ToUpperCase
-		Case "GATO"
-			Emoji = "🐱"
-		Case "CÃO"
-			Emoji = "🐶"
-		Case "LEÃO"
-			Emoji = "🦁"
-		Case "TIGRE"
-			Emoji = "🐯"
-		Case "ZEBRA"
-			Emoji = "🦓"
-		Case "GIRAFA"
-			Emoji = "🦒"
-		Case "MACACO"
-			Emoji = "🐒"
-		Case "COELHO"
-			Emoji = "🐰"
-		Case "RATO"
-			Emoji = "🐭"
-		Case "PORCO"
-			Emoji = "🐷"
-		Case "VACA"
-			Emoji = "🐮"
-		Case "CAVALO"
-			Emoji = "🐴"
-		Case "ELEFANTE"
-			Emoji = "🐘"
-		Case "PATO"
-			Emoji = "🦆"
-		Case "GALINHA"
-			Emoji = "🐔"
-		Case "PERU"
-			Emoji = "🦃"
-		Case "OVELHA"
-			Emoji = "🐑"
-		Case "CABRA"
-			Emoji = "🐐"
-		Case "PEIXE"
-			Emoji = "🐟"
-		Case "COBRA"
-			Emoji = "🐍"
-		Case Else
-			Emoji = "❓"
-	End Select
-	
-	Return Emoji
+
+Sub PlayFeedback(target As Object,SoundFile As String) 
+	target1=target
+	Dim MP As MediaPlayer 'should be done in Sub Process_Globals
+	MP.Initialize2("MP")
+	MP.Load(File.DirAssets,SoundFile)
+	MP.Play
 End Sub
-'
-'Private Sub RefreshScoreDisplay(ShowEffect As Boolean, lblScore As Label, parent As B4XView)
-'	Try 
-'		Dim rain_effect As rain
-'		rain_effect.Initialize(parent)
-'		Dim completed As Int = Starter.sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals WHERE vencido = 1")
-'		If lblScore.IsInitialized Then lblScore.Text = completed
-'		If ShowEffect Then
-'			If lblScore.IsInitialized Then rain_effect.Celebrate2("+1", lblScore)
-'		End If
-'	Catch
-'		Log("Error updating score: " & LastException.Message)
-'	End Try
-'End Sub
-#End Region
- 
-#If B4J
-#if Java
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import javafx.scene.text.Font;
-import javafx.scene.text.TextBoundsType;
-public static double MeasureMultilineTextHeight(Font f, String text, double width) throws Exception {
-  Method m = Class.forName("com.sun.javafx.scene.control.skin.Utils").getDeclaredMethod("computeTextHeight",
-  Font.class, String.class, double.class, TextBoundsType.class);
-  m.setAccessible(true);
-  return (Double)m.invoke(null, f, text, width, TextBoundsType.LOGICAL_VERTICAL_CENTER);
-  }
-#End If
-#End If
+
+
+
+
+
+
+Private Sub MP_Complete 
+	If SubExists(target1, "MP_Complete") Then
+		CallSub(target1, "MP_Complete")
+	End If
+End Sub 

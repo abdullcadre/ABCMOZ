@@ -6,8 +6,7 @@ Version=13.4
 @EndOfDesignText@
 Sub Class_Globals
 	Private Root As B4XView 'ignore
-	Private xui As XUI 'ignore
-	Dim ParticleEffect As rain
+	Private xui As XUI 'ignore 
 End Sub
 
 'You can add more parameters here.
@@ -19,9 +18,7 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1 
 	Root.RemoveAllViews
-	Root.LoadLayout("parabens")
-	ParticleEffect.Initialize(Root)
-	ParticleEffect.Celebrate(ParticleEffect.MODE_RAIN)
+	Root.LoadLayout("parabens") 
 End Sub 
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 

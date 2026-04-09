@@ -6,9 +6,10 @@ Version=13.4
 @EndOfDesignText@
 ' ############################################################
 ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-' Date: 07/04/2026
-' Version: 1.0.2
-' Description: Main logic for the Animal Word Guessing Game with improved flow and scoring.
+' Date: 08/04/2026
+' Version: 1.3.0
+' Description: optimized Word Game with View Animations to mask loading times.
+' Uses Alpha animations to provide a smooth transition after content is ready.
 ' ############################################################
 
 Sub Class_Globals
@@ -16,58 +17,126 @@ Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
 	Private SD_Keyboard1 As SD_Keyboard
-	Private AC_WordGameView1 As AC_WordGameView
-	Private rain_effect As rain
-	
+	Private AC_WordGameView1 As AC_WordGameView  
 	' Views from Layout
-	Private imgAnimal As B4XView
-	Private lblScore As Label
-	
+	Private imgDisplay As B4XView
+	Private lblScore As Label 
 	' Game Logic
 	Private availableIDs As List
-	Private currentAnimalName As String
+	Private currentItemName As String
 	Private hiddenInput As EditText
+	Private currentCategory As String = "ANIMALS"
 End Sub
 
 Public Sub Initialize As Object
 	Return Me
 End Sub
 
+Public Sub SetCategory(Category As String)
+	currentCategory = Category.ToUpperCase
+End Sub
+
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("animal")
-	
 	InitializeGameComponents
-	ResetAvailableAnimals
-	
-	' Carrega o score inicial sem o efeito de explosão de texto
-	RefreshScoreDisplay(False)
-	LoadNextAnimal
+End Sub
+
+Private Sub B4XPage_Appear
+	Utils.SetStatusNavBarColor(0xff4AB5FD, 0xff237843)
+	Utils.SetSystemBarsMode("light") 
+End Sub
+
+Sub openGame
+	Log(currentCategory)
+	ResetAvailableItems
+	RefreshScoreDisplay(False) 
+	' Iniciamos o carregamento com a UI escondida para evitar o "pop-in"
+	HideGameUI
+	LoadNextItem
 End Sub
 
 Private Sub InitializeGameComponents
-	' Setup effects and keyboard visual
-	rain_effect.Initialize(Root)
-	
 	SD_Keyboard1.SpecialKeyFont = xui.CreateMaterialIcons(22)
 	SD_Keyboard1.GetBase.SetColorAndBorder(0xff237843, 0dip, Colors.Transparent, 8dip)
-	
-	' Setup Invisible Input (Anchor for SD_Keyboard)
 	hiddenInput.Initialize("HiddenInput")
 	Root.AddView(hiddenInput, 0, 0, 10dip, 10dip)
 	hiddenInput.Visible = False
 End Sub
 
 ' ############################################################
-' DATABASE & SCORE LOGIC
+' ANIMATION LOGIC (O Segredo da Fluidez)
 ' ############################################################
 
-Private Sub ResetAvailableAnimals
+Private Sub HideGameUI
+	imgDisplay.Alpha = 0
+	AC_WordGameView1.mBase.Alpha = 0
+	SD_Keyboard1.GetBase.Alpha = 0
+End Sub
+
+Private Sub ShowGameUI
+	' Faz as views aparecerem suavemente em 400ms
+	imgDisplay.SetLayoutAnimated(100, imgDisplay.Left, imgDisplay.Top, imgDisplay.Width, imgDisplay.Height)
+	imgDisplay.Alpha = 1
+	
+	AC_WordGameView1.mBase.SetLayoutAnimated(100, AC_WordGameView1.mBase.Left, AC_WordGameView1.mBase.Top, AC_WordGameView1.mBase.Width, AC_WordGameView1.mBase.Height)
+	AC_WordGameView1.mBase.Alpha = 1
+	
+	SD_Keyboard1.GetBase.SetLayoutAnimated(100, SD_Keyboard1.GetBase.Left, SD_Keyboard1.GetBase.Top, SD_Keyboard1.GetBase.Width, SD_Keyboard1.GetBase.Height)
+	SD_Keyboard1.GetBase.Alpha = 1
+End Sub
+
+' ############################################################
+' GAMEPLAY FLOW (REVISADO)
+' ############################################################
+
+Private Sub LoadNextItem
+	If availableIDs.Size = 0 Then
+		HandleGameCompletion
+		Return
+	End If
+
+	Dim listIndex As Int = Rnd(0, availableIDs.Size)
+	Dim itemID As Int = availableIDs.Get(listIndex)
+	
+	currentItemName = Starter.sqlCurio.ExecQuerySingleResult2( _
+		"SELECT item_name FROM tbl_content WHERE id = ?", Array As String(itemID))
+	
+	availableIDs.RemoveAt(listIndex)
+	UpdateGameUI(currentItemName)
+End Sub
+
+Private Sub UpdateGameUI(ItemName As String)
+	' 1. Reseta o estado visual
+	HideGameUI
+	AC_WordGameView1.ClearAll
+	
+	' 2. Sleep curto para garantir que o banco liberou a query
+'	Sleep(50)
+	
+	' 3. Carrega os dados pesados
+	AC_WordGameView1.SetWord(ItemName)
+	LoadItemImage(ItemName)
+	SetupAlphabetKeyboard(ItemName)
+	
+	' 4. Espera o final do ciclo da UI e mostra tudo animado
+'	Sleep(100)
+	ShowGameUI
+End Sub
+
+' ############################################################
+' DATABASE & UTILS
+' ############################################################
+
+Private Sub ResetAvailableItems
 	If Not(availableIDs.IsInitialized) Then availableIDs.Initialize
 	availableIDs.Clear
 	
 	Try
-		Dim rs As ResultSet = Starter.sqlCurio.ExecQuery("SELECT id FROM animals WHERE vencido = 0")
+		Dim rs As ResultSet = Starter.sqlCurio.ExecQuery2( _
+			"SELECT id FROM tbl_content WHERE category = ? AND status = 0", _
+			Array As String(currentCategory))
+			
 		Do While rs.NextRow
 			availableIDs.Add(rs.GetInt("id"))
 		Loop
@@ -79,105 +148,61 @@ End Sub
 
 Private Sub RefreshScoreDisplay(ShowEffect As Boolean)
 	Try
-	
-	 
-		Dim completed As Int = Starter.sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals WHERE vencido = 1")
-If lblScore.IsInitialized Then lblScore.Text = completed 
-		If ShowEffect Then
-	If lblScore.IsInitialized Then rain_effect.Celebrate2("+1", lblScore) 
+		Dim completed As Int = Starter.GetTotalPoints(currentCategory)
+		If lblScore.IsInitialized Then
+			lblScore.Text = completed
+			If ShowEffect Then 
+				Utils.Celebrate2(Me,Root,lblScore,"win")
+			End If
 		End If
 	Catch
 		Log("Error updating score: " & LastException.Message)
 	End Try
 End Sub
 
-' ############################################################
-' GAMEPLAY FLOW
-' ############################################################
-
-Private Sub LoadNextAnimal
-	' Verifica se o jogo acabou
-	If availableIDs.Size = 0 Then
-		HandleGameCompletion
-		Return
-	End If
-
-	' Random selection
-	Dim listIndex As Int = Rnd(0, availableIDs.Size)
-	Dim animalID As Int = availableIDs.Get(listIndex)
-	
-	currentAnimalName = Starter.sqlCurio.ExecQuerySingleResult2("SELECT name FROM animals WHERE id = ?", Array As String(animalID))
-	availableIDs.RemoveAt(listIndex)
-	
-	UpdateGameUI(currentAnimalName)
-End Sub
-
-Private Sub HandleGameCompletion
-	Log("Game Cycle Complete!")
-	Starter.sqlCurio.ExecNonQuery("UPDATE animals SET vencido = 0") 
-	ResetAvailableAnimals
-	LoadNextAnimal 
-	B4XPages.ShowPageAndRemovePreviousPages("vitoryscreen")
-	B4XPages.ClosePage(Me) 
-End Sub
-
-Private Sub UpdateGameUI(AnimalName As String)
-	AC_WordGameView1.ClearAll
-	AC_WordGameView1.SetWord(AnimalName) 
-	LoadAnimalImage(AnimalName)
-	SetupAlphabetKeyboard(AnimalName)
-End Sub
-
-Private Sub LoadAnimalImage(AnimalName As String)
+Private Sub LoadItemImage(ItemName As String)
+	Log(ItemName)
 	Try
-		Dim cleanName As String = Utils.NormalizeFileName(AnimalName).ToLowerCase
+		Dim cleanName As String = Utils.NormalizeFileName(ItemName).ToLowerCase
 		Dim fileName As String = cleanName & ".png"
+		Log(fileName)
+		If Not(File.Exists(File.DirAssets, fileName)) Then fileName = "card4.png"
 		
-		' Check if file exists, else use default
-		If Not(File.Exists(File.DirAssets, fileName)) Then
-			fileName = "card4.png"
-		End If
-		
-		imgAnimal.SetBitmap(xui.LoadBitmapResize(File.DirAssets, fileName, imgAnimal.Width, imgAnimal.Height, True))
+		imgDisplay.SetBitmap(xui.LoadBitmapResize(File.DirAssets, fileName, imgDisplay.Width, imgDisplay.Height, True))
 	Catch
-		Log("Image Error: " & AnimalName)
+		Log("Image Error: " & ItemName)
 	End Try
 End Sub
 
 Private Sub SetupAlphabetKeyboard(Word As String)
 	Dim Ck As CustomKey
 	Ck.Initialize
-	
 	Dim MyLetters As List = Utils.GenerateLetterSalad(Word)
 	
-	' Fill 4x4 Grid
 	For i = 0 To 15 Step 4
 		Dim Row(4) As String
-		For j = 0 To 3
-			Row(j) = MyLetters.Get(i + j)
+		For j = 0 To 3 : Row(j) = MyLetters.Get(i + j) : Next
+			Ck.AddSimpleCharToNewRow(Row)
 		Next
-		Ck.AddSimpleCharToNewRow(Row)
-	Next
-	
-	SD_Keyboard1.SetKeyboard(hiddenInput, "GameKeyboard", Ck, True, hiddenInput)
-	SD_Keyboard1.ShifOn(True) ' Force Uppercase
-	SD_Keyboard1.Invalidate
-End Sub
+		
+		SD_Keyboard1.SetKeyboard(hiddenInput, "GameKeyboard", Ck, True, hiddenInput)
+		SD_Keyboard1.ShifOn(True)
+		SD_Keyboard1.Invalidate
+	End Sub
 
 ' ############################################################
 ' EVENTS
 ' ############################################################
 
 Private Sub SD_Keyboard1_Digit(Key As String)
+'	Utils.PlayFeedback(Me,"click.wav")
 	Dim CleanKey As String = Key.Trim
-	
 	If IsLetter(CleanKey) Then
 		AC_WordGameView1.AddChar(CleanKey)
 	Else If CleanKey = "" Then
 		AC_WordGameView1.Backspace
 	End If
 	
-	' UX: Keep Shift Always On
 	If Not(SD_Keyboard1.ShiftStatus) Then
 		SD_Keyboard1.ShifOn(True)
 		SD_Keyboard1.Invalidate
@@ -193,39 +218,80 @@ Sub AC_WordGameView1_Finished (FullWord As String, Success As Boolean)
 End Sub
 
 Private Sub ProcessVictory(Word As String)
-	' 1. Update DB
-	Starter.sqlCurio.ExecNonQuery2("UPDATE animals SET vencido = 1 WHERE name = ?", Array As Object(Word))
-	
-	' 2. Visual Effects
-	rain_effect.Celebrate(rain_effect.MODE_EXPLOSION)
+	Starter.sqlCurio.ExecNonQuery2( _
+		"UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", _
+		Array As Object(Word, currentCategory))
+	Utils.Celebrate2(Me,Root,Null,"win")
+'	rain_effect.Celebrate(rain_effect.MODE_EXPLOSION)
 	RefreshScoreDisplay(True)
 	
-	' 3. Wait and Load Next
 	Sleep(2000)
-	LoadNextAnimal
+	' Esconde para carregar o próximo sem o usuário ver a troca brusca
+	HideGameUI
+	LoadNextItem
 End Sub
 
 Private Sub ProcessFailure
+	Utils.Celebrate2(Me,Root,Null,"loser")
 	AC_WordGameView1.Shake
-	Sleep(500)
+	Sleep(800)
 	AC_WordGameView1.ClearAll
 End Sub
-
-' ############################################################
-' UTILS & UI
-' ############################################################
 
 Sub IsLetter (c As String) As Boolean
 	Return Regex.IsMatch("\p{L}", c)
 End Sub
 
-Private Sub B4XPage_Appear
-	Utils.SetStatusNavBarColor(0xff4AB5FD, 0xff237843)
-	Utils.SetSystemBarsMode("light")
-	RefreshScoreDisplay(False)
-End Sub
-
 Private Sub ImageView1back_Click
+	Utils.PlayFeedback(Me,"click.wav")
 	B4XPages.ShowPage("home")
 	B4XPages.ClosePage(Me)
+End Sub
+
+Private Sub HandleGameCompletion
+	Starter.ResetCategoryProgress(currentCategory)
+	B4XPages.ShowPageAndRemovePreviousPages("vitoryscreen")
+	B4XPages.ClosePage(Me)
+End Sub
+
+
+' ############################################################
+' HELP LOGIC
+' ############################################################
+
+Public Sub Help
+	' 1. Verifica se existe uma palavra ativa
+	If currentItemName = "" Then Return
+	
+	' 2. Limpa o que o usuário já digitou para evitar sobreposição errada
+	AC_WordGameView1.ClearAll
+	
+	' 3. Define a regra: palavras com mais de 5 letras revelam 2, senão 1.
+	' Você pode ajustar esse número (5) conforme achar melhor.
+	Dim lettersToReveal As Int = 1
+	If currentItemName.Length > 5 Then
+		lettersToReveal = 2
+	End If
+	
+	If currentItemName.Length > 7 Then
+		lettersToReveal = 4
+	End If
+	
+	' 4. Insere as letras na View
+	' Extraímos a substring do início do nome do item
+	Dim hint As String = currentItemName.SubString2(0, lettersToReveal)
+	
+	' 5. Adicionamos letra por letra na View para manter a consistência da animação/lógica
+	For i = 0 To hint.Length - 1
+		Dim c As String = hint.CharAt(i)
+		AC_WordGameView1.AddChar(c.ToUpperCase)
+	Next
+	
+	' Opcional: Você pode cobrar "moedas" ou limitar o uso aqui
+	Log("Help used for: " & currentItemName & " | Revealed: " & hint)
+End Sub
+
+Private Sub Button1Help_Click
+	Utils.PlayFeedback(Me,"click.wav")
+	Help
 End Sub

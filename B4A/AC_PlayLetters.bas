@@ -26,8 +26,7 @@ Sub Class_Globals
 	
 	' Logic & Assets
 	Private TextRecognizer As mTextRecognizer
-	Private ParticleEffect As rain
-	Private GameSound As MediaPlayer
+'	Private ParticleEffect As rain
 End Sub
 
 Public Sub Initialize As Object
@@ -37,9 +36,6 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	TextRecognizer.Initialize
-	ParticleEffect.Initialize(Root)
-	ParticleEffect.DurationMs = 4000
-	GameSound.Initialize2("GameSound")
 End Sub
 
  Sub B4XPage_Appear
@@ -61,7 +57,7 @@ End Sub
 Private Sub UpdatePointsDisplay (ShowEffect As Boolean) 
 	lblScore.Text = Starter.GetTotalPoints(GameMode) 
 	If ShowEffect Then
-		If lblScore.IsInitialized Then ParticleEffect.Celebrate2("+1", lblScore)
+		If lblScore.IsInitialized Then Utils.Celebrate2(Me,Root,lblScore,"win")
 	End If
 End Sub
 
@@ -85,10 +81,8 @@ End Sub
 ' Logic & Progression
 ' ==========================================================
 
-Private Sub HandleSuccess
-	PlayFeedback("win.wav")
-	ParticleEffect.Celebrate(ParticleEffect.MODE_EXPLOSION)
-	
+Private Sub HandleSuccess 
+	Utils.Celebrate2(Me,Root,Null,"win")
 	' 1. Desbloqueia no Banco de Dados via GridPage
 	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
 	
@@ -141,20 +135,16 @@ Private Sub bottommenu_Click
 			If TextRecognizer.Compare(ASDraw1.l, ASDraw1.ImageComplete) > 0.5 Then
 				HandleSuccess
 			Else
-				PlayFeedback("loser.wav")
-				ParticleEffect.Celebrate(ParticleEffect.MODE_DEFEAT)
+				Utils.Celebrate2(Me,Root,Null,"loser")
 			End If
 		Case "clear"
 			ASDraw1.Clear
+			Utils.PlayFeedback(Me,"click.wav")
 	End Select
 End Sub
 
-Private Sub PlayFeedback(SoundFile As String)
-'	If GameSound.IsPlaying Then GameSound.Stop
-	GameSound.Load(File.DirAssets, SoundFile)
-	GameSound.Play
-End Sub
 
 Private Sub ImageView1back_Click
+	Utils.PlayFeedback(Me,"click.wav")
 	B4XPages.ClosePage(Me)
 End Sub

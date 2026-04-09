@@ -4,96 +4,138 @@ ModulesStructureVersion=1
 Type=Service
 Version=9.85
 @EndOfDesignText@
-#Region  Service Attributes 
+' ############################################################
+' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 08/04/2026
+' Version: 1.2.0
+' Description: Centralized database management for Curio Learning. 
+' Unified table structure for all categories (Animals, Fruits, Alphabet, Numbers).
+' ############################################################
+
+#Region Service Attributes 
 	#StartAtBoot: False
 	#ExcludeFromLibrary: True
 #End Region
 
 Sub Process_Globals
-	'These global variables will be declared once when the application starts.
-	'These variables can be accessed from all modules.
-	' Database & Media
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "curio_learning1.db"
+	Private Const DB_NAME As String = "b1g881.db" 
 End Sub
 
 Sub Service_Create
-	'This is the program entry point.
-	'This is a good place to load resources that are not specific to a single activity.
-	InitDatabase 
+	InitDatabase
 End Sub
 
 Sub Service_Start (StartingIntent As Intent)
-	Service.StopAutomaticForeground 'Starter service can start in the foreground state in some edge cases.
+	Service.StopAutomaticForeground
 End Sub
 
-Sub Service_TaskRemoved
-	'This event will be raised when the user removes the app from the recent apps list.
-End Sub
-
-'Return true to allow the OS default exceptions handler to handle the uncaught exception.
-Sub Application_Error (Error As Exception, StackTrace As String) As Boolean
-	Return True
-End Sub
-
-Sub Service_Destroy
-
-End Sub
-
-
+' ############################################################
+' DATABASE CORE
+' ############################################################
 
 Public Sub InitDatabase
 	If sqlCurio.IsInitialized = False Then
 		sqlCurio.Initialize(File.DirInternal, DB_NAME, True)
 	End If
-	' Tabela unificada para Letras e Números
-	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_items (id TEXT, category TEXT, status INTEGER, PRIMARY KEY (id, category))")
-	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_items")
-If count = 0 Then PopulateDefaultData
-'Private Sub SetupDatabase
-	' Adicionamos a coluna 'vencido' (0 = não, 1 = sim)
-	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS animals (id INTEGER PRIMARY KEY, name TEXT, vencido INTEGER DEFAULT 0)")
-    
-	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM animals")
+	
+	' Unified table for everything: name, category, and status (0 = locked/not won, 1 = unlocked/won)
+	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_content (" & _
+						  "id INTEGER PRIMARY KEY AUTOINCREMENT, " & _
+						  "item_name TEXT, " & _
+						  "category TEXT, " & _
+						  "status INTEGER DEFAULT 0)")
+						  
+	' Check if we need to seed initial data
+	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_content")
 	If count = 0 Then
-		Dim names As List = Array As String("GATO", "CÃO", "LEÃO", "TIGRE", "ZEBRA", "GIRAFA", "MACACO", "COELHO", _
-                                            "RATO", "VACA", "CAVALO", "ELEFANTE", "PATO", "GALINHA", _
-                                            "PERU", "OVELHA", "CABRA", "PEIXE", "COBRA")
-											
-											
-		Dim namesTest As List = Array As String("GATO", "CÃO", "LEÃO")
-		For Each n As String In namesTest
-			sqlCurio.ExecNonQuery2("INSERT INTO animals (name, vencido) VALUES (?, 0)", Array As Object(n))
-		Next
+		PopulateInitialData
 	End If
 End Sub
-Private Sub PopulateDefaultData
+
+Private Sub PopulateInitialData
 	sqlCurio.BeginTransaction
 	Try
-		' Letras A-Z
+		' 1. Seed Animals
+		SeedCategory("ANIMALS", Array As String("GATO", "CÃO", "LEÃO", "TIGRE", "ZEBRA", "GIRAFA", "MACACO", _
+                                                "COELHO", "RATO", "VACA", "CAVALO", "ELEFANTE", "PATO", _
+                                                "GALINHA", "PERU", "OVELHA", "CABRA", "PEIXE", "COBRA"))
+        
+		' 2. Seed Fruits
+		SeedCategory("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MELANCIA", "MORANGO", _
+                                               "ABACAXI", "PERA", "MANGA", "LIMOEIRO", "CEREJA", "KIWI"))
+        
+		' 3. Seed Alphabet
 		Dim Alphabet As String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 		For i = 0 To Alphabet.Length - 1
 			Dim letter As String = Alphabet.CharAt(i)
-			Dim status As Int = IIf(letter = "A", 0, 1) ' 'A' começa desbloqueada
-			sqlCurio.ExecNonQuery2("INSERT INTO tbl_items VALUES (?, ?, ?)", Array(letter, "ALPHABET", status))
+			InsertItem(letter, "ALPHABET", 0)
 		Next
-		
-		' Números 1-20
+
+		' 4. Seed Numbers (1-20)
 		For n = 1 To 20
-			Dim num As String = n
-			Dim status As Int = IIf(n = 1, 0, 1) ' '1' começa desbloqueado
-			sqlCurio.ExecNonQuery2("INSERT INTO tbl_items VALUES (?, ?, ?)", Array(num, "NUMBERS", status))
+			InsertItem(n, "NUMBERS", 0)
 		Next
-		
+
+		' --- NOVAS CATEGORIAS ---
+
+		' 5. Formas Geométricas
+		SeedCategory("SHAPES", Array As String("CÍRCULO", "TRIÂNGULO", "QUADRADO", "RETÂNGULO", "LOSANGO", "TRAPÉZIO", "PENTÁGONO", "OVAL", "HEXÁGONO"))
+
+		' 6. Símbolos Nacionais
+		SeedCategory("NATIONAL_SYMBOLS", Array As String("BANDEIRA", "EMBLEMA", "MAPA"))
+        
 		sqlCurio.TransactionSuccessful
+		Log("Database seeded successfully with new categories.")
 	Catch
-		Log("Error Populating: " & LastException)
+		Log("Error seeding database: " & LastException)
 	End Try
 	sqlCurio.EndTransaction
 End Sub
 
+' ############################################################
+' DB HELPERS (CRUD)
+' ############################################################
 
+Private Sub SeedCategory(CategoryName As String, Items() As String)
+	For Each item As String In Items
+		InsertItem(item, CategoryName, 0)
+	Next
+End Sub
+
+Private Sub InsertItem(Name As String, Category As String, Status As Int)
+	Log(Name) 
+	sqlCurio.ExecNonQuery2("INSERT INTO tbl_content (item_name, category, status) VALUES (?, ?, ?)", _
+						   Array As Object(Name, Category, Status))
+End Sub
+
+''' <summary>
+''' Returns the count of completed (won) items for a specific category.
+''' </summary>
 Public Sub GetTotalPoints(Category As String) As Int
-	Dim query As String = "SELECT count(*) FROM tbl_items WHERE status = 0  AND category = '"&Category&"'"
-	Return sqlCurio.ExecQuerySingleResult(query)
+	Dim query As String = "SELECT count(*) FROM tbl_content WHERE status = 1 AND category = ?"
+	Return sqlCurio.ExecQuerySingleResult2(query, Array As String(Category.ToUpperCase))
+End Sub
+
+''' <summary>
+''' Resets a category progress (sets all status to 0).
+''' </summary>
+Public Sub ResetCategoryProgress(Category As String)
+	sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 0 WHERE category = ?", _
+						   Array As Object(Category.ToUpperCase))
+End Sub
+
+' ############################################################
+' SYSTEM EVENTS
+' ############################################################
+
+Sub Service_TaskRemoved
+End Sub
+
+Sub Application_Error (Error As Exception, StackTrace As String) As Boolean
+	Return True
+End Sub
+
+Sub Service_Destroy
+	If sqlCurio.IsInitialized Then sqlCurio.Close
 End Sub
