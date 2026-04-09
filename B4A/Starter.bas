@@ -63,7 +63,7 @@ Private Sub PopulateInitialData
         
 		' 2. Seed Fruits
 		SeedCategory("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MELANCIA", "MORANGO", _
-                                               "ABACAXI", "PERA", "MANGA", "LIMOEIRO", "CEREJA", "KIWI"))
+                                               "ABACAXI", "PERA", "MANGA", "LIMÃO", "CEREJA", "KIWI"))
         
 		' 3. Seed Alphabet
 		Dim Alphabet As String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

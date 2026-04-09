@@ -19,7 +19,7 @@ Sub Class_Globals
 	Private LetterGrid As AC_LetterGrid
 	Private vitoryscreen As ShowVictoryScreen 
 	Private GameEngine_c As GameEngine
-	Private Panel2 As Panel
+	Private Panel2 As B4XView
 End Sub
 
 Public Sub Initialize
@@ -34,7 +34,6 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout("MainPage") 
 	InitializeNavigationPages 
 	Utils.PlayFeedback(Me,"splash.mp3")  
-'	Utils.ApplyNativeGlass(Panel2,5dip)
 End Sub
 
 

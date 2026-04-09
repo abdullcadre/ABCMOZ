@@ -48,7 +48,7 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	
 	' Populate data pools - Category in English, Values in Portuguese
 	CategoryPools.Put("ANIMALS", Array As String("LEÃO", "ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO"))
-	CategoryPools.Put("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA"))
+	CategoryPools.Put("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA","LIMÃO"))
 	CategoryPools.Put("SHAPES", Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL"))
 End Sub
 

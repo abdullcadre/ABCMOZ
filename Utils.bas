@@ -294,4 +294,62 @@ End Sub
 Private Sub GetDeviceApiLevel As Int
 	Dim jo As JavaObject
 	Return jo.InitializeStatic("android.os.Build$VERSION").GetField("SDK_INT")
-End Sub 
+End Sub
+
+
+' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 09/04/2026
+' Version: 1.0.0
+' Description: Class for native image processing using JavaObject to remove background based on color similarity.
+
+Sub Class_Globals
+	Private xui As XUI
+End Sub
+
+Public Sub Initialize
+End Sub
+
+' Removes a specific background color from a bitmap.
+' Tolerance: 0 to 100 (level of color similarity)
+' TargetColor: The color to become transparent (e.g., xui.Color_White)
+Public Sub RemoveColorBackground(OriginalImage As B4XBitmap, TargetColor As Int, Tolerance As Int) As B4XBitmap
+	Dim NativeCanvas As JavaObject
+	Return NativeCanvas.InitializeStatic("AC_ImageNativeProcessor").RunMethod("processColorRemoval", Array(OriginalImage, TargetColor, Tolerance))
+End Sub
+
+#If Java
+import android.graphics.Bitmap;
+import android.graphics.Color;
+
+public static Bitmap processColorRemoval(Bitmap src, int targetColor, int tolerance) {
+    int width = src.getWidth();
+    int height = src.getHeight();
+    int[] pixels = new int[width * height];
+    src.getPixels(pixels, 0, width, 0, 0, width, height);
+
+    int targetR = Color.red(targetColor);
+    int targetG = Color.green(targetColor);
+    int targetB = Color.blue(targetColor);
+
+    for (int i = 0; i < pixels.length; i++) {
+        int p = pixels[i];
+        int r = Color.red(p);
+        int g = Color.green(p);
+        int b = Color.blue(p);
+
+        // Calculate Euclidean distance between colors
+        double distance = Math.sqrt(Math.pow(r - targetR, 2) + Math.pow(g - targetG, 2) + Math.pow(b - targetB, 2));
+        
+        // Max distance is sqrt(255^2 * 3) approx 441.6
+        double percent = (distance / 441.6) * 100;
+
+        if (percent <= tolerance) {
+            pixels[i] = Color.TRANSPARENT;
+        }
+    }
+
+    Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+    result.setPixels(pixels, 0, width, 0, 0, width, height);
+    return result;
+}
+#End If
