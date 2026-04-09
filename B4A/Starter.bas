@@ -18,7 +18,7 @@ Version=9.85
 
 Sub Process_Globals
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "c1qurio_v1.db" ' Alterado o nome para refletir nova estrutura
+	Private Const DB_NAME As String = "cdasa1.db" ' Alterado o nome para refletir nova estrutura
 	Public xui As XUI
 End Sub
 
@@ -135,11 +135,16 @@ Private Sub PopulateInitialData
 
 		InsertItem("OVAL", "SHAPES", 0, "Sou arredondado mas comprido. Tenho o formato de um ovo ou de um espelho.")
 
-		' --- Símbolos Nacionais (Com Charadas/Dicas) ---
-		InsertItem("BANDEIRA", "NATIONAL_SYMBOLS", 0, "Tenho 5 cores e no meu triângulo vermelho guardo uma estrela, um livro, uma arma e uma enxada.")
-		InsertItem("EMBLEMA", "NATIONAL_SYMBOLS", 0, "Tenho o sol a nascer, o mapa de Moçambique e uma roda dentada que representa a nossa indústria.")
-		InsertItem("HINO", "NATIONAL_SYMBOLS", 0, "Sou o canto da 'Pátria Amada' que todos cantamos com orgulho do Rovuma ao Maputo.")
-        
+		' --- Cultura e Instrumentos Tradicionais de Moçambique ---
+		InsertItem("BANDEIRA", "NATIONAL_CULTURE", 0, "Tenho 5 cores e no meu triângulo vermelho guardo uma estrela, um livro, uma arma e uma enxada.")
+		InsertItem("EMBLEMA", "NATIONAL_CULTURE", 0, "Tenho o sol a nascer, o mapa de Moçambique e uma roda dentada que representa a nossa indústria.")
+'		InsertItem("HINO", "NATIONAL_CULTURE", 0, "Sou o canto da 'Pátria Amada' que todos cantamos com orgulho do Rovuma ao Maputo.")
+		InsertItem("CHIGOVIA", "NATIONAL_CULTURE", 0, "Sou um instrumento de sopro feito de frutos secos. Sopras em mim para fazer música.")
+		InsertItem("CHIPENDANE", "NATIONAL_CULTURE", 0, "Sou um arco de madeira com um fio de arame. Pões-me na boca e bates na corda.")
+		InsertItem("CHIQUITSI", "NATIONAL_CULTURE", 0, "Sou feito de caniço e tenho sementes dentro que fazem barulho quando me abanas.")
+		InsertItem("MBILA", "NATIONAL_CULTURE", 0, "Sou feita de placas de madeira e cabaças. Sou a alma do povo Chope.")
+		InsertItem("TAMBOR MAPIKO", "NATIONAL_CULTURE", 0, "Sou o tambor de Cabo Delgado, feito de tronco e pele de animal, usado no Mapiko.")
+		InsertItem("CAPULANA", "NATIONAL_CULTURE", 0, "Sou o tecido colorido e muito versátil, usado com muito brio pelas mulheres moçambicanas.")
 		sqlCurio.TransactionSuccessful
 		Log("Database seeded successfully.")
 	Catch
@@ -181,6 +186,23 @@ End Sub
 
 Public Sub GetTotalPoints(Category As String) As Int
 	Return sqlCurio.ExecQuerySingleResult2("SELECT count(*) FROM tbl_content WHERE status = 1 AND category = ?", Array As String(Category.ToUpperCase))
+End Sub
+
+''' <summary>
+''' Zera a pontuação de uma categoria específica ou de todo o jogo.
+''' Se Category for "", zera tudo.
+''' </summary>
+Public Sub ResetPoints(Category As String)
+	Try
+		If Category = "" Then
+			sqlCurio.ExecNonQuery("UPDATE tbl_content SET status = 0")
+		Else
+			sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 0 WHERE category = ?", Array As Object(Category.ToUpperCase))
+		End If
+		Log("Pontuação zerada para: " & IIf(Category = "", "TUDO", Category))
+	Catch
+		Log("Erro ao zerar pontos: " & LastException)
+	End Try
 End Sub
 
 ' ############################################################

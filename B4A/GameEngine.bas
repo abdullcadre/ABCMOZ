@@ -129,12 +129,10 @@ Private Sub ProcessNextChallenge
 	If GameQueue.Size = 0 Then
 		TerminateSession
 		Return
-	End If
-	
+	End If 
 	' Pega o topo da fila (FIFO)
 	currentItem = GameQueue.Get(0)
-	GameQueue.RemoveAt(0)
-	
+	GameQueue.RemoveAt(0) 
 	UpdateInterface(currentItem)
 End Sub
 
@@ -200,13 +198,14 @@ Private Sub HandleVictory
 	Starter.sqlCurio.ExecNonQuery2( _
 		"UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", _
 		Array As Object(currentItem, currentCategory))
-	
+'	lblScore.TextSize=0 
 	' 2. Efeitos e Pontuação
 	Celebrate2(Me, Root, lblScore, "win")
+'	lblScore.SetTextSizeAnimated(1000,15)
 	RefreshScoreCounter
 	
 	' 3. Próximo da fila (A->B, 1->2)
-	Sleep(1500)
+	Sleep(500)
 	ProcessNextChallenge
 End Sub
 
@@ -246,27 +245,24 @@ Private Sub ShowHelpHint
 	If currentItem = "" Then Return
     
 	' 2. Lógica para SHAPES e NATIONAL_SYMBOLS (Exibição de Charada/Dica)
-	If currentCategory = "NATIONAL_SYMBOLS" Or currentCategory = "SHAPES" Then
+'	If currentCategory = "NATIONAL_SYMBOLS" Or currentCategory = "SHAPES" Then
 		Dim riddle As String = Starter.GetItemRiddle(currentItem)
         
 		If gameMode = "CHOICE" Then
 			' Emite um Toast se for modo de escolha
 			' Nota: Usando B4XPages.ShowToast ou uma biblioteca de Toast padrão do seu projeto
-			Msgbox(riddle, "DICA")
-		Else
-			' Para outros modos (como TRACE), atualiza o label de instruções
-			lblInstructions.Text = riddle
+			MsgboxAsync(riddle, "DICA")
+		Return
 		End If
         
 		' Feedback sonoro de que a dica foi aberta
 		Utils.PlayFeedback(Me, "click.wav")
-		Return
-	End If
+'		Return
+'	End If
     
 	' 3. Lógica legada para modo SPELLING (Revelar letras iniciais)
 	If gameMode = "SPELLING" And AC_WordGameView1.IsInitialized Then
-		AC_WordGameView1.ClearAll
-        
+		AC_WordGameView1.ClearAll 
 		Dim revealCount As Int = IIf(currentItem.Length > 4, 2, 1)
 		Dim hint As String = currentItem.SubString2(0, revealCount)
         
@@ -323,7 +319,7 @@ End Sub
 ' HELPERS DE UI
 ' ############################################################
 
-Private Sub RefreshScoreCounter
+Private Sub RefreshScoreCounter 
 	If lblScore.IsInitialized Then
 		lblScore.Text = Starter.GetTotalPoints(currentCategory)
 	End If
@@ -341,17 +337,22 @@ Private Sub LoadItemImage(ItemName As String)
 	Try
 		Dim cleanName As String = Utils.NormalizeFileName(ItemName).ToLowerCase
 		Dim fileName As String = cleanName & ".png"
-		If Not(File.Exists(File.DirAssets, fileName)) Then fileName = "default_card.png"
-		If imgDisplay.IsInitialized Then
-			imgDisplay.SetBitmap(xui.LoadBitmapResize(File.DirAssets, fileName, imgDisplay.Width, imgDisplay.Height, True))
-		End If
+		Log(fileName)
+		If (File.Exists(File.DirAssets, fileName)) Then
+			If imgDisplay.IsInitialized Then
+				imgDisplay.SetBitmap(xui.LoadBitmapResize(File.DirAssets, fileName, imgDisplay.Width, imgDisplay.Height, True))
+			End If
+		End If 
+		
 	Catch
+'		tambor mapiko
 		Log("Erro imagem: " & ItemName)
 	End Try
 End Sub
 
 Private Sub TerminateSession
 	B4XPages.ShowPageAndRemovePreviousPages("vitoryscreen")
+	Starter.ResetPoints(currentCategory)
 End Sub
 
 Private Sub ImageView1back_Click

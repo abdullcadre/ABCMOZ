@@ -45,12 +45,22 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	mCallBack = Callback
 	optionsButtons.Initialize
 	CategoryPools.Initialize
-	
-	' Populate data pools - Category in English, Values in Portuguese
-	CategoryPools.Put("ANIMALS", Array As String("LEÃO", "ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO"))
-	CategoryPools.Put("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA","LIMÃO"))
+	' Populate data pools - Category in English, Values in Portuguese (Bilingual Flow)
+
+	' 1. Animais
+	CategoryPools.Put("ANIMALS", Array As String("LEÃO", "ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"))
+
+	' 2. Frutas
+	CategoryPools.Put("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ABACAXI", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
+
+	' 3. Formas Geométricas
 	CategoryPools.Put("SHAPES", Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL"))
-	CategoryPools.Put("NATIONAL_SYMBOLS", Array As String("BANDEIRA", "MAPA", "MOEDA", "LÍNGUA", "CAPITAL", "FUNDADOR", "INDEPENDÊNCIA"))
+
+	' 4. National Culture (Moçambique) - Unified Symbols, Instruments and Heritage
+	CategoryPools.Put("NATIONAL_CULTURE", Array As String( _
+    "BANDEIRA", "EMBLEMA", _
+    "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "MBILA", "TAMBOR MAPIKO", _
+	"CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO"))
 End Sub
 
 Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)

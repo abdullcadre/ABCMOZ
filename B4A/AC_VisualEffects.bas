@@ -66,7 +66,7 @@ End Sub
 Public Sub Celebrate2(Text As String, TargetView As B4XView)
 	Dim pnlScore As B4XView = xui.CreatePanel("")
 	mParent.AddView(pnlScore, 0, 0, mParent.Width, mParent.Height)
-	
+	TargetView.TextSize = 0
 	Dim lbl As Label
 	lbl.Initialize("")
 	Dim xlbl As B4XView = lbl
@@ -83,20 +83,21 @@ Public Sub Celebrate2(Text As String, TargetView As B4XView)
 	' 1. Pequeno "pulo" inicial
 	xlbl.SetLayoutAnimated(300, xlbl.Left, xlbl.Top - 20dip, xlbl.Width, xlbl.Height)
 	Sleep(350)
-	
 	' 2. Voa e diminui até o TargetView
 	Dim tX As Int = TargetView.Left + (TargetView.Width / 2) - 25dip
 	Dim tY As Int = TargetView.Top + (TargetView.Height / 2) - 25dip
 	
 	xlbl.SetLayoutAnimated(1000, tX, tY, 50dip, 50dip)
-	
+	TargetView.SetTextSizeAnimated(1000,15)
 	' Redução gradual da fonte durante o voo
 	For i = 1 To 10
 		xlbl.TextSize = 60 - (i * 4)
+'		TargetView.TextSize = 15 + i
 		Sleep(80)
-	Next
-	
+	Next 
 	Sleep(200)
+'	TargetView.SetLayoutAnimated(200, origLeft, origTop, origWidth, origHeight)
+'	TargetView.TextSize = 15
 	pnlScore.RemoveViewFromParent
 End Sub
 
