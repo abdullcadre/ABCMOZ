@@ -236,7 +236,7 @@ Private Sub ConfigureKeyboard(Letters As List)
 		Dim Row(4) As String
 		For j = 0 To 3 : Row(j) = Letters.Get(i + j) : Next
 			Ck.AddSimpleCharToNewRow(Row)
-		Next
+		Next 
 		SD_Keyboard1.SetKeyboard(hiddenInput, "GameKeyboard", Ck, True, hiddenInput)
 		SD_Keyboard1.ShifOn(True)
 	End Sub

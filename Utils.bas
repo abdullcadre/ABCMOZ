@@ -249,4 +249,49 @@ Private Sub MP_Complete
 	If SubExists(target1, "MP_Complete") Then
 		CallSub(target1, "MP_Complete")
 	End If
+End Sub
+
+ 
+
+''' <summary>
+''' Applies a native hardware-accelerated blur effect to a view.
+''' Supports Android 12+ (API 31).
+''' </summary>
+Public Sub ApplyNativeGlass(TargetView As B4XView, BlurRadius As Float)
+	Dim jo As JavaObject = TargetView
+	Dim sdkInt As Int = GetDeviceApiLevel
+    
+	' Standard glass styling
+	Dim backgroundColor As Int = 0x33FFFFFF ' 20% White
+	Dim borderColor As Int = 0x80FFFFFF     ' 50% White border
+	Dim borderWidth As Int = DipToCurrent(1)
+	Dim cornerRadius As Int = DipToCurrent(15)
+
+	If sdkInt >= 31 Then
+		Try
+			Dim renderEffectClass As JavaObject
+			renderEffectClass.InitializeStatic("android.graphics.RenderEffect")
+            
+			' Create a blur effect (X and Y radius)
+			Dim blurEffect As JavaObject = renderEffectClass.RunMethod("createBlurEffect", _
+                Array(BlurRadius, BlurRadius, "CLAMP"))
+            
+			' Apply the effect directly to the view
+			jo.RunMethod("setRenderEffect", Array(blurEffect))
+            
+			' Set colors and borders
+			TargetView.SetColorAndBorder(backgroundColor, borderWidth, borderColor, cornerRadius)
+		Catch
+			Log("Error applying Native RenderEffect: " & LastException.Message)
+		End Try
+	Else
+		' Fallback for older devices: higher opacity to simulate the look
+		TargetView.SetColorAndBorder(0xAAFFFFFF, borderWidth, borderColor, cornerRadius)
+		Log("RenderEffect not supported on API < 31.")
+	End If
+End Sub
+
+Private Sub GetDeviceApiLevel As Int
+	Dim jo As JavaObject
+	Return jo.InitializeStatic("android.os.Build$VERSION").GetField("SDK_INT")
 End Sub 

@@ -17,10 +17,7 @@ Sub Class_Globals
 	' Page Instances
 	Private HomeContainer As AC_Home
 	Private LetterGrid As AC_LetterGrid
-'	Private TraceChallenge_c As TraceChallenge
-'	Private SpellingChallenge_C As SpellingChallenge
 	Private vitoryscreen As ShowVictoryScreen 
-'	Private ChoiceChallenge_C As ChoiceChallenge
 	Private GameEngine_c As GameEngine
 	Private Panel2 As Panel
 End Sub
@@ -37,6 +34,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout("MainPage") 
 	InitializeNavigationPages 
 	Utils.PlayFeedback(Me,"splash.mp3")  
+'	Utils.ApplyNativeGlass(Panel2,5dip)
 End Sub
 
 

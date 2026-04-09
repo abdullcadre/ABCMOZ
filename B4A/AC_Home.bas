@@ -49,9 +49,6 @@ End Sub
 ' ==========================================================
 ' Initialization & Setup
 ' ==========================================================
-
-
-
 Private Sub ApplyTheme
 	Utils.SetStatusNavBarColor(0xff4AB5FD, 0xff237843)
 	Utils.SetSystemBarsMode("light")
