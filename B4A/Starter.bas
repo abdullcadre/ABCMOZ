@@ -6,10 +6,9 @@ Version=9.85
 @EndOfDesignText@
 ' ############################################################
 ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-' Date: 08/04/2026
-' Version: 1.2.0
-' Description: Centralized database management for Curio Learning. 
-' Unified table structure for all categories (Animals, Fruits, Alphabet, Numbers).
+' Date: 09/04/2026
+' Version: 1.5.0
+' Description: Centralized database management and app lifecycle for Curio Learning.
 ' ############################################################
 
 #Region Service Attributes 
@@ -19,7 +18,8 @@ Version=9.85
 
 Sub Process_Globals
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "b1g881.db" 
+	Private Const DB_NAME As String = "c1qurio_v1.db" ' Alterado o nome para refletir nova estrutura
+	Public xui As XUI
 End Sub
 
 Sub Service_Create
@@ -39,14 +39,22 @@ Public Sub InitDatabase
 		sqlCurio.Initialize(File.DirInternal, DB_NAME, True)
 	End If
 	
-	' Unified table for everything: name, category, and status (0 = locked/not won, 1 = unlocked/won)
+	' 1. Criação da tabela unificada com suporte a charadas (description)
 	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_content (" & _
 						  "id INTEGER PRIMARY KEY AUTOINCREMENT, " & _
 						  "item_name TEXT, " & _
 						  "category TEXT, " & _
-						  "status INTEGER DEFAULT 0)")
+						  "status INTEGER DEFAULT 0, " & _
+						  "description TEXT)")
+	
+	' 2. Migração: Garante que a coluna description existe se o DB for de versão antiga
+	Try
+		sqlCurio.ExecNonQuery("ALTER TABLE tbl_content ADD COLUMN description TEXT")
+	Catch
+		' Coluna já existe, ignora o erro
+	End Try
 						  
-	' Check if we need to seed initial data
+	' 3. Seed data
 	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_content")
 	If count = 0 Then
 		PopulateInitialData
@@ -56,37 +64,84 @@ End Sub
 Private Sub PopulateInitialData
 	sqlCurio.BeginTransaction
 	Try
-		' 1. Seed Animals
-		SeedCategory("ANIMALS", Array As String("GATO", "CÃO", "LEÃO", "TIGRE", "ZEBRA", "GIRAFA", "MACACO", _
-                                                "COELHO", "RATO", "VACA", "CAVALO", "ELEFANTE", "PATO", _
-                                                "GALINHA", "PERU", "OVELHA", "CABRA", "PEIXE", "COBRA"))
-        
-		' 2. Seed Fruits
-		SeedCategory("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MELANCIA", "MORANGO", _
-                                               "ABACAXI", "PERA", "MANGA", "LIMÃO", "CEREJA", "KIWI"))
-        
-		' 3. Seed Alphabet
+		' --- Animais com Charadas para o Modo Choice e Spelling ---
+
+		InsertItem("GATO", "ANIMALS", 0, "Sou pequeno, fofinho e gosto de fazer 'miau'. Adoro caçar ratos.")
+
+		InsertItem("CÃO", "ANIMALS", 0, "Sou o melhor amigo do homem e faço 'au au' quando estou feliz.")
+
+		InsertItem("LEÃO", "ANIMALS", 0, "Sou o rei da selva e tenho uma juba muito grande. O meu rugido é muito forte!")
+
+		InsertItem("TIGRE", "ANIMALS", 0, "Sou um gato gigante e selvagem. O meu corpo é todo cheio de riscas pretas.")
+
+		InsertItem("ZEBRA", "ANIMALS", 0, "Pareço um cavalo, mas o meu corpo é todo pintado com listas pretas e brancas.")
+
+		InsertItem("GIRAFA", "ANIMALS", 0, "Tenho um pescoço muito comprido para conseguir comer as folhas no topo das árvores.")
+
+		InsertItem("MACACO", "ANIMALS", 0, "Gosto muito de saltar de árvore em árvore e a minha comida favorita é a banana.")
+
+		InsertItem("COELHO", "ANIMALS", 0, "Tenho orelhas compridas, dentes grandes e gosto de saltar e comer cenouras.")
+
+		InsertItem("VACA", "ANIMALS", 0, "Vivo na quinta, faço 'muuu' e dou leite fresquinho todos os dias.")
+
+		InsertItem("ELEFANTE", "ANIMALS", 0, "Sou o maior animal da terra. Tenho orelhas gigantes e uma tromba comprida.")
+
+		InsertItem("PATO", "ANIMALS", 0, "Gosto de nadar no lago, tenho um bico laranja e faço 'quack quack'.")
+
+		InsertItem("GALINHA", "ANIMALS", 0, "Tenho penas, ponho ovos e acordo toda a gente na quinta com o meu cacarejo.")
+
+		InsertItem("PEIXE", "ANIMALS", 0, "Eu não caminho nem corro, eu vivo debaixo de água e uso as minhas barbatanas para nadar.")
+		
+		
+		'FRUITS
+		InsertItem("MAÇÃ", "FRUITS", 0, "Sou redonda, geralmente vermelha e muito crocante quando me mordes.")
+
+		InsertItem("BANANA", "FRUITS", 0, "Tenho a casca amarela e sou comprida. Os macacos adoram comer-me!")
+
+		InsertItem("LARANJA", "FRUITS", 0, "O meu nome é o mesmo que a minha cor. Sou redonda e cheia de sumo.")
+
+		InsertItem("UVA", "FRUITS", 0, "Crescemos todas juntas em cachos. Podemos ser verdes ou roxinhas.")
+
+		InsertItem("MELANCIA", "FRUITS", 0, "Sou muito grande e pesada. Por fora sou verde e por dentro sou vermelha com sementes pretas.")
+
+		InsertItem("MORANGO", "FRUITS", 0, "Sou pequenino, vermelho e tenho sementes por fora. Pareço um pequeno coração.")
+
+		InsertItem("ABACAXI", "FRUITS", 0, "Tenho uma casca grossa e áspera, e uso uma coroa de folhas verdes na cabeça.")
+
+		InsertItem("PERA", "FRUITS", 0, "O meu corpo parece o de um sino. Sou sumarenta e tenho a casca verde ou amarela.")
+
+		InsertItem("MANGA", "FRUITS", 0, "Tenho um caroço grande no meio e a minha polpa é amarela, doce e muito macia.")
+		' --- Alfabeto ---
 		Dim Alphabet As String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 		For i = 0 To Alphabet.Length - 1
-			Dim letter As String = Alphabet.CharAt(i)
-			InsertItem(letter, "ALPHABET", 0)
+			InsertItem(Alphabet.CharAt(i), "ALPHABET", 0, "")
 		Next
 
-		' 4. Seed Numbers (1-20)
+		' --- Números ---
 		For n = 1 To 20
-			InsertItem(n, "NUMBERS", 0)
+			InsertItem(n, "NUMBERS", 0, "")
 		Next
 
-		' --- NOVAS CATEGORIAS ---
+		' --- Formas Geométricas com Dicas/Charadas para o Modo Choice --- 
+		InsertItem("CÍRCULO", "SHAPES", 0, "Não tenho cantos nem lados. Sou redondo como o sol ou uma bola de futebol.")
 
-		' 5. Formas Geométricas
-		SeedCategory("SHAPES", Array As String("CÍRCULO", "TRIÂNGULO", "QUADRADO", "RETÂNGULO", "LOSANGO", "TRAPÉZIO", "PENTÁGONO", "OVAL", "HEXÁGONO"))
+		InsertItem("TRIÂNGULO", "SHAPES", 0, "Tenho três lados e três pontas. Pareço o telhado de uma casa ou uma fatia de pizza.")
 
-		' 6. Símbolos Nacionais
-		SeedCategory("NATIONAL_SYMBOLS", Array As String("BANDEIRA", "EMBLEMA", "MAPA"))
+		InsertItem("QUADRADO", "SHAPES", 0, "Tenho quatro lados exatamente iguais e quatro cantos direitinhos.")
+
+		InsertItem("RETÂNGULO", "SHAPES", 0, "Tenho quatro lados, mas dois são compridos e dois são mais curtos. Pareço uma porta ou um livro.")
+
+		InsertItem("LOSANGO", "SHAPES", 0, "Pareço um quadrado inclinado ou um balão (papagaio de papel) a voar no céu.")
+
+		InsertItem("OVAL", "SHAPES", 0, "Sou arredondado mas comprido. Tenho o formato de um ovo ou de um espelho.")
+
+		' --- Símbolos Nacionais (Com Charadas/Dicas) ---
+		InsertItem("BANDEIRA", "NATIONAL_SYMBOLS", 0, "Tenho 5 cores e no meu triângulo vermelho guardo uma estrela, um livro, uma arma e uma enxada.")
+		InsertItem("EMBLEMA", "NATIONAL_SYMBOLS", 0, "Tenho o sol a nascer, o mapa de Moçambique e uma roda dentada que representa a nossa indústria.")
+		InsertItem("HINO", "NATIONAL_SYMBOLS", 0, "Sou o canto da 'Pátria Amada' que todos cantamos com orgulho do Rovuma ao Maputo.")
         
 		sqlCurio.TransactionSuccessful
-		Log("Database seeded successfully with new categories.")
+		Log("Database seeded successfully.")
 	Catch
 		Log("Error seeding database: " & LastException)
 	End Try
@@ -99,30 +154,33 @@ End Sub
 
 Private Sub SeedCategory(CategoryName As String, Items() As String)
 	For Each item As String In Items
-		InsertItem(item, CategoryName, 0)
+		InsertItem(item, CategoryName, 0, "")
 	Next
 End Sub
 
-Private Sub InsertItem(Name As String, Category As String, Status As Int)
-	Log(Name) 
-	sqlCurio.ExecNonQuery2("INSERT INTO tbl_content (item_name, category, status) VALUES (?, ?, ?)", _
-						   Array As Object(Name, Category, Status))
+Private Sub InsertItem(Name As String, Category As String, Status As Int, Description As String)
+	sqlCurio.ExecNonQuery2("INSERT INTO tbl_content (item_name, category, status, description) VALUES (?, ?, ?, ?)", _
+						   Array As Object(Name, Category, Status, Description))
 End Sub
 
 ''' <summary>
-''' Returns the count of completed (won) items for a specific category.
+''' Retorna a charada/dica para ajudar o jogador.
 ''' </summary>
+Public Sub GetItemRiddle(ItemName As String) As String
+	Dim res As String = sqlCurio.ExecQuerySingleResult2("SELECT description FROM tbl_content WHERE item_name = ?", Array As String(ItemName))
+	If res = "" Or res = Null Then Return "Consegues adivinhar o que é?"
+	Return res
+End Sub
+
+''' <summary>
+''' Atualiza o status de um item quando o jogador vence.
+''' </summary>
+Public Sub MarkAsWon(ItemName As String)
+	sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ?", Array As Object(ItemName))
+End Sub
+
 Public Sub GetTotalPoints(Category As String) As Int
-	Dim query As String = "SELECT count(*) FROM tbl_content WHERE status = 1 AND category = ?"
-	Return sqlCurio.ExecQuerySingleResult2(query, Array As String(Category.ToUpperCase))
-End Sub
-
-''' <summary>
-''' Resets a category progress (sets all status to 0).
-''' </summary>
-Public Sub ResetCategoryProgress(Category As String)
-	sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 0 WHERE category = ?", _
-						   Array As Object(Category.ToUpperCase))
+	Return sqlCurio.ExecQuerySingleResult2("SELECT count(*) FROM tbl_content WHERE status = 1 AND category = ?", Array As String(Category.ToUpperCase))
 End Sub
 
 ' ############################################################

@@ -50,6 +50,7 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	CategoryPools.Put("ANIMALS", Array As String("LEÃO", "ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO"))
 	CategoryPools.Put("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA","LIMÃO"))
 	CategoryPools.Put("SHAPES", Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL"))
+	CategoryPools.Put("NATIONAL_SYMBOLS", Array As String("BANDEIRA", "MAPA", "MOEDA", "LÍNGUA", "CAPITAL", "FUNDADOR", "INDEPENDÊNCIA"))
 End Sub
 
 Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)

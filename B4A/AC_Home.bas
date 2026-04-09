@@ -155,7 +155,7 @@ Private Sub HandleGameSelection(GameTitle As String)
 			Engine.openGame
 			B4XPages.ShowPage("GameEngine")
             
-		Case "Jogo 6" ' Símbolos Nacionais
+		Case "Jogo 7" ' Símbolos Nacionais
 			Engine.SetupGame("NATIONAL_SYMBOLS", "CHOICE","")
 			Engine.openGame
 			B4XPages.ShowPage("GameEngine")
@@ -164,74 +164,7 @@ Private Sub HandleGameSelection(GameTitle As String)
 			Log("Nenhuma ação definida para: " & GameTitle)
 	End Select
 End Sub
-
-'Private Sub HandleGameSelection(GameTitle As String)
-''	Log("Selected: " & GameTitle)
-'	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras") 
-'	Log("Game " & GameTitle)
-'	Select GameTitle 
-'		Case "Jogo 1"  
-'			GridPage.CurrentCategory="ALPHABET" ' Para mostrar os números 1-20
-'			GridPage.FillGrid
-'			B4XPages.ShowPage("grelhaLetras") 
-'		Case "Jogo 2"  
-'			GridPage.CurrentCategory="NUMBERS" ' Para mostrar os números 1-20
-'			GridPage.FillGrid
-'			B4XPages.ShowPage("grelhaLetras") 
-'		Case "Jogo 1" 
-''			' Obtém a referência da classe de lógica
-''			Dim pg As SpellingChallenge = B4XPages.GetPage("SpellingChallenge")
-''			pg.SetCategory("ANIMALS") 
-''			pg.openGame 
-''			B4XPages.ShowPage("SpellingChallenge")
-'
-'
-'			' 1. Pega a instância da página
-'			Dim pg1 As test = B4XPages.GetPage("test")
-'    
-'			' 2. Configura a Categoria e o Modo desejado
-'			' Opções de Modo: "KEYBOARD", "TRACE" ou "CHOICE"
-'			pg1.SetupGame("NUMBERS", "TRACE")
-''			Engine: Iniciar ANIMALS em modo CHOICE
-'			' 3. Prepara o jogo (carrega layout e banco)
-''			Engine: Iniciar NUMBERS em modo TRACE
-'			pg1.openGame
-'    
-'			' 4. Mostra a página
-'			B4XPages.ShowPage("test")
-'		Case "Jogo 3" 
-'			Dim pg As SpellingChallenge = B4XPages.GetPage("SpellingChallenge")
-'			pg.SetCategory("FRUITS")
-'			pg.openGame 
-'			B4XPages.ShowPage("SpellingChallenge")
-'		Case "Jogo 4"
-'			Dim pg As SpellingChallenge = B4XPages.GetPage("SpellingChallenge")
-'			pg.SetCategory("SHAPES")
-'			pg.openGame
-'			B4XPages.ShowPage("animals") 
-'		Case "Jogo 6"
-'			Log("HERE")
-''			Dim pg1 As ChoiceChallenge = B4XPages.GetPage("ChoiceChallenge")
-''			pg1.SetCategory("NATIONAL_SYMBOLS")
-''			pg1.SetCategory("NATIONAL_SYMBOLS")
-''			B4XPages.ShowPage("ChoiceChallenge")
-'			
-'			
-'			' Obtém a página pelo nome da classe
-'			Dim ChoiceChallengePage As ChoiceChallenge = B4XPages.GetPage("ChoiceChallenge")
-'    
-'			' Configura a categoria (Ex: Símbolos Nacionais)
-'			ChoiceChallengePage.SetCategory("NATIONAL_SYMBOLS") 
-'			' Prepara o banco e a UI (conforme o padrão da classe animals)
-'			ChoiceChallengePage.openGame 
-'			' Exibe a página
-'			B4XPages.ShowPage("ChoiceChallenge")
-'		Case Else
-'			' Logic for other games
-'			Log("Game " & GameTitle)
-'	End Select
-'End Sub
-
+ 
 
 ' UI Event Handlers
 Private Sub game_Click

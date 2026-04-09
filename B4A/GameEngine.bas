@@ -240,17 +240,42 @@ Private Sub ConfigureKeyboard(Letters As List)
 		SD_Keyboard1.SetKeyboard(hiddenInput, "GameKeyboard", Ck, True, hiddenInput)
 		SD_Keyboard1.ShifOn(True)
 	End Sub
-
+	
 Private Sub ShowHelpHint
-	If currentItem = "" Or Not(AC_WordGameView1.IsInitialized) Then Return
-	AC_WordGameView1.ClearAll
-	Dim reveal As Int = IIf(currentItem.Length > 4, 2, 1)
-	Dim hint As String = currentItem.SubString2(0, reveal)
-	For i = 0 To hint.Length - 1
-		AC_WordGameView1.AddChar(hint.CharAt(i))
-	Next
+	' 1. Validação de Segurança
+	If currentItem = "" Then Return
+    
+	' 2. Lógica para SHAPES e NATIONAL_SYMBOLS (Exibição de Charada/Dica)
+	If currentCategory = "NATIONAL_SYMBOLS" Or currentCategory = "SHAPES" Then
+		Dim riddle As String = Starter.GetItemRiddle(currentItem)
+        
+		If gameMode = "CHOICE" Then
+			' Emite um Toast se for modo de escolha
+			' Nota: Usando B4XPages.ShowToast ou uma biblioteca de Toast padrão do seu projeto
+			Msgbox(riddle, "DICA")
+		Else
+			' Para outros modos (como TRACE), atualiza o label de instruções
+			lblInstructions.Text = riddle
+		End If
+        
+		' Feedback sonoro de que a dica foi aberta
+		Utils.PlayFeedback(Me, "click.wav")
+		Return
+	End If
+    
+	' 3. Lógica legada para modo SPELLING (Revelar letras iniciais)
+	If gameMode = "SPELLING" And AC_WordGameView1.IsInitialized Then
+		AC_WordGameView1.ClearAll
+        
+		Dim revealCount As Int = IIf(currentItem.Length > 4, 2, 1)
+		Dim hint As String = currentItem.SubString2(0, revealCount)
+        
+		For i = 0 To hint.Length - 1
+			AC_WordGameView1.AddChar(hint.CharAt(i))
+		Next
+		Return
+	End If
 End Sub
-
 ' ############################################################
 ' EVENTOS
 ' ############################################################
