@@ -51,7 +51,7 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	CategoryPools.Put("ANIMALS", Array As String("LEÃO", "ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"))
 
 	' 2. Frutas
-	CategoryPools.Put("FRUITS", Array As String("MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ABACAXI", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
+	CategoryPools.Put("FRUITS", Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ABACAXI", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
 
 	' 3. Formas Geométricas
 	CategoryPools.Put("SHAPES", Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL"))
@@ -61,6 +61,13 @@ Public Sub Initialize (Callback As Object, EventName As String)
     "BANDEIRA", "EMBLEMA", _
     "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "MBILA", "TAMBOR MAPIKO", _
 	"CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO"))
+	
+	' 5. Provinces, Rivers and Locations (Moçambique)
+	CategoryPools.Put("PROVINCE", Array As String( _
+    "MAPUTO", "GAZA", "INHAMBANE", "SOFALA", "MANICA", "TETE", _
+    "ZAMBEZIA", "NAMPULA", "CABO DELGADO", "NIASSA", _
+    "ZAMBEZE", "LIMPOPO", "SAVE", "LICUNGO", _
+    "XAI-XAI", "INHARRIME", "BEIRA", "NACALA", "PEMBA", "LICHINGA"))
 End Sub
 
 Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)

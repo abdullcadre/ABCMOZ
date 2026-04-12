@@ -20,6 +20,13 @@ Sub Class_Globals
 	Private vitoryscreen As ShowVictoryScreen 
 	Private GameEngine_c As GameEngine
 	Private Panel2 As B4XView
+'	Private ImageView1cert As ImageView
+'	Private ImageView1mapa As ImageView
+'	Private WebView1 As WebView
+'	Private ImageView1test As ImageView
+'	Dim svgc As svgweb
+	' Inicializa a ponte
+	Private AC_ImageProcessor1 As AC_ImageProcessor
 End Sub
 
 Public Sub Initialize
@@ -32,13 +39,10 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("MainPage") 
+'	AC_ImageProcessor1.IsolateProvince("niassa")
 	InitializeNavigationPages 
 	Utils.PlayFeedback(Me,"splash.mp3")  
 End Sub
-
-
- 
-
 Private Sub InitializeNavigationPages
 	' Initialize Page Objects
 	HomeContainer.Initialize
@@ -55,17 +59,64 @@ Private Sub InitializeNavigationPages
 '	B4XPages.AddPage("PlayLetters", TraceChallenge_c)
 '	B4XPages.AddPageAndCreate("SpellingChallenge", SpellingChallenge_C)
 	B4XPages.AddPage("vitoryscreen", vitoryscreen)
+	
+'	svgc.Initialize(WebView1)
+	
+	
+	
+	
+	
 '	B4XPages.AddPageAndCreate("ChoiceChallenge", ChoiceChallenge_C)
+'Dim beff As BitmapCreatorEffects
+'beff.Initialize
+'	Dim bmpOriginal As Bitmap
+'	bmpOriginal.Initialize(File.DirAssets, "moz.png")
+'	ImageView1test.Bitmap=Utils.ReplaceColor(Bitmap1,0xffC3931F,Colors.Magenta,10)
+'	Extracted Colors
+'	25.3%
+'#C3931F
+'	Brown
+'	16.1%
+'#188855
+'	Green
+'	15.2%
+'#0999D8
+'	Blue
+'	12.3%
+'#AB256A
+'	Violet
+'	11.4%
+'#7C7F37
+'	Green
+'	9.1%
+'#057482
+'	Blue
+'	5.5%
+'#661C54
+'	Violet
+'	2.7%
+'#A1B7B4
+'	Grey
+'	2.4%
+	'#710427
+'	Red
+	' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+	' Date: 12/04/2026
+	' Version: 1.0.2
+	' Description: Array of hexadecimal colors mapped to Mozambique provinces with English pronunciation.
+
+ 
 End Sub
+ 
 
 ' Event triggered when the splash sound finishes
 Private Sub MP_Complete
-	B4XPages.ShowPageAndRemovePreviousPages("home")
-'	svg1.LoadSVGAsset("mz.svg") 
-End Sub
+	B4XPages.ShowPageAndRemovePreviousPages("home") 
+End Sub 
 
 Private Sub B4XPage_Appear
 	ApplySystemUITheme
+'	LoadMap
 End Sub
 
 Private Sub ApplySystemUITheme
@@ -73,3 +124,5 @@ Private Sub ApplySystemUITheme
 	Utils.SetSystemBarsMode("dark")
 	Utils.SetSystemBarsMode("navdark")
 End Sub 
+
+ 

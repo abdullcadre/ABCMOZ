@@ -18,7 +18,7 @@ Version=9.85
 
 Sub Process_Globals
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "cdasa1.db" ' Alterado o nome para refletir nova estrutura
+	Private Const DB_NAME As String = "cdaaaaaasa1.db" ' Alterado o nome para refletir nova estrutura
 	Public xui As XUI
 End Sub
 
@@ -35,30 +35,25 @@ End Sub
 ' ############################################################
 
 Public Sub InitDatabase
+	Try 
 	If sqlCurio.IsInitialized = False Then
 		sqlCurio.Initialize(File.DirInternal, DB_NAME, True)
-	End If
-	
+	End If 
 	' 1. Criação da tabela unificada com suporte a charadas (description)
 	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_content (" & _
 						  "id INTEGER PRIMARY KEY AUTOINCREMENT, " & _
 						  "item_name TEXT, " & _
 						  "category TEXT, " & _
 						  "status INTEGER DEFAULT 0, " & _
-						  "description TEXT)")
-	
-	' 2. Migração: Garante que a coluna description existe se o DB for de versão antiga
-	Try
-		sqlCurio.ExecNonQuery("ALTER TABLE tbl_content ADD COLUMN description TEXT")
-	Catch
-		' Coluna já existe, ignora o erro
-	End Try
-						  
+						  "description TEXT)")  
 	' 3. Seed data
 	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_content")
 	If count = 0 Then
 		PopulateInitialData
-	End If
+	End If 
+	Catch
+		Log(LastException)
+	End Try
 End Sub
 
 Private Sub PopulateInitialData
@@ -111,6 +106,8 @@ Private Sub PopulateInitialData
 		InsertItem("PERA", "FRUITS", 0, "O meu corpo parece o de um sino. Sou sumarenta e tenho a casca verde ou amarela.")
 
 		InsertItem("MANGA", "FRUITS", 0, "Tenho um caroço grande no meio e a minha polpa é amarela, doce e muito macia.")
+		InsertItem("MAFURA", "FRUITS", 0, "Sou um fruto silvestre de casca castanha e sementes ricas em gordura, muito apreciado em Moçambique.")
+		InsertItem("MALAMBE", "FRUITS", 0, "Tenho uma casca dura e quebradiça, e a minha polpa é branca, seca e tem um sabor ácido muito característico.")
 		' --- Alfabeto ---
 		Dim Alphabet As String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 		For i = 0 To Alphabet.Length - 1
@@ -145,6 +142,19 @@ Private Sub PopulateInitialData
 		InsertItem("MBILA", "NATIONAL_CULTURE", 0, "Sou feita de placas de madeira e cabaças. Sou a alma do povo Chope.")
 		InsertItem("TAMBOR MAPIKO", "NATIONAL_CULTURE", 0, "Sou o tambor de Cabo Delgado, feito de tronco e pele de animal, usado no Mapiko.")
 		InsertItem("CAPULANA", "NATIONAL_CULTURE", 0, "Sou o tecido colorido e muito versátil, usado com muito brio pelas mulheres moçambicanas.")
+'		
+
+		' Províncias de Moçambique
+		InsertItem("MAPUTO", "PROVINCE", 0, "Capital do país, conhecida como cidade das acácias, centro político e económico.")
+		InsertItem("GAZA", "PROVINCE", 0, "Terra de Ngungunhane, rica em história e tradições do sul de Moçambique.")
+		InsertItem("INHAMBANE", "PROVINCE", 0, "Conhecida como terra de boa gente, com belas praias e forte cultura local.")
+		InsertItem("SOFALA", "PROVINCE", 0, "Região histórica importante, com a cidade da Beira e forte actividade portuária.")
+		InsertItem("MANICA", "PROVINCE", 0, "Província montanhosa, rica em recursos minerais e paisagens naturais.")
+		InsertItem("TETE", "PROVINCE", 0, "Conhecida pelo carvão mineral e pelo rio Zambeze que atravessa a região.")
+		InsertItem("ZAMBEZIA", "PROVINCE", 0, "Celeiro de Moçambique, com grande produção agrícola e diversidade cultural.")
+		InsertItem("NAMPULA", "PROVINCE", 0, "Província mais populosa, considerada a capital do norte do país.")
+		InsertItem("CABO DELGADO", "PROVINCE", 0, "Terra dos Makondes, rica em cultura, gás natural e tradições.")
+		InsertItem("NIASSA", "PROVINCE", 0, "Província com grandes reservas naturais e baixa densidade populacional.")
 		sqlCurio.TransactionSuccessful
 		Log("Database seeded successfully.")
 	Catch
@@ -156,12 +166,12 @@ End Sub
 ' ############################################################
 ' DB HELPERS (CRUD)
 ' ############################################################
-
-Private Sub SeedCategory(CategoryName As String, Items() As String)
-	For Each item As String In Items
-		InsertItem(item, CategoryName, 0, "")
-	Next
-End Sub
+'
+'Private Sub SeedCategory(CategoryName As String, Items() As String)
+'	For Each item As String In Items
+'		InsertItem(item, CategoryName, 0, "")
+'	Next
+'End Sub
 
 Private Sub InsertItem(Name As String, Category As String, Status As Int, Description As String)
 	sqlCurio.ExecNonQuery2("INSERT INTO tbl_content (item_name, category, status, description) VALUES (?, ?, ?, ?)", _

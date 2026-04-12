@@ -295,61 +295,109 @@ Private Sub GetDeviceApiLevel As Int
 	Dim jo As JavaObject
 	Return jo.InitializeStatic("android.os.Build$VERSION").GetField("SDK_INT")
 End Sub
-
-
-' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-' Date: 09/04/2026
-' Version: 1.0.0
-' Description: Class for native image processing using JavaObject to remove background based on color similarity.
-
-Sub Class_Globals
-	Private xui As XUI
+ 
+ 
+Public Sub GerarCertificado(Nome As String, Curso As String, Data As String) As Bitmap
+    
+	Dim largura As Int = 1600
+	Dim altura As Int = 1200
+    
+	' Criar bitmap correctamente
+	Dim bmp As Bitmap
+	bmp.InitializeMutable(largura, altura)
+    
+	Dim cvs As Canvas
+	cvs.Initialize2(bmp)
+    
+	' Fundo
+	Dim r As Rect
+	r.Initialize(0, 0, largura, altura)
+	cvs.DrawRect(r, Colors.RGB(255, 248, 225), True, 0)
+    
+	' Moldura
+	Dim moldura As Rect
+	moldura.Initialize(40, 40, largura - 40, altura - 40)
+	cvs.DrawRect(moldura, Colors.RGB(255, 152, 0), False, 20)
+    
+	' Título
+	cvs.DrawText("CERTIFICADO", largura / 2, 180, Typeface.DEFAULT_BOLD, 80, Colors.RGB(233, 30, 99), "CENTER")
+    
+	' Subtítulo
+	cvs.DrawText("Este certificado é atribuído a:", largura / 2, 300, Typeface.DEFAULT, 40, Colors.Black, "CENTER")
+    
+	' Nome
+	cvs.DrawText(Nome, largura / 2, 450, Typeface.DEFAULT_BOLD, 70, Colors.RGB(63, 81, 181), "CENTER")
+    
+	' Curso
+	cvs.DrawText("Por completar: " & Curso, largura / 2, 600, Typeface.DEFAULT, 45, Colors.DarkGray, "CENTER")
+    
+	' Data
+	cvs.DrawText("Data: " & Data, largura / 2, 700, Typeface.DEFAULT, 35, Colors.Gray, "CENTER")
+    
+	' Assinatura
+	cvs.DrawText("____________________", largura / 2, 900, Typeface.DEFAULT, 40, Colors.Black, "CENTER")
+	cvs.DrawText("Assinatura", largura / 2, 950, Typeface.DEFAULT, 35, Colors.Black, "CENTER")
+    
+	Return bmp
 End Sub
 
-Public Sub Initialize
+
+Sub OpenBrowser(URL As String)
+	Dim pm As PackageManager
+	Dim i As Intent
+	i.Initialize(i.ACTION_VIEW, URL)
+	i.SetType("text/html")
+	i.AddCategory("android.intent.category.BROWSABLE")
+	Dim activities As List = pm.QueryIntentActivities(i)
+	For Each cn As String In activities
+		i.SetComponent(cn)
+		If cn == "com.android.browser/.BrowserActivity" Then
+			Exit
+		End If
+	Next
+	StartActivity(i)
 End Sub
 
-' Removes a specific background color from a bitmap.
-' Tolerance: 0 to 100 (level of color similarity)
-' TargetColor: The color to become transparent (e.g., xui.Color_White)
-Public Sub RemoveColorBackground(OriginalImage As B4XBitmap, TargetColor As Int, Tolerance As Int) As B4XBitmap
-	Dim NativeCanvas As JavaObject
-	Return NativeCanvas.InitializeStatic("AC_ImageNativeProcessor").RunMethod("processColorRemoval", Array(OriginalImage, TargetColor, Tolerance))
+Sub HighlightProvince(bmp As Bitmap, cores() As Int, corDestaque As Int, tolerancia As Int, indiceDestaque As Int) As Bitmap
+	Dim b As BitmapCreator
+	b.Initialize(bmp.Width, bmp.Height)
+	b.CopyPixelsFromBitmap(bmp)
+    
+	Dim clr As ARGBColor
+	Dim alvo As ARGBColor
+	Dim nova As ARGBColor
+    
+	Dim branco As Int = xui.Color_White
+    
+	For y = 0 To b.mHeight - 1
+		For x = 0 To b.mWidth - 1
+            
+			b.GetARGB(x, y, clr)
+            
+			For i = 0 To cores.Length - 1
+                
+				b.ColorToARGB(cores(i), alvo)
+                
+				If Abs(clr.r - alvo.r) <= tolerancia And _
+                   Abs(clr.g - alvo.g) <= tolerancia And _
+                   Abs(clr.b - alvo.b) <= tolerancia Then
+                    
+					If i = indiceDestaque Then
+						b.ColorToARGB(corDestaque, nova)
+					Else
+						b.ColorToARGB(branco, nova)
+					End If
+                    
+					nova.a = clr.a
+					b.SetARGB(x, y, nova)
+                    
+					Exit ' importante para performance
+				End If
+                
+			Next
+            
+		Next
+	Next
+    
+	Return b.Bitmap
 End Sub
-
-#If Java
-import android.graphics.Bitmap;
-import android.graphics.Color;
-
-public static Bitmap processColorRemoval(Bitmap src, int targetColor, int tolerance) {
-    int width = src.getWidth();
-    int height = src.getHeight();
-    int[] pixels = new int[width * height];
-    src.getPixels(pixels, 0, width, 0, 0, width, height);
-
-    int targetR = Color.red(targetColor);
-    int targetG = Color.green(targetColor);
-    int targetB = Color.blue(targetColor);
-
-    for (int i = 0; i < pixels.length; i++) {
-        int p = pixels[i];
-        int r = Color.red(p);
-        int g = Color.green(p);
-        int b = Color.blue(p);
-
-        // Calculate Euclidean distance between colors
-        double distance = Math.sqrt(Math.pow(r - targetR, 2) + Math.pow(g - targetG, 2) + Math.pow(b - targetB, 2));
-        
-        // Max distance is sqrt(255^2 * 3) approx 441.6
-        double percent = (distance / 441.6) * 100;
-
-        if (percent <= tolerance) {
-            pixels[i] = Color.TRANSPARENT;
-        }
-    }
-
-    Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-    result.setPixels(pixels, 0, width, 0, 0, width, height);
-    return result;
-}
-#End If

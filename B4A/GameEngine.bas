@@ -6,41 +6,41 @@ Version=13.4
 @EndOfDesignText@
 ' ############################################################
 ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-' Date: 08/04/2026
-' Version: 6.1.0
-' Description: Universal Game Engine com Fila Sequencial Inquebrável.
-'              Suporta Modos: TRACE, SPELLING e CHOICE.
-'              Lógica de Progressão: A -> B, 1 -> 2.
+' Date: 09/04/2026
+' Version: 6.9.0
+' Description: Universal Game Engine com correções de sintaxe e teclado.
 ' ############################################################
 
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
 	
-	' --- Common UI ---
+	' --- UI Core ---
 	Private imgDisplay As B4XView
 	Private lblScore As B4XView
 	Private lblInstructions As B4XView
 	
-	' --- Specific UI Components ---
+	' --- Custom Components ---
 	Private SD_Keyboard1 As SD_Keyboard
 	Private AC_WordGameView1 As AC_WordGameView
 	Private ASDraw1 As ASDraw
 	Private AC_ChoiceInput1 As AC_ChoiceInput
 	
-	' --- Logic State ---
-	Private GameQueue As List              ' Fila de itens (item_names)
-	Private currentItem As String          ' Item atual (ex: "A", "Apple", "1")
-	Public currentCategory As String       ' ALPHABET, NUMBERS, etc.
-	Public gameMode As String              ' TRACE, SPELLING, CHOICE
+	' --- Engine State ---
+	Private GameQueue As List
+	Private currentItem As String
+	Public  currentCategory As String
+	Public  gameMode As String
+	
+	' --- Services ---
 	Private TextRecognizer As mTextRecognizer
-	' --- Infrastructure ---
+	Private ParticleEffect As AC_VisualEffects
 	Private hiddenInput As EditText
+	
+	' --- Constants ---
 	Private Const COLOR_PRIMARY As Int = 0xff4AB5FD
 	Private Const COLOR_SECONDARY As Int = 0xff237843
-	
-	
-	Private ParticleEffect As AC_VisualEffects
+	Private AC_ImageProcessor1 As AC_ImageProcessor
 End Sub
 
 Public Sub Initialize As Object
@@ -49,168 +49,128 @@ Public Sub Initialize As Object
 End Sub
 
 ' ############################################################
-' B4XPAGE LIFECYCLE
+' LIFECYCLE
 ' ############################################################
 
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	TextRecognizer.Initialize
 	ParticleEffect.Initialize(Root)
-	ParticleEffect.DurationMs = 4000
-End Sub
-
-Private Sub B4XPage_Appear
-	Utils.SetStatusNavBarColor(COLOR_PRIMARY, COLOR_SECONDARY)
-	Utils.SetSystemBarsMode("light")
+	ParticleEffect.DurationMs = 4000 
 End Sub
 
 ' ############################################################
-' PUBLIC API
+' PUBLIC CONTROL
 ' ############################################################
 
-''' <summary>
-''' Configura o jogo antes de iniciar. ItemName "" segue a sequência normal.
-''' </summary>
 Public Sub SetupGame(Category As String, Mode As String, StartingItem As String)
 	currentCategory = Category.ToUpperCase
 	gameMode = Mode.ToUpperCase
 	BuildGameQueue(StartingItem)
 End Sub
 
-''' <summary>
-''' Limpa o Root, carrega o layout correto e inicia o desafio.
-''' </summary>
 Public Sub openGame
+	Log("openGame")
 	If Not(Root.IsInitialized) Then Return
-	
-	' Limpeza e troca dinâmica de layout
+	Root.Visible=True
 	Root.RemoveAllViews
-	Select gameMode
-		Case "TRACE":    Root.LoadLayout("layout_trace")
-		Case "SPELLING": Root.LoadLayout("layout_spelling")
-		Case "CHOICE":   Root.LoadLayout("layout_choice")
-	End Select
-	
-	' Inicialização de sistemas dependentes de layout
-	If gameMode = "SPELLING" Then InitializeKeyboardSystem
-	
+	Dim layoutName As String = "layout_" & gameMode.ToLowerCase 
+	Root.LoadLayout(layoutName)  
+	If gameMode = "SPELLING" Then InitializeKeyboardSystem 
 	RefreshScoreCounter
-	ProcessNextChallenge
+	ProcessNextChallenge  
 End Sub
 
 ' ############################################################
-' LÓGICA DE FILA (SEQUENCIAMENTO ABSOLUTO)
+' DATA & QUEUE LOGIC
 ' ############################################################
 
 Private Sub BuildGameQueue(StartingItem As String)
 	GameQueue.Clear
 	
-	' Busca ordenada: (item_name + 0) resolve 1, 2, 10... em vez de 1, 10, 2
-	Dim query As String = "SELECT item_name FROM tbl_content WHERE category = ? ORDER BY (item_name + 0), item_name ASC"
-	Dim rs As ResultSet = Starter.sqlCurio.ExecQuery2(query, Array As String(currentCategory))
+	Dim query As String
+	If currentCategory = "ALPHABET" Or currentCategory = "NUMBERS" Then
+		query = "SELECT item_name FROM tbl_content WHERE category = ? ORDER BY (item_name + 0), item_name ASC"
+	Else
+		query = "SELECT item_name FROM tbl_content WHERE category = ? AND status = 0 ORDER BY RANDOM()"
+	End If
 	
+	Dim rs As ResultSet = Starter.sqlCurio.ExecQuery2(query, Array As String(currentCategory))
 	Do While rs.NextRow
 		GameQueue.Add(rs.GetString("item_name"))
 	Loop
 	rs.Close
-	
-	' Se começar de um ponto específico, removemos o passado da fila
+'	rs.ColumnCount
+	' Correção Erro 102: Verificação de existência na lista (IndexOf)
 	If StartingItem <> "" Then
-		Dim startIndex As Int = GameQueue.IndexOf(StartingItem)
-		If startIndex > 0 Then
-			For i = startIndex - 1 To 0 Step -1
-				GameQueue.RemoveAt(i)
-			Next
+		Dim idx As Int = -1
+		For i = 0 To GameQueue.Size - 1
+			If GameQueue.Get(i) = StartingItem Then
+				idx = i
+				Exit
+			End If
+		Next 
+		If idx > 0 Then
+			For i = idx - 1 To 0 Step -1 : GameQueue.RemoveAt(i) : Next
+			End If
 		End If
-	End If
-End Sub
+	End Sub
 
-Private Sub ProcessNextChallenge
+Private Sub ProcessNextChallenge 
 	If GameQueue.Size = 0 Then
-		TerminateSession
-		Return
+		TerminateSession 
+	Else 
+		Log("GameQueue.Size:"&GameQueue.Size)
+		Log("GameQueue: "&GameQueue.Get(0))
+		currentItem = GameQueue.Get(0)
+		GameQueue.RemoveAt(0)
+		UpdateInterface
 	End If 
-	' Pega o topo da fila (FIFO)
-	currentItem = GameQueue.Get(0)
-	GameQueue.RemoveAt(0) 
-	UpdateInterface(currentItem)
 End Sub
 
 ' ############################################################
-' RENDERIZAÇÃO DE INTERFACE
+' GAMEPLAY MODES
 ' ############################################################
 
-Private Sub UpdateInterface(ItemName As String)
-	' Ocultar componentes antes de configurar
+Private Sub UpdateInterface
 	SetComponentVisibility(False)
-	
+'	Log("gameMode: "&gameMode)
 	Select gameMode
-		Case "TRACE"
-			SetupTraceMode(ItemName)
-		Case "SPELLING"
-			SetupSpellingMode(ItemName)
-		Case "CHOICE"
-			SetupChoiceMode(ItemName)
+		Case "TRACE":    SetupTraceMode
+		Case "SPELLING": SetupSpellingMode
+		Case "CHOICE":   SetupChoiceMode
+		Case "MAP":   SetupChoiceMode
 	End Select
 	
-	LoadItemImage(ItemName)
+	LoadItemImage(currentItem)
 	SetComponentVisibility(True)
 End Sub
 
-Private Sub SetupTraceMode(ItemName As String)
-	If ASDraw1.IsInitialized Then
-		ASDraw1.Clear
-		ASDraw1.StrokeWidth = 10dip
-		
-		If currentCategory = "ALPHABET" Then
-			ASDraw1.setText(ItemName.ToUpperCase & " " & ItemName.ToLowerCase)
-			lblInstructions.Text = "Aprende a letra " & ItemName
-		Else
-			ASDraw1.setText(ItemName)
-			lblInstructions.Text = "Aprende o número " & ItemName
-		End If
-	End If
+Private Sub SetupTraceMode
+	If Not(ASDraw1.IsInitialized) Then Return
+	ASDraw1.Clear
+	ASDraw1.StrokeWidth = 12dip 
+	Dim isAlpha As Boolean = (currentCategory = "ALPHABET")
+	lblInstructions.Text = IIf(isAlpha, "Aprende a letra ", "Aprende o número ") & currentItem
+	ASDraw1.setText(IIf(isAlpha, currentItem.ToUpperCase & " " & currentItem.ToLowerCase, currentItem))
 End Sub
 
-Private Sub SetupSpellingMode(ItemName As String)
-	If AC_WordGameView1.IsInitialized Then
-		AC_WordGameView1.ClearAll
-		AC_WordGameView1.SetWord(ItemName)
-		
-		' Gera teclado dinâmico
-		Dim letters As List = Utils.GenerateLetterSalad(ItemName)
-		ConfigureKeyboard(letters)
-	End If
+Private Sub SetupSpellingMode
+	If Not(AC_WordGameView1.IsInitialized) Then Return
+	AC_WordGameView1.ClearAll
+	AC_WordGameView1.SetWord(currentItem)
+	' Correção Erro 150: Agora a sub existe abaixo
+	ConfigureKeyboard(Utils.GenerateLetterSalad(currentItem))
 End Sub
 
-Private Sub SetupChoiceMode(ItemName As String)
+Private Sub SetupChoiceMode
 	If AC_ChoiceInput1.IsInitialized Then
-		AC_ChoiceInput1.SetChallenge(currentCategory,ItemName)
+		AC_ChoiceInput1.SetChallenge(currentCategory, currentItem)
 	End If
 End Sub
 
 ' ############################################################
-' PROCESSAMENTO DE VITÓRIA
-' ############################################################
-
-Private Sub HandleVictory
-	' 1. Salva progresso no Banco
-	Starter.sqlCurio.ExecNonQuery2( _
-		"UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", _
-		Array As Object(currentItem, currentCategory))
-'	lblScore.TextSize=0 
-	' 2. Efeitos e Pontuação
-	Celebrate2(Me, Root, lblScore, "win")
-'	lblScore.SetTextSizeAnimated(1000,15)
-	RefreshScoreCounter
-	
-	' 3. Próximo da fila (A->B, 1->2)
-	Sleep(500)
-	ProcessNextChallenge
-End Sub
-
-' ############################################################
-' SISTEMA DE TECLADO E AJUDA (MÉTODOS QUE FALTAVAM)
+' SISTEMA DE TECLADO (CORREÇÃO DE ERROS DE COMPILAÇÃO)
 ' ############################################################
 
 Private Sub InitializeKeyboardSystem
@@ -230,74 +190,103 @@ Private Sub ConfigureKeyboard(Letters As List)
 	If Not(SD_Keyboard1.IsInitialized) Then Return
 	Dim Ck As CustomKey
 	Ck.Initialize
-	' Preenche 4 linhas de 4 teclas
-	For i = 0 To 15 Step 4
-		Dim Row(4) As String
-		For j = 0 To 3 : Row(j) = Letters.Get(i + j) : Next
-			Ck.AddSimpleCharToNewRow(Row)
-		Next 
-		SD_Keyboard1.SetKeyboard(hiddenInput, "GameKeyboard", Ck, True, hiddenInput)
-		SD_Keyboard1.ShifOn(True)
-	End Sub
 	
-Private Sub ShowHelpHint
-	' 1. Validação de Segurança
-	If currentItem = "" Then Return
-    
-	' 2. Lógica para SHAPES e NATIONAL_SYMBOLS (Exibição de Charada/Dica)
-'	If currentCategory = "NATIONAL_SYMBOLS" Or currentCategory = "SHAPES" Then
-		Dim riddle As String = Starter.GetItemRiddle(currentItem)
-        
-		If gameMode = "CHOICE" Then
-			' Emite um Toast se for modo de escolha
-			' Nota: Usando B4XPages.ShowToast ou uma biblioteca de Toast padrão do seu projeto
-			MsgboxAsync(riddle, "DICA")
-		Return
-		End If
-        
-		' Feedback sonoro de que a dica foi aberta
-		Utils.PlayFeedback(Me, "click.wav")
-'		Return
-'	End If
-    
-	' 3. Lógica legada para modo SPELLING (Revelar letras iniciais)
-	If gameMode = "SPELLING" And AC_WordGameView1.IsInitialized Then
-		AC_WordGameView1.ClearAll 
-		Dim revealCount As Int = IIf(currentItem.Length > 4, 2, 1)
-		Dim hint As String = currentItem.SubString2(0, revealCount)
-        
-		For i = 0 To hint.Length - 1
-			AC_WordGameView1.AddChar(hint.CharAt(i))
+	' Preenche 4 linhas de 4 teclas (Total 16)
+	For i = 0 To 12 Step 4
+		Dim Row(4) As String
+		For j = 0 To 3
+			Row(j) = Letters.Get(i + j)
 		Next
-		Return
+		Ck.AddSimpleCharToNewRow(Row)
+	Next
+	
+	SD_Keyboard1.SetKeyboard(hiddenInput, "GameKeyboard", Ck, True, hiddenInput)
+	SD_Keyboard1.ShifOn(True)
+End Sub
+
+' ############################################################
+' ACTIONS & FEEDBACK
+' ############################################################
+
+Private Sub HandleVictory
+	Starter.sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", _
+		Array As Object(currentItem, currentCategory))
+	
+	PlayCelebration(True)
+	RefreshScoreCounter
+	
+	Sleep(1500)
+	ProcessNextChallenge
+End Sub
+
+Private Sub ShowHelpHint
+	' 1. Segurança: Verifica se existe um item ativo
+	If currentItem = "" Then Return
+	Log(gameMode)
+	' 2. Fluxo por Modo de Jogo
+	Select gameMode
+		Case "CHOICE", "MAP"
+			' Busca a charada (riddle) no banco de dados
+			Dim riddle As String = Starter.GetItemRiddle(currentItem)  
+				MsgboxAsync(riddle, "DICA")
+				Utils.PlayFeedback(Me, "click.wav") 
+		Case "SPELLING"
+			' Lógica de revelar letras iniciais
+			If AC_WordGameView1.IsInitialized Then
+				AC_WordGameView1.ClearAll
+				
+				' Define quantas letras revelar (1 para palavras curtas, 2 para longas)
+				Dim revealCount As Int = IIf(currentItem.Length > 4, 2, 1)
+				Dim hint As String = currentItem.SubString2(0, revealCount)
+				
+				' Adiciona as letras ao componente visual
+				For i = 0 To hint.Length - 1
+					AC_WordGameView1.AddChar(hint.CharAt(i))
+				Next
+				
+				Utils.PlayFeedback(Me, "click.wav")
+			End If
+			
+		Case "TRACE"
+			' Opcional: No modo de desenho, você pode mostrar um Toast com o nome do item
+			' ou simplesmente não fazer nada se não houver dica visual necessária.
+	End Select
+End Sub
+
+Private Sub PlayCelebration(Success As Boolean)
+	If Success Then
+		Utils.PlayFeedback(Me, "win.wav")
+		ParticleEffect.Celebrate(ParticleEffect.MODE_EXPLOSION)
+		If lblScore.IsInitialized Then ParticleEffect.Celebrate2("+1", lblScore)
+	Else
+		Utils.PlayFeedback(Me, "loser.wav")
+		ParticleEffect.Celebrate(ParticleEffect.MODE_DEFEAT)
 	End If
 End Sub
+
 ' ############################################################
 ' EVENTOS
 ' ############################################################
-  
+
 Private Sub btnAction_Click
-	Utils.PlayFeedback(Me, "click.wav")
 	Dim btn As B4XView = Sender
 	Select btn.Tag
-		Case "done":  
-			If gameMode = "TRACE" Then 
-				' Validação simples de precisão
-				If TextRecognizer.Compare(ASDraw1.l, ASDraw1.ImageComplete) > 0.5 Then
+		Case "done":
+			If gameMode = "TRACE" Then
+				If TextRecognizer.Compare(ASDraw1.l, ASDraw1.ImageComplete) > 0.5 Then 
 					HandleVictory
 					Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
 					GridPage.FillGrid
 				Else
-					Celebrate2(Me,Root,Null,"loser")
+					PlayCelebration(False)
 				End If
 			End If
-			
-			 
 		Case "clear": If ASDraw1.IsInitialized Then ASDraw1.Clear
 		Case "help":  ShowHelpHint
 	End Select
 End Sub
 
+' Evento do Teclado SD
 Private Sub SD_Keyboard1_Digit(Key As String)
 	Dim k As String = Key.Trim
 	If k = "" Then
@@ -308,45 +297,43 @@ Private Sub SD_Keyboard1_Digit(Key As String)
 End Sub
 
 Sub AC_WordGameView1_Finished (FullWord As String, Success As Boolean)
-	If Success Then HandleVictory Else Celebrate2(Me, Root, lblScore, "loser")
+	If Success Then HandleVictory Else PlayCelebration(False)
 End Sub
 
 Sub AC_ChoiceInput1_OptionSelected (Value As String, IsCorrect As Boolean)
-	If IsCorrect Then HandleVictory Else Celebrate2(Me, Root, lblScore, "loser")
+	If IsCorrect Then HandleVictory Else PlayCelebration(False)
 End Sub
 
 ' ############################################################
-' HELPERS DE UI
+' HELPERS
 ' ############################################################
 
-Private Sub RefreshScoreCounter 
-	If lblScore.IsInitialized Then
-		lblScore.Text = Starter.GetTotalPoints(currentCategory)
-	End If
+Private Sub RefreshScoreCounter
+	If lblScore.IsInitialized Then lblScore.Text = Starter.GetTotalPoints(currentCategory)
 End Sub
 
 Private Sub SetComponentVisibility(Visible As Boolean)
-	Dim alpha As Int = IIf(Visible, 1, 0)
+	Dim alpha As Float = IIf(Visible, 1.0, 0.0)
 	If imgDisplay.IsInitialized Then imgDisplay.Alpha = alpha
 	If ASDraw1.IsInitialized Then ASDraw1.mBase.Alpha = alpha
 	If AC_WordGameView1.IsInitialized Then AC_WordGameView1.mBase.Alpha = alpha
 	If AC_ChoiceInput1.IsInitialized Then AC_ChoiceInput1.mBase.Alpha = alpha
+'	If AC_ImageProcessor1.IsInitialized Then AC_ImageProcessor1.mBase.Alpha = alpha
 End Sub
 
 Private Sub LoadItemImage(ItemName As String)
+	Log(ItemName)
 	Try
-		Dim cleanName As String = Utils.NormalizeFileName(ItemName).ToLowerCase
-		Dim fileName As String = cleanName & ".png"
-		Log(fileName)
-		If (File.Exists(File.DirAssets, fileName)) Then
-			If imgDisplay.IsInitialized Then
-				imgDisplay.SetBitmap(xui.LoadBitmapResize(File.DirAssets, fileName, imgDisplay.Width, imgDisplay.Height, True))
-			End If
+		Dim fileName As String = Utils.NormalizeFileName(ItemName).ToLowerCase & ".png"
+		If (File.Exists(File.DirAssets, fileName)) And imgDisplay.IsInitialized Then
+		imgDisplay.SetBitmap(xui.LoadBitmapResize(File.DirAssets, fileName, imgDisplay.Width, imgDisplay.Height, True))	
 		End If 
-		
-	Catch
-'		tambor mapiko
-		Log("Erro imagem: " & ItemName)
+		If AC_ImageProcessor1.IsInitialized Then
+			Sleep(10)
+			AC_ImageProcessor1.IsolateProvince(ItemName.ToLowerCase) 
+		End If
+	Catch 
+		 Log("Image Error: " & ItemName) 
 	End Try
 End Sub
 
@@ -356,23 +343,32 @@ Private Sub TerminateSession
 End Sub
 
 Private Sub ImageView1back_Click
-	Utils.PlayFeedback(Me, "click.wav")
 	B4XPages.ClosePage(Me)
+End Sub 
+
+Private Sub AC_ImageProcessor1_ProcessCompleted (Success As String)
+'	Log(Success)
+'	AC_ImageProcessor1.
+'
+'	If File.Exists(File.DirAssets, Success) Then
+'		Dim fils As String=File.ReadString(File.DirAssets, Success)
+'		Log(fils)
+'	End If
 End Sub
 
-Sub Celebrate2(target As Object,parent As B4XView,view As B4XView, loser As String) 
-	If loser="loser" Then
-		Utils.PlayFeedback(target,"loser.wav")
-		ParticleEffect.Celebrate(ParticleEffect.MODE_DEFEAT)
-	End If
-	If loser="win" Then
-		Utils.PlayFeedback(target,"win.wav")
-		ParticleEffect.Celebrate(ParticleEffect.MODE_EXPLOSION)
-		If view.IsInitialized Then
-			ParticleEffect.Celebrate2("+1", view)
-		End If
-	End If
+Private Sub AC_ImageProcessor1_Error (Message As String)
+	Log(Message)
 End Sub
 
-
- 
+'Return True to close, False to cancel
+Private Sub B4XPage_CloseRequest As ResumableSub 
+	' Mostrar mensagem de confirmação
+	Dim messageResult As Object = xui.Msgbox2Async("Queres mesmo sair do jogo?", "Sair", "Sim", "", "Não", Null)
+	Wait For (messageResult) Msgbox_Result (Result As Int)
+    
+	If Result = xui.DialogResponse_Positive Then
+		Return True
+	End If
+    
+	Return False
+End Sub

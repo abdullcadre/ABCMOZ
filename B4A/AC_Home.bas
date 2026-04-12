@@ -15,7 +15,7 @@ Version=13.4
 Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore
-     
+	Dim popup As B4XDialog
 	' UI Components
 	Private clvGames As CustomListView
     
@@ -29,6 +29,8 @@ Sub Class_Globals
 	' Constants
 	Private Const ITEMS_PER_ROW As Int = 3
 	Private Const TOTAL_GAMES As Int = 9 
+'	Private pnlBlur As B4XView
+'	Private AC_ImageProcessor1 As AC_ImageProcessor
 End Sub
 
 Public Sub Initialize As Object
@@ -40,6 +42,12 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root.LoadLayout("home") 
 '	InitializeAudio
 	FillGameList
+	popup.Initialize(Root)
+	popup.BackgroundColor=Colors.Transparent
+	popup.OverlayColor=Colors.Transparent
+	popup.BorderWidth=0'=Colors.Transparent
+	Sleep(120)
+'	AC_ImageProcessor1.IsolateProvince("niassa")
 End Sub
 
 Private Sub B4XPage_Appear
@@ -78,7 +86,7 @@ Private Sub FillGameList
         
 		clvGames.Add(CreateRowPanel(RowData), "")
 	Next
-End Sub
+End Sub 
 
 Private Sub CreateItemMap(Image As String, Title As String, Subtitle As String, Color As Int) As Map
 	Return CreateMap("img": Image, "title": Title, "sub": Subtitle, "color": Color)
@@ -159,7 +167,21 @@ Private Sub HandleGameSelection(GameTitle As String)
 			Engine.SetupGame("NATIONAL_CULTURE", "CHOICE","")
 			Engine.openGame
 			B4XPages.ShowPage("GameEngine")
-
+			
+		Case "Jogo 6" ' Símbolos Nacionais
+			Engine.SetupGame("PROVINCE", "MAP","")
+			Engine.openGame
+			B4XPages.ShowPage("GameEngine")
+			
+		Case "Jogo 9"  
+			Dim pnl As B4XView = xui.CreatePanel("")
+			' 2. Definir o tamanho que ele terá dentro do diálogo
+			pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
+			pnl.LoadLayout("popup")
+			Dim rs As ResumableSub = popup.ShowCustom(pnl, "acept", "negative", "cancel")
+'			Dim dialogbutton_ok As B4XView = popup.GetButton(xui.DialogResponse_Positive)
+'			dialogbutton_ok.SetLayoutAnimated(0, 0, 0, 100, dialogbutton_ok.HeiGHT)
+			Wait For (rs) Complete (res As Int) 
 		Case Else
 			Log("Nenhuma ação definida para: " & GameTitle)
 	End Select
@@ -175,4 +197,31 @@ End Sub
 
 Private Sub bottommenu_Click
 	Utils.PlayFeedback(Me,"click.wav")
+End Sub
+
+Private Sub pnlBlur_Click
+ 
+End Sub
+
+Private Sub ImageView1closepopup_Click
+	popup.Close(xui.DialogResponse_Positive)
+End Sub
+ 
+'Return True to close, False to cancel
+Private Sub B4XPage_CloseRequest As ResumableSub
+	'Check if the popup is currently visible
+	If popup.Visible Then
+		popup.Close(xui.DialogResponse_Negative)'= False
+		Return False 'Cancel page close, only close the popup
+	End If
+    
+	' Mostrar mensagem de confirmação
+	Dim messageResult As Object = xui.Msgbox2Async("Queres mesmo sair do jogo?", "Sair", "Sim", "", "Não", Null)
+	Wait For (messageResult) Msgbox_Result (Result As Int)
+    
+	If Result = xui.DialogResponse_Positive Then
+		Return True
+	End If
+    
+	Return False
 End Sub

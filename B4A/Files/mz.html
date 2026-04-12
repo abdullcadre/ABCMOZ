@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <style>
+        body { margin: 0; padding: 0; background: #f1f5f901; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #displayContainer { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+        img, svg { max-width: 95%; max-height: 95vh; box-shadow: 0 0px 0px rgba(0,0,0,0.15); border-radius: 4px; background: white; }
+    </style>
+</head>
+<body>
+    <div id="displayContainer">
+        <p id="status" style="font-family: sans-serif; color: #64748b;">Aguardando processamento...</p>
+    </div>
+
+<script>
+/**
+ * autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+ * Date: 12/04/2026
+ * Version: 1.3.0
+ * Description: AC_WebBridge - Optimized for WebViewExtras. Renders processed images/SVGs from Backend.
+ */
+
+class AC_WebBridge {
+    constructor(id) {
+        this.viewer = document.getElementById(id);
+    }
+
+    /**
+     * renderRaw
+     * Recebe o conteúdo processado (pode ser XML de SVG ou Base64 de PNG)
+     */
+    renderRaw(data, type) {
+        if (type === "svg") {
+            this.viewer.innerHTML = data;
+        } else {
+            // Para PNG/JPG vindo como Base64
+            this.viewer.innerHTML = `<img src="${data}" />`;
+        }
+    }
+}
+
+// Interface global para o WebViewExtras
+const AC_Bridge = new AC_WebBridge('displayContainer');
+</script>
+</body>
+</html>
