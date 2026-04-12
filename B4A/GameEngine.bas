@@ -362,13 +362,14 @@ End Sub
 
 'Return True to close, False to cancel
 Private Sub B4XPage_CloseRequest As ResumableSub 
-	' Mostrar mensagem de confirmação
-	Dim messageResult As Object = xui.Msgbox2Async("Queres mesmo sair do jogo?", "Sair", "Sim", "", "Não", Null)
-	Wait For (messageResult) Msgbox_Result (Result As Int)
-    
-	If Result = xui.DialogResponse_Positive Then
-		Return True
-	End If
-    
-	Return False
+	Return True
+'	' Mostrar mensagem de confirmação
+'	Dim messageResult As Object = xui.Msgbox2Async("Queres mesmo sair do jogo?", "Sair", "Sim", "", "Não", Null)
+'	Wait For (messageResult) Msgbox_Result (Result As Int)
+'    
+'	If Result = xui.DialogResponse_Positive Then
+'		Return True
+'	End If
+'	Return True
+'	Return False
 End Sub

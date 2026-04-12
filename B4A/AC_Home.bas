@@ -163,6 +163,11 @@ Private Sub HandleGameSelection(GameTitle As String)
 			Engine.openGame
 			B4XPages.ShowPage("GameEngine")
             
+		Case "Jogo 8" ' Símbolos Nacionais
+			Engine.SetupGame("NATIONAL_CULTURE", "CHOICE","")
+			Engine.openGame
+			B4XPages.ShowPage("GameEngine")
+			
 		Case "Jogo 7" ' Símbolos Nacionais
 			Engine.SetupGame("NATIONAL_CULTURE", "CHOICE","")
 			Engine.openGame
