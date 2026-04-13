@@ -235,26 +235,42 @@ End Sub
 	Return res
 End Sub
  
+' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 13/04/2026
+' Version: 1.1.0
+' Description: Refactored Sub to handle audio feedback based on KVS settings and file types.
 
+Sub PlayFeedback(Target As Object, SoundFile As String)
+	' Note: MediaPlayer should ideally be initialized globally to prevent memory leaks
+	Dim mp As MediaPlayer
+	mp.Initialize2("MP")
+	
+	' Retrieve settings once to improve performance and readability
+	Dim volumeSetting As Float = Starter.kvs.GetDefault("volume", 100) / 100
+	Dim fxEnabled As Boolean = Starter.kvs.GetDefault("fx", True)
+	Dim musicEnabled As Boolean = Starter.kvs.GetDefault("music", True)
+	
+	Dim isWav As Boolean = SoundFile.ToLowerCase.EndsWith(".wav")
+	Dim isMp3 As Boolean = SoundFile.ToLowerCase.EndsWith(".mp3")
 
-Sub PlayFeedback(target As Object,SoundFile As String) 
-	target1=target
-	Dim MP As MediaPlayer 'should be done in Sub Process_Globals
-	MP.Initialize2("MP")
-	MP.SetVolume(Starter.kvs.Get("volume") / 100, Starter.kvs.Get("volume") / 100)
-	If Starter.kvs.Get("fx") And SoundFile.Contains(".waw") Then
-		MP.Load(File.DirAssets,SoundFile)
-		MP.Play
+	' Logic for Sound Effects (.wav)
+	If isWav And fxEnabled Then
+		mp.Load(File.DirAssets, SoundFile)
+		mp.SetVolume(volumeSetting, volumeSetting)
+		mp.Play
 	End If
 	
-'	If Starter.kvs.Get("music")=False And SoundFile.Contains(".mp3") Then
-		MP.SetVolume(0, 0) 
-		MP.Load(File.DirAssets,SoundFile)
-		MP.Play
-'	End If
-	
-	MP.SetVolume(Starter.kvs.Get("volume") / 100, Starter.kvs.Get("volume") / 100)
-	
+	' Logic for Music (.mp3)
+	If isMp3 Then
+		mp.Load(File.DirAssets, SoundFile)
+		' If music is disabled, play at zero volume (matching original logic intent)
+		If musicEnabled Then
+			mp.SetVolume(volumeSetting, volumeSetting)
+		Else
+			mp.SetVolume(0, 0)
+		End If
+		mp.Play
+	End If
 End Sub
  
 Private Sub MP_Complete 

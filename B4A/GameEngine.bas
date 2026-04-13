@@ -13,8 +13,7 @@ Version=13.4
 
 Sub Class_Globals
 	Private Root As B4XView
-	Private xui As XUI
-	
+	Private xui As XUI 
 	' --- UI Core ---
 	Private imgDisplay As B4XView
 	Private lblScore As B4XView
@@ -41,6 +40,7 @@ Sub Class_Globals
 	Private Const COLOR_PRIMARY As Int = 0xff4AB5FD
 	Private Const COLOR_SECONDARY As Int = 0xff237843
 	Private AC_ImageProcessor1 As AC_ImageProcessor
+	Private Button1Help As Button
 End Sub
 
 Public Sub Initialize As Object
@@ -318,7 +318,10 @@ Private Sub SetComponentVisibility(Visible As Boolean)
 	If ASDraw1.IsInitialized Then ASDraw1.mBase.Alpha = alpha
 	If AC_WordGameView1.IsInitialized Then AC_WordGameView1.mBase.Alpha = alpha
 	If AC_ChoiceInput1.IsInitialized Then AC_ChoiceInput1.mBase.Alpha = alpha
-'	If AC_ImageProcessor1.IsInitialized Then AC_ImageProcessor1.mBase.Alpha = alpha
+	If AC_ImageProcessor1.IsInitialized Then AC_ImageProcessor1.mBase.Alpha = alpha
+	If 	Button1Help.IsInitialized Then Button1Help.Visible=Starter.kvs.Get("help")
+	
+	log(Starter.kvs.Get("help"))
 End Sub
 
 Private Sub LoadItemImage(ItemName As String)
