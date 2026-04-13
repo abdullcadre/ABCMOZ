@@ -7,6 +7,8 @@ Version=13.4
 Sub Class_Globals
 	Private Root As B4XView 'ignore
 	Private xui As XUI 'ignore 
+	Dim category As String
+	Private ImageView1 As ImageView
 End Sub
 
 'You can add more parameters here.
@@ -18,8 +20,13 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1 
 	Root.RemoveAllViews
-	Root.LoadLayout("parabens") 
-End Sub 
+	Root.LoadLayout("parabens")  
+End Sub
+
+
+Private Sub B4XPage_Appear 
+	Utils.AdjustImageView(ImageView1,Utils.GerarCertificado(category))
+End Sub
 'You can see the list of page related events in the B4XPagesManager object. The event name is B4XPage.
 
 Private Sub ImageView1back_Click

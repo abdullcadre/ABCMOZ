@@ -20,15 +20,34 @@ Sub Process_Globals
 	Public sqlCurio As SQL
 	Private Const DB_NAME As String = "cdaaaaaasa1.db" ' Alterado o nome para refletir nova estrutura
 	Public xui As XUI
+	Dim kvs As KeyValueStore
 End Sub
 
 Sub Service_Create
+	kvs.Initialize(File.DirInternal,"kvd1s")
+	If kvs.ContainsKey("volume") =False Then
+		kvs.Put("music",True)
+		kvs.Put("fx",True)
+		kvs.Put("help",True)
+		kvs.Put("volume",100)
+	End If 
 	InitDatabase
 End Sub
 
 Sub Service_Start (StartingIntent As Intent)
 	Service.StopAutomaticForeground
 End Sub
+
+Sub checkNamekid As Boolean
+	  Return  kvs.ContainsKey("name")
+End Sub
+
+Sub savenameKid(name As String, gender As String)
+	 kvs.Put("name",name) 
+	 kvs.Put("gender",gender) 
+End Sub
+
+
 
 ' ############################################################
 ' DATABASE CORE

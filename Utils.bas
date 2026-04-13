@@ -241,8 +241,20 @@ Sub PlayFeedback(target As Object,SoundFile As String)
 	target1=target
 	Dim MP As MediaPlayer 'should be done in Sub Process_Globals
 	MP.Initialize2("MP")
-	MP.Load(File.DirAssets,SoundFile)
-	MP.Play
+	MP.SetVolume(Starter.kvs.Get("volume") / 100, Starter.kvs.Get("volume") / 100)
+	If Starter.kvs.Get("fx") And SoundFile.Contains(".waw") Then
+		MP.Load(File.DirAssets,SoundFile)
+		MP.Play
+	End If
+	
+'	If Starter.kvs.Get("music")=False And SoundFile.Contains(".mp3") Then
+		MP.SetVolume(0, 0) 
+		MP.Load(File.DirAssets,SoundFile)
+		MP.Play
+'	End If
+	
+	MP.SetVolume(Starter.kvs.Get("volume") / 100, Starter.kvs.Get("volume") / 100)
+	
 End Sub
  
 Private Sub MP_Complete 
@@ -295,52 +307,124 @@ Private Sub GetDeviceApiLevel As Int
 	Dim jo As JavaObject
 	Return jo.InitializeStatic("android.os.Build$VERSION").GetField("SDK_INT")
 End Sub
- 
- 
-Public Sub GerarCertificado(Nome As String, Curso As String, Data As String) As Bitmap
-    
+
+
+Public Sub GerarCertificado(category As String) As Bitmap
+	Dim Fundo As Bitmap
+	Fundo.Initialize(File.DirAssets, "certf.png")
+	Dim textsize As Int = 30
+	Dim data As String= DateTime.Date(DateTime.Now)
+	' largura fixa
 	Dim largura As Int = 1600
-	Dim altura As Int = 1200
     
-	' Criar bitmap correctamente
+	' altura dinâmica proporcional ao fundo
+	Dim altura As Int = (Fundo.Height / Fundo.Width) * largura
+    
+	' Criar bitmap final
 	Dim bmp As Bitmap
 	bmp.InitializeMutable(largura, altura)
     
 	Dim cvs As Canvas
 	cvs.Initialize2(bmp)
     
-	' Fundo
+	' Fundo ajustado
 	Dim r As Rect
 	r.Initialize(0, 0, largura, altura)
-	cvs.DrawRect(r, Colors.RGB(255, 248, 225), True, 0)
+	cvs.DrawBitmap(Fundo, Null, r)
     
 	' Moldura
 	Dim moldura As Rect
 	moldura.Initialize(40, 40, largura - 40, altura - 40)
 	cvs.DrawRect(moldura, Colors.RGB(255, 152, 0), False, 20)
     
+	' Fonte
+	Dim MyFont As Typeface
+	MyFont = Typeface.LoadFromAssets("Fredoka.ttf")
+    
 	' Título
-	cvs.DrawText("CERTIFICADO", largura / 2, 180, Typeface.DEFAULT_BOLD, 80, Colors.RGB(233, 30, 99), "CENTER")
+	cvs.DrawText("CERTIFICADO", largura / 2, altura * 0.20, MyFont, textsize + 10,0xff537F9E, "CENTER")
     
+	' Fonte
+	Dim Livvic As Typeface
+	Livvic = Typeface.LoadFromAssets("Livvic-SemiBold.ttf")
+'	cvs.DrawText("Este certificado é atribuído a:", largura / 2, altura * 0.27, Livvic, textsize - 10, 0xff2B356E, "CENTER")
+    
+	If Starter.kvs.Get("name")="menino" Then
+		cvs.DrawText("Este certificado é atribuído ao:", largura / 2, altura * 0.27, Livvic, textsize - 10, 0xff2B356E, "CENTER")
+    Else
+		cvs.DrawText("Este certificado é atribuído a:", largura / 2, altura * 0.27, Livvic, textsize - 10, 0xff2B356E, "CENTER")
+	End If
 	' Subtítulo
-	cvs.DrawText("Este certificado é atribuído a:", largura / 2, 300, Typeface.DEFAULT, 40, Colors.Black, "CENTER")
-    
+	
 	' Nome
-	cvs.DrawText(Nome, largura / 2, 450, Typeface.DEFAULT_BOLD, 70, Colors.RGB(63, 81, 181), "CENTER")
-    
+	cvs.DrawText(Starter.kvs.Get("name"), largura / 2, altura * 0.38, Livvic, textsize + 10, 0xff537F9E, "CENTER")
+'	Dim texto As String = "aprendeu e reconhece todas as letras do alfabeto de A a Z"
 	' Curso
-	cvs.DrawText("Por completar: " & Curso, largura / 2, 600, Typeface.DEFAULT, 45, Colors.DarkGray, "CENTER")
+	
+	Dim texto As String =GetTextoCategoria(category)
+'	cvs.DrawText("Por completar com sucesso : " & Curso, largura / 2, altura * 0.50, Livvic, textsize - 10, Colors.DarkGray, "CENTER")
+	cvs.DrawText(texto, largura / 2, altura * 0.50, Livvic, textsize - 10, Colors.DarkGray, "CENTER")
+
+'    
+'	' Assinatura
+'	cvs.DrawText("_________", largura / 2, altura * 0.60, Typeface.DEFAULT, 40, Colors.Black, "CENTER")
+'	cvs.DrawText("Assinatura", largura / 2, altura * 0.68,Livvic, textsize - 10, Colors.Black, "CENTER")
+	
+	' Assinatura esquerda
+	cvs.DrawText("Abdul Cadre", largura * 0.32, altura * 0.78, Livvic, textsize - 15, 0xff537F9E, "CENTER")
+	cvs.DrawText("Supervisor", largura * 0.32, altura * 0.82, Livvic, textsize - 15, Colors.DarkGray, "CENTER")
     
+	' Assinatura direita
+	cvs.DrawText("Julya", largura * 0.68, altura * 0.78, Livvic, textsize - 15, 0xff537F9E, "CENTER")
+	cvs.DrawText("Professora", largura * 0.68, altura * 0.82, Livvic, textsize - 15, Colors.DarkGray, "CENTER")
 	' Data
-	cvs.DrawText("Data: " & Data, largura / 2, 700, Typeface.DEFAULT, 35, Colors.Gray, "CENTER")
-    
-	' Assinatura
-	cvs.DrawText("____________________", largura / 2, 900, Typeface.DEFAULT, 40, Colors.Black, "CENTER")
-	cvs.DrawText("Assinatura", largura / 2, 950, Typeface.DEFAULT, 35, Colors.Black, "CENTER")
+	cvs.DrawText("Data: " & data, largura / 2, altura * 0.89, Livvic, textsize - 15, Colors.Gray, "CENTER")
     
 	Return bmp
 End Sub
 
+
+' Função para gerar texto baseado na categoria
+Private Sub GetTextoCategoria(category As String) As String
+	Select category
+		Case "ALPHABET"
+			Return "Por aprender todas as letras do alfabeto de A a Z"
+		Case "NUMBERS"
+			Return "Por aprender e reconhecer os números de 1-20"
+		Case "FRUITS"
+			Return "Por aprender a identificar diferentes frutas"
+		Case "SHAPES"
+			Return "Por aprender as formas geométricas"
+		Case "ANIMALS"
+			Return "pPr aprender a reconhecer os animais"
+		Case "NATIONAL_CULTURE"
+			Return "Por aprender sobre a cultura de Moçambique"
+		Case "PROVINCE"
+			Return "Por aprender as todas províncias de Moçambique"
+		Case Else
+			Return "Por completar a actividade com sucesso"
+	End Select
+End Sub
+
+
+Sub AdjustImageView(Imv As ImageView,bmp As Bitmap)
+'	Private bmp As Bitmap = LoadBitmap(Dir, FileName)
+ 
+	Dim Delta, Height, Width As Int
+	If bmp.Width / bmp.Height > Imv.Width / Imv.Height Then
+		Height = bmp.Height / bmp.Width * Imv.Width
+		Delta = (Imv.Height - Height) / 2
+		Imv.Height = Height
+		Imv.Top = Imv.Top + Delta
+	Else
+		Width = bmp.Width / bmp.Height * Imv.Height
+		Delta = (Imv.Width - Width) / 2
+		Imv.Width = Width
+		Imv.Left = Imv.Left + Delta
+	End If
+	Imv.Gravity = Gravity.FILL
+	Imv.Bitmap = bmp
+End Sub
 
 Sub OpenBrowser(URL As String)
 	Dim pm As PackageManager
@@ -400,4 +484,16 @@ Sub HighlightProvince(bmp As Bitmap, cores() As Int, corDestaque As Int, toleran
 	Next
     
 	Return b.Bitmap
+End Sub
+
+
+Sub PiscarView(v As B4XView) 
+	Dim originalColor As Int = v.Color 
+	For i = 0 To 3  
+		v.SetColorAndBorder(v.Color, 3dip, Colors.Red, 5dip)
+		Sleep(150) 
+		v.SetColorAndBorder(originalColor, 0, Colors.Transparent, 5dip)
+		Sleep(150) 
+	Next
+    
 End Sub

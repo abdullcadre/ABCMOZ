@@ -18,7 +18,7 @@ Sub Class_Globals
 	Dim popup As B4XDialog
 	' UI Components
 	Private clvGames As CustomListView
-    
+	Dim gender As String=""
 	' Layout Views (Card1.bal)
 	' Note: These must match the names in your "card1" layout
 	Private ImageView1, ImageView2, ImageView3 As B4XView
@@ -31,6 +31,25 @@ Sub Class_Globals
 	Private Const TOTAL_GAMES As Int = 9 
 '	Private pnlBlur As B4XView
 '	Private AC_ImageProcessor1 As AC_ImageProcessor
+'	Private Activity As Activity
+	Private Button1 As B4XView
+	Private EditText1name As EditText
+	Private ImageView2menina As B4XView
+	Private ImageView3menino As B4XView
+	Private Label1 As B4XView
+	Private Label2 As B4XView
+	Private Panel2 As B4XView
+	Private Panel2name As B4XView
+	Private Panel3 As B4XView
+	Private Panel3gender As B4XView
+	Private Panel4 As B4XView
+	Private Panel4menina As B4XView
+	Private Panel5menino As B4XView
+	Private Button1savekid As Button
+	Private B4XSwitch1music As B4XSwitch
+	Private B4XSwitch2fx As B4XSwitch
+	Private B4XSwitch3help As B4XSwitch
+	Private SeekBar1volume As SeekBar
 End Sub
 
 Public Sub Initialize As Object
@@ -45,9 +64,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	popup.Initialize(Root)
 	popup.BackgroundColor=Colors.Transparent
 	popup.OverlayColor=Colors.Transparent
-	popup.BorderWidth=0'=Colors.Transparent
-	Sleep(120)
-'	AC_ImageProcessor1.IsolateProvince("niassa")
+	popup.BorderWidth=0 
 End Sub
 
 Private Sub B4XPage_Appear
@@ -202,11 +219,104 @@ End Sub
 
 Private Sub bottommenu_Click
 	Utils.PlayFeedback(Me,"click.wav")
+	Dim View As B4XView = Sender
+	Log(View.Tag)
+	If View.Tag="perfil" Then 
+		openprofile
+	End If
+	
+	If View.Tag="Configuracoes" Then
+		opensettings
+	End If 
 End Sub
 
-Private Sub pnlBlur_Click
- 
+
+
+Sub opensettings
+	Dim pnl As B4XView = xui.CreatePanel("")
+	' 2. Definir o tamanho que ele terá dentro do diálogo
+	pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
+	pnl.LoadLayout("settings")
+	B4XSwitch2fx.Value=Starter.kvs.Get("fx")
+	B4XSwitch3help.Value=Starter.kvs.Get("help")
+	B4XSwitch1music.Value=Starter.kvs.Get("music")
+	SeekBar1volume.Value=Starter.kvs.Get("volume")
+	Dim rs As ResumableSub = popup.ShowCustom(pnl, "acept", "negative", "cancel")
+'			Dim dialogbutton_ok As B4XView = popup.GetButton(xui.DialogResponse_Positive)
+'			dialogbutton_ok.SetLayoutAnimated(0, 0, 0, 100, dialogbutton_ok.HeiGHT)
+	Wait For (rs) Complete (res As Int)
 End Sub
+
+Sub openprofile
+	
+	Utils.SetStatusNavBarColor(0xff2281FC, 0xff012E1E)
+	Utils.SetSystemBarsMode("dark")
+	Utils.SetSystemBarsMode("navdark")
+	Dim pnl As B4XView = xui.CreatePanel("")
+	' 2. Definir o tamanho que ele terá dentro do diálogo
+	pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
+	pnl.LoadLayout("addkid")  
+	ImageView3menino.Width=Panel5menino.Width
+	ImageView3menino.Height=Panel5menino.Height
+	ImageView2menina.Width=Panel4menina.Width
+	ImageView2menina.Height=Panel4menina.Height
+	Utils.AdjustImageView(ImageView2menina,ImageView2menina.GetBitmap)
+	Utils.AdjustImageView(ImageView3menino,ImageView3menino.GetBitmap)
+	effectinpanel(Null)
+	EditText1name.Color=Colors.Transparent
+	EditText1name.InputType = Bit.Or(1, 8192)
+	EditText1name.Text = Starter.kvs.Get("name")
+	Button1savekid.Text="Salvar"
+	
+	If  Starter.kvs.Get("gender") ="menino" Then 
+		effectinpanel(Panel5menino) 
+	End If
+	If  Starter.kvs.Get("gender") ="menina" Then 
+		effectinpanel(Panel4menina)
+	End If
+	Log(Starter.kvs.Get("gender"))
+	gender=Starter.kvs.Get("gender")
+	Dim rs As ResumableSub = popup.ShowCustom(pnl, "acept", "negative", "cancel") 
+	Wait For (rs) Complete (res As Int)
+	ApplyTheme
+End Sub
+  
+
+Sub effectinpanel(actual As B4XView)
+	Panel5menino.SetColorAndBorder(Colors.Transparent,0dip,Colors.Red,5dip)
+	Panel4menina.SetColorAndBorder(Colors.Transparent,0dip,Colors.Red,5dip)
+	gender=""
+	If actual.IsInitialized  Then actual.SetColorAndBorder(Colors.Transparent,2dip,0xFF237843,5dip)
+End Sub
+
+
+Private Sub Button1savekid_Click
+'	Utils.PlayFeedback(Me,"click.wav")
+	If EditText1name.Text.Trim = "" Then 
+		ToastMessageShow("Por favor, escreva o seu nome.", True)
+'		EditText1name.RequestFocus
+'		EditText1name.Color = 0xFFFFCCCC ' vermelho claro
+		Utils.PiscarView(Panel2name)
+		Return
+	End If
+	Log(gender)
+	If gender = "" Then
+		Utils.PiscarView(Panel3gender)
+		ToastMessageShow("Por favor, selecione o género.",True)
+		Return
+	End If
+    
+	Starter.savenameKid(EditText1name.Text.Trim, gender)
+	popup.Close(xui.DialogResponse_Negative)
+End Sub
+Private Sub genderPnl_Click
+	Dim p As Phone
+	p.HideKeyboard(Root)
+	Dim b As B4XView = Sender 
+	effectinpanel(b) 
+	gender=b.tag
+End Sub
+ 
 
 Private Sub ImageView1closepopup_Click
 	popup.Close(xui.DialogResponse_Positive)
@@ -229,4 +339,23 @@ Private Sub B4XPage_CloseRequest As ResumableSub
 	End If
     
 	Return False
+End Sub
+ 
+ 
+
+Private Sub B4XSwitch1music_ValueChanged (Value As Boolean)
+	Starter.kvs.Put("music",Value)
+End Sub
+
+ 
+Private Sub B4XSwitch3help_ValueChanged (Value As Boolean)
+	Starter.kvs.Put("help",Value) 
+End Sub
+
+Private Sub B4XSwitch2fx_ValueChanged (Value As Boolean)
+	Starter.kvs.Put("fx",Value) 
+End Sub
+
+Private Sub SeekBar1volume_ValueChanged (Value As Int, UserChanged As Boolean)
+	If UserChanged Then	Starter.kvs.Put("volume",Value) 
 End Sub

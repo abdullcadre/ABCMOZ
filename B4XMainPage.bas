@@ -19,14 +19,17 @@ Sub Class_Globals
 	Private LetterGrid As AC_LetterGrid
 	Private vitoryscreen As ShowVictoryScreen 
 	Private GameEngine_c As GameEngine
-	Private Panel2 As B4XView
-'	Private ImageView1cert As ImageView
-'	Private ImageView1mapa As ImageView
-'	Private WebView1 As WebView
-'	Private ImageView1test As ImageView
-'	Dim svgc As svgweb
-	' Inicializa a ponte
-	Private AC_ImageProcessor1 As AC_ImageProcessor
+	Private Panel2 As B4XView 
+	Private ImageView1 As ImageView
+	Dim gender As String=""
+	Dim popup As B4XDialog
+	Private EditText1name As EditText 
+	Private Panel4menina As B4XView
+	Private Panel5menino As B4XView
+	Private Panel2name As B4XView
+	Private Panel3gender As B4XView
+	Private ImageView2menina As B4XView
+	Private ImageView3menino As B4XView
 End Sub
 
 Public Sub Initialize
@@ -39,90 +42,96 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("MainPage") 
-'	AC_ImageProcessor1.IsolateProvince("niassa")
 	InitializeNavigationPages 
-	Utils.PlayFeedback(Me,"splash.mp3")  
+	Utils.PlayFeedback(Me,"splash.mp3")   
+	popup.Initialize(Root)
+	popup.BackgroundColor=Colors.Transparent
+	popup.OverlayColor=Colors.Transparent
+	popup.BorderWidth=0
 End Sub
 Private Sub InitializeNavigationPages
 	' Initialize Page Objects
 	HomeContainer.Initialize
 	GameEngine_c.Initialize
-	LetterGrid.Initialize
-'	TraceChallenge_c.Initialize
-	vitoryscreen.Initialize
-'	SpellingChallenge_C.Initialize
-'	ChoiceChallenge_C.Initialize
-	' Register Pages to Manager
+	LetterGrid.Initialize 
+	vitoryscreen.Initialize 
 	B4XPages.AddPageAndCreate("GameEngine", GameEngine_c)
 	B4XPages.AddPage("home", HomeContainer)
-	B4XPages.AddPageAndCreate("grelhaLetras", LetterGrid)
-'	B4XPages.AddPage("PlayLetters", TraceChallenge_c)
-'	B4XPages.AddPageAndCreate("SpellingChallenge", SpellingChallenge_C)
-	B4XPages.AddPage("vitoryscreen", vitoryscreen)
-	
-'	svgc.Initialize(WebView1)
-	
-	
-	
-	
-	
-'	B4XPages.AddPageAndCreate("ChoiceChallenge", ChoiceChallenge_C)
-'Dim beff As BitmapCreatorEffects
-'beff.Initialize
-'	Dim bmpOriginal As Bitmap
-'	bmpOriginal.Initialize(File.DirAssets, "moz.png")
-'	ImageView1test.Bitmap=Utils.ReplaceColor(Bitmap1,0xffC3931F,Colors.Magenta,10)
-'	Extracted Colors
-'	25.3%
-'#C3931F
-'	Brown
-'	16.1%
-'#188855
-'	Green
-'	15.2%
-'#0999D8
-'	Blue
-'	12.3%
-'#AB256A
-'	Violet
-'	11.4%
-'#7C7F37
-'	Green
-'	9.1%
-'#057482
-'	Blue
-'	5.5%
-'#661C54
-'	Violet
-'	2.7%
-'#A1B7B4
-'	Grey
-'	2.4%
-	'#710427
-'	Red
-	' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-	' Date: 12/04/2026
-	' Version: 1.0.2
-	' Description: Array of hexadecimal colors mapped to Mozambique provinces with English pronunciation.
-
- 
+	B4XPages.AddPageAndCreate("grelhaLetras", LetterGrid) 
+	B4XPages.AddPage("vitoryscreen", vitoryscreen) 
 End Sub
  
 
 ' Event triggered when the splash sound finishes
-Private Sub MP_Complete
-	B4XPages.ShowPageAndRemovePreviousPages("home") 
+Private Sub MP_Complete 
+	If Starter.checkNamekid Then
+		B4XPages.ShowPageAndRemovePreviousPages("home")
+		Else
+		Dim pnl As B4XView = xui.CreatePanel("")
+		' 2. Definir o tamanho que ele terá dentro do diálogo
+		pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
+		pnl.LoadLayout("addkid")
+		ImageView3menino.Width=Panel5menino.Width
+		ImageView3menino.Height=Panel5menino.Height
+		ImageView2menina.Width=Panel4menina.Width
+	 	ImageView2menina.Height=Panel4menina.Height 
+		Utils.AdjustImageView(ImageView2menina,ImageView2menina.GetBitmap)
+		Utils.AdjustImageView(ImageView3menino,ImageView3menino.GetBitmap) 
+		effectinpanel(Null)
+		EditText1name.Color=Colors.Transparent
+		EditText1name.InputType = Bit.Or(1, 8192)
+		Dim rs As ResumableSub = popup.ShowCustom(pnl, "acept", "negative", "cancel")
+'			Dim dialogbutton_ok As B4XView = popup.GetButton(xui.DialogResponse_Positive)
+'			dialogbutton_ok.SetLayoutAnimated(0, 0, 0, 100, dialogbutton_ok.HeiGHT)
+		Wait For (rs) Complete (res As Int)
+		
+	End If 
 End Sub 
+
+
 
 Private Sub B4XPage_Appear
 	ApplySystemUITheme
-'	LoadMap
 End Sub
 
 Private Sub ApplySystemUITheme
 	Utils.SetStatusNavBarColor(0xff2281FC, 0xff012E1E)
 	Utils.SetSystemBarsMode("dark")
 	Utils.SetSystemBarsMode("navdark")
-End Sub 
+End Sub
 
- 
+Sub effectinpanel(actual As B4XView)
+	Panel5menino.SetColorAndBorder(Colors.Transparent,0dip,Colors.Red,5dip)
+	Panel4menina.SetColorAndBorder(Colors.Transparent,0dip,Colors.Red,5dip)
+	gender=""
+	If actual.IsInitialized  Then actual.SetColorAndBorder(Colors.Transparent,2dip,0xFF237843,5dip)
+End Sub
+
+
+Private Sub Button1savekid_Click
+'	Utils.PlayFeedback(Me,"click.wav")
+	If EditText1name.Text.Trim = "" Then 
+		ToastMessageShow("Por favor, escreva o seu nome.", True)
+'		EditText1name.RequestFocus
+'		EditText1name.Color = 0xFFFFCCCC ' vermelho claro
+		Utils.PiscarView(Panel2name)
+		Return
+	End If
+	Log(gender)
+	If gender = "" Then
+		Utils.PiscarView(Panel3gender)
+		ToastMessageShow("Por favor, selecione o género.",True)
+		Return
+	End If
+    
+	Starter.savenameKid(EditText1name.Text.Trim, gender)
+	B4XPages.ShowPageAndRemovePreviousPages("home")
+End Sub
+Private Sub genderPnl_Click
+	Dim p As Phone
+	p.HideKeyboard(Root)
+	Dim b As B4XView = Sender
+	Log(b.tag)
+	effectinpanel(b) 
+	gender=b.tag
+End Sub

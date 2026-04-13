@@ -338,6 +338,7 @@ Private Sub LoadItemImage(ItemName As String)
 End Sub
 
 Private Sub TerminateSession
+	B4XPages.GetPage("vitoryscreen").As(ShowVictoryScreen).category=currentCategory
 	B4XPages.ShowPageAndRemovePreviousPages("vitoryscreen")
 	Starter.ResetPoints(currentCategory)
 End Sub
@@ -345,20 +346,6 @@ End Sub
 Private Sub ImageView1back_Click
 	B4XPages.ClosePage(Me)
 End Sub 
-
-Private Sub AC_ImageProcessor1_ProcessCompleted (Success As String)
-'	Log(Success)
-'	AC_ImageProcessor1.
-'
-'	If File.Exists(File.DirAssets, Success) Then
-'		Dim fils As String=File.ReadString(File.DirAssets, Success)
-'		Log(fils)
-'	End If
-End Sub
-
-Private Sub AC_ImageProcessor1_Error (Message As String)
-	Log(Message)
-End Sub
 
 'Return True to close, False to cancel
 Private Sub B4XPage_CloseRequest As ResumableSub 
@@ -372,4 +359,8 @@ Private Sub B4XPage_CloseRequest As ResumableSub
 '	End If
 '	Return True
 '	Return False
+End Sub
+
+Private Sub switch_ValueChanged (Value As Boolean)
+	
 End Sub
