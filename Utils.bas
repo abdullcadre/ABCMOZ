@@ -243,7 +243,8 @@ End Sub
 Sub PlayFeedback(Target As Object, SoundFile As String)
 	' Note: MediaPlayer should ideally be initialized globally to prevent memory leaks
 	Dim mp As MediaPlayer
-	mp.Initialize2("MP")
+	
+'	mp.Initialize2("MP")
 	
 	' Retrieve settings once to improve performance and readability
 	Dim volumeSetting As Float = Starter.kvs.GetDefault("volume", 100) / 100
@@ -252,6 +253,12 @@ Sub PlayFeedback(Target As Object, SoundFile As String)
 	
 	Dim isWav As Boolean = SoundFile.ToLowerCase.EndsWith(".wav")
 	Dim isMp3 As Boolean = SoundFile.ToLowerCase.EndsWith(".mp3")
+
+	If isWav Then
+		mp.Initialize2("wav")
+	Else
+		mp.Initialize2("MP") 
+	End If
 
 	' Logic for Sound Effects (.wav)
 	If isWav And fxEnabled Then

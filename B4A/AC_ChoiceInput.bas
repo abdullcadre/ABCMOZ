@@ -40,7 +40,7 @@ Sub Class_Globals
 	Private CategoryPools As Map
 	
 	
-	dim IsProcessing As Boolean = False
+	Dim IsProcessing As Boolean = False
 End Sub
 
 Public Sub Initialize (Callback As Object, EventName As String)
@@ -106,13 +106,16 @@ Public Sub SetChallenge(Category As String, CorrectWord As String)
 		Dim p As B4XView = xui.CreatePanel("Option")
 		p.Tag = FinalOptions.Get(i)
 		p.SetColorAndBorder(mDefaultColor, 1dip, 0xFFE0E0E0, mCornerRadius)
-		
+		' Fonte
+		Dim MyFont As Typeface
+		MyFont = Typeface.LoadFromAssets("Fredoka.ttf")
 		Dim lbl As Label
 		lbl.Initialize("")
 		Dim xlbl As B4XView = lbl
 		xlbl.Text = FinalOptions.Get(i)
 		xlbl.TextColor = mTextColor
-		xlbl.Font = xui.CreateDefaultBoldFont(18)
+		xlbl.As(Label).Typeface = MyFont
+		xlbl.TextSize = 18
 		xlbl.SetTextAlignment("CENTER", "CENTER") 
 		p.AddView(xlbl, 0, 0, viewWidth, btnHeight)
 '		Utils.ApplyNativeGlass(p,5dip)

@@ -41,7 +41,7 @@ Public Sub Initialize (Parent As B4XView)
 	mParent = Parent
 	Particles.Initialize
 	' Carrega a fonte personalizada (deve estar na aba Files do projeto)
-	fntSuperKids = xui.CreateFont(Typeface.LoadFromAssets("SuperKinds-q2yor.ttf"), 30dip)
+	fntSuperKids = xui.CreateFont(Typeface.LoadFromAssets("Fredoka.ttf"), 30dip)
 End Sub
 
 ''' <summary>

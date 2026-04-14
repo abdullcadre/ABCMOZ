@@ -17,7 +17,7 @@ Sub Class_Globals
 	' --- UI Core ---
 	Private imgDisplay As B4XView
 	Private lblScore As B4XView
-	Private lblInstructions As B4XView
+'	Private lblInstructions As B4XView
 	
 	' --- Custom Components ---
 	Private SD_Keyboard1 As SD_Keyboard
@@ -150,7 +150,7 @@ Private Sub SetupTraceMode
 	ASDraw1.Clear
 	ASDraw1.StrokeWidth = 12dip 
 	Dim isAlpha As Boolean = (currentCategory = "ALPHABET")
-	lblInstructions.Text = IIf(isAlpha, "Aprende a letra ", "Aprende o número ") & currentItem
+'	lblInstructions.Text = IIf(isAlpha, "Aprende a letra ", "Aprende o número ") & currentItem
 	ASDraw1.setText(IIf(isAlpha, currentItem.ToUpperCase & " " & currentItem.ToLowerCase, currentItem))
 End Sub
 
