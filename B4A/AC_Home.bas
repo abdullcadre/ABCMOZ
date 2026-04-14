@@ -57,6 +57,9 @@ Sub Class_Globals
 	
 	Public Provider As FileProvider
 	
+	Private ImageView3Configs As ImageView
+	Private ImageView2profile As ImageView
+	Private ImageView4certi As ImageView
 End Sub
 
 Public Sub Initialize As Object
@@ -66,6 +69,7 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("home") 
+	adjust
 '	InitializeAudio
 	FillGameList
 	popup.Initialize(Root)
@@ -77,6 +81,20 @@ End Sub
 
 Private Sub B4XPage_Appear
 	ApplyTheme
+End Sub
+
+Sub adjust
+	Dim Bitmap1 As Bitmap
+	Bitmap1.Initialize(File.DirAssets, "perfil.png")
+	Utils.AdjustImageView(ImageView2profile,Bitmap1)
+	
+	Dim Bitmap1 As Bitmap
+	Bitmap1.Initialize(File.DirAssets, "cert.png")
+	Utils.AdjustImageView(ImageView4certi,Bitmap1)
+	
+	Dim Bitmap1 As Bitmap
+	Bitmap1.Initialize(File.DirAssets, "config.png")
+	Utils.AdjustImageView(ImageView3Configs,Bitmap1)
 End Sub
 
 ' ==========================================================

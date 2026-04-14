@@ -38,6 +38,9 @@ Sub Class_Globals
 	Private optionsButtons As List
 	Private correctAnswer As String
 	Private CategoryPools As Map
+	
+	
+	dim IsProcessing As Boolean = False
 End Sub
 
 Public Sub Initialize (Callback As Object, EventName As String)
@@ -158,9 +161,10 @@ Private Sub ShuffleList(L As List) As List
 End Sub
 
 Private Sub Option_Click
+	If IsProcessing Then Return ' Ignora cliques se já estiver processando 
 	Dim chosen As B4XView = Sender
-	Dim isCorrect As Boolean = (chosen.Tag = correctAnswer)
-    
+	Dim isCorrect As Boolean = (chosen.Tag = correctAnswer) 
+	IsProcessing = True ' Ativa a trava
 	' Reset and Apply Feedback
 	For Each b As B4XView In optionsButtons
 		b.SetColorAndBorder(mDefaultColor, 1dip, 0xFFE0E0E0, mCornerRadius)
@@ -177,4 +181,9 @@ Private Sub Option_Click
 	If xui.SubExists(mCallBack, mEventName & "_OptionSelected", 2) Then
 		CallSub3(mCallBack, mEventName & "_OptionSelected", chosen.Tag, isCorrect)
 	End If
+End Sub
+
+' Adicione este método para liberar o clique novamente
+Public Sub ReleaseLock
+	IsProcessing = False
 End Sub

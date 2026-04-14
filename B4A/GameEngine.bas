@@ -121,8 +121,8 @@ Private Sub ProcessNextChallenge
 	If GameQueue.Size = 0 Then
 		TerminateSession 
 	Else 
-		Log("GameQueue.Size:"&GameQueue.Size)
-		Log("GameQueue: "&GameQueue.Get(0))
+'		Log("GameQueue.Size:"&GameQueue.Size)
+'Q		Log("GameQueue: "&GameQueue.Get(0))
 		currentItem = GameQueue.Get(0)
 		GameQueue.RemoveAt(0)
 		UpdateInterface
@@ -164,7 +164,8 @@ End Sub
 
 Private Sub SetupChoiceMode
 	If AC_ChoiceInput1.IsInitialized Then
-		AC_ChoiceInput1.SetChallenge(currentCategory, currentItem)
+		AC_ChoiceInput1.mBase.tag="click"
+		AC_ChoiceInput1.SetChallenge(currentCategory, currentItem) 
 	End If
 End Sub
 
@@ -207,15 +208,15 @@ End Sub
 ' ACTIONS & FEEDBACK
 ' ############################################################
 
-Private Sub HandleVictory
+Private Sub HandleVictory As ResumableSub
+	Log("HandleVictory")
 	Starter.sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", _
-		Array As Object(currentItem, currentCategory))
-	
+		Array As Object(currentItem, currentCategory)) 
 	PlayCelebration(True)
-	RefreshScoreCounter
-	
+	RefreshScoreCounter 
 	Sleep(1500)
 	ProcessNextChallenge
+	Return True
 End Sub
 
 Private Sub ShowHelpHint
@@ -261,6 +262,7 @@ Private Sub PlayCelebration(Success As Boolean)
 		Utils.PlayFeedback(Me, "loser.wav")
 		ParticleEffect.Celebrate(ParticleEffect.MODE_DEFEAT)
 	End If
+	
 End Sub
 
 ' ############################################################
@@ -300,7 +302,12 @@ Sub AC_WordGameView1_Finished (FullWord As String, Success As Boolean)
 End Sub
 
 Sub AC_ChoiceInput1_OptionSelected (Value As String, IsCorrect As Boolean)
-	If IsCorrect Then HandleVictory Else PlayCelebration(False)
+	If IsCorrect Then
+		Wait For(HandleVictory) Complete (Result As Boolean)
+	Else
+		PlayCelebration(False)
+	End If
+	AC_ChoiceInput1.ReleaseLock
 End Sub
 
 ' ############################################################
@@ -320,7 +327,6 @@ Private Sub SetComponentVisibility(Visible As Boolean)
 	If AC_ImageProcessor1.IsInitialized Then AC_ImageProcessor1.mBase.Alpha = alpha
 	If 	Button1Help.IsInitialized Then Button1Help.Visible=Starter.kvs.Get("help")
 	
-	Log(Starter.kvs.Get("help"))
 End Sub
 
 Private Sub LoadItemImage(ItemName As String)

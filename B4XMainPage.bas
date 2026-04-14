@@ -43,7 +43,7 @@ End Sub
 ' This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	Root.LoadLayout("MainPage") 
+	Root.LoadLayout("MainPage")  
 	InitializeNavigationPages 
 	Utils.PlayFeedback(Me,"splash.mp3")   
 	popup.Initialize(Root)
