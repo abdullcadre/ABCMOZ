@@ -50,6 +50,13 @@ Sub Class_Globals
 	Private B4XSwitch2fx As B4XSwitch
 	Private B4XSwitch3help As B4XSwitch
 	Private SeekBar1volume As SeekBar
+	Private ImageView1closepopup As ImageView
+	
+	Private CustomListView1cers As CustomListView
+	Private ImageView1cardCert As ImageView
+	
+	Public Provider As FileProvider
+	
 End Sub
 
 Public Sub Initialize As Object
@@ -65,6 +72,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	popup.BackgroundColor=Colors.Transparent
 	popup.OverlayColor=Colors.Transparent
 	popup.BorderWidth=0 
+	Provider.Initialize
 End Sub
 
 Private Sub B4XPage_Appear
@@ -224,12 +232,54 @@ Private Sub bottommenu_Click
 	If View.Tag="perfil" Then 
 		openprofile
 	End If
-	
 	If View.Tag="Configuracoes" Then
 		opensettings
 	End If 
+	
+	If View.Tag="certs" Then
+		If Starter.GetTotalCertificados=0 Then
+			MsgboxAsync("Você ainda não possui nenhum certificado.","")
+			Else
+			openCerts
+		End If 
+	End If
 End Sub
 
+
+Sub openCerts
+	Dim pnl As B4XView = xui.CreatePanel("")
+	' 2. Definir o tamanho que ele terá dentro do diálogo
+	pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
+	pnl.LoadLayout("listcerts")
+	ShowMyCertificates
+	Dim rs As ResumableSub = popup.ShowCustom(pnl, "acept", "negative", "cancel")
+'			Dim dialogbutton_ok As B4XView = popup.GetButton(xui.DialogResponse_Positive)
+'			dialogbutton_ok.SetLayoutAnimated(0, 0, 0, 100, dialogbutton_ok.HeiGHT)
+	Wait For (rs) Complete (res As Int)
+End Sub
+
+
+Sub ShowMyCertificates
+	Dim certs As List = Starter.ListCertificates 
+	For Each cert As AC_CertificateItem In certs
+		CustomListView1cers.Add(CreateRowCert(cert.FileName),"") 
+	Next
+End Sub
+
+
+
+Private Sub CreateRowCert(FileName As String) As B4XView
+	Dim pBase As B4XView = xui.CreatePanel("")
+	Dim RowHeight As Int = 250dip
+	pBase.SetLayoutAnimated(0, 0, 0, CustomListView1cers.AsView.Width, RowHeight)
+	pBase.LoadLayout("cardCert")
+	ImageView1cardCert.Tag=FileName
+'   	ImageView1cardCert.
+	Dim bmp As B4XBitmap = xui.LoadBitmap(File.DirInternal, FileName)
+	Utils.AdjustImageView(ImageView1cardCert,bmp)
+    
+	Return pBase
+End Sub
 
 
 Sub opensettings
@@ -256,6 +306,7 @@ Sub openprofile
 	' 2. Definir o tamanho que ele terá dentro do diálogo
 	pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
 	pnl.LoadLayout("addkid")  
+	ImageView1closepopup.Visible=True
 	ImageView3menino.Width=Panel5menino.Width
 	ImageView3menino.Height=Panel5menino.Height
 	ImageView2menina.Width=Panel4menina.Width
@@ -291,7 +342,7 @@ End Sub
 
 
 Private Sub Button1savekid_Click
-'	Utils.PlayFeedback(Me,"click.wav")
+	Utils.PlayFeedback(Me,"click.wav")
 	If EditText1name.Text.Trim = "" Then 
 		ToastMessageShow("Por favor, escreva o seu nome.", True)
 '		EditText1name.RequestFocus
@@ -310,6 +361,7 @@ Private Sub Button1savekid_Click
 	popup.Close(xui.DialogResponse_Negative)
 End Sub
 Private Sub genderPnl_Click
+	Utils.PlayFeedback(Me,"click.wav")
 	Dim p As Phone
 	p.HideKeyboard(Root)
 	Dim b As B4XView = Sender 
@@ -320,6 +372,7 @@ End Sub
 
 Private Sub ImageView1closepopup_Click
 	popup.Close(xui.DialogResponse_Positive)
+	Utils.PlayFeedback(Me,"click.wav")
 End Sub
  
 'Return True to close, False to cancel
@@ -344,18 +397,35 @@ End Sub
  
 
 Private Sub B4XSwitch1music_ValueChanged (Value As Boolean)
+	Utils.PlayFeedback(Me,"click.wav")
 	Starter.kvs.Put("music",Value)
 End Sub
 
  
 Private Sub B4XSwitch3help_ValueChanged (Value As Boolean)
+	Utils.PlayFeedback(Me,"click.wav")
 	Starter.kvs.Put("help",Value) 
 End Sub
 
 Private Sub B4XSwitch2fx_ValueChanged (Value As Boolean)
+	Utils.PlayFeedback(Me,"click.wav")
 	Starter.kvs.Put("fx",Value) 
 End Sub
 
 Private Sub SeekBar1volume_ValueChanged (Value As Int, UserChanged As Boolean)
+	Utils.PlayFeedback(Me,"click.wav")
 	If UserChanged Then	Starter.kvs.Put("volume",Value) 
+End Sub
+
+Private Sub cert_Click
+	Dim View As B4XView = Sender
+	Log(View.Tag)  
+	Dim FileName As String = View.Tag
+	File.Copy(File.DirInternal, FileName, Provider.SharedFolder, FileName)
+	Dim in As Intent
+	in.Initialize(in.ACTION_VIEW, "")
+	Provider.SetFileUriAsIntentData(in, FileName)
+	'Type must be set after calling SetFileUriAsIntentData
+	in.SetType("image/*")
+	StartActivity(in)
 End Sub

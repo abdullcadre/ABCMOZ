@@ -21,6 +21,8 @@ Sub Process_Globals
 	Private Const DB_NAME As String = "cdaaaaaasa1.db" ' Alterado o nome para refletir nova estrutura
 	Public xui As XUI
 	Dim kvs As KeyValueStore
+	
+	Type AC_CertificateItem (ID As Int, FileName As String, Category As String, DateAdded As String)
 End Sub
 
 Sub Service_Create
@@ -30,6 +32,7 @@ Sub Service_Create
 		kvs.Put("fx",True)
 		kvs.Put("help",True)
 		kvs.Put("volume",100)
+		
 	End If 
 	InitDatabase
 End Sub
@@ -65,6 +68,13 @@ Public Sub InitDatabase
 						  "category TEXT, " & _
 						  "status INTEGER DEFAULT 0, " & _
 						  "description TEXT)")  
+						  
+		' Tabela para registar os certificados gerados pelos utilizadores
+		sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS AC_Certificados (" & _
+                      "id INTEGER PRIMARY KEY AUTOINCREMENT, " & _
+                      "file_name TEXT, " & _
+                      "category TEXT, " & _
+                      "data_conquista DATETIME DEFAULT CURRENT_TIMESTAMP)")
 	' 3. Seed data
 	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_content")
 	If count = 0 Then
@@ -181,16 +191,7 @@ Private Sub PopulateInitialData
 	End Try
 	sqlCurio.EndTransaction
 End Sub
-
-' ############################################################
-' DB HELPERS (CRUD)
-' ############################################################
-'
-'Private Sub SeedCategory(CategoryName As String, Items() As String)
-'	For Each item As String In Items
-'		InsertItem(item, CategoryName, 0, "")
-'	Next
-'End Sub
+ 
 
 Private Sub InsertItem(Name As String, Category As String, Status As Int, Description As String)
 	sqlCurio.ExecNonQuery2("INSERT INTO tbl_content (item_name, category, status, description) VALUES (?, ?, ?, ?)", _
@@ -232,6 +233,59 @@ Public Sub ResetPoints(Category As String)
 	Catch
 		Log("Erro ao zerar pontos: " & LastException)
 	End Try
+End Sub
+
+ ' autor: @Abdullcadre
+' Date: 13/04/2026
+' Version: 1.0.0
+' Description: Insere um novo registo de certificado na tabela AC_Certificados.
+Public Sub InsertCertificate(FileName As String, Category As String)
+	FileName="C"&Rnd(0,99)&"_"&FileName
+	Try  
+		Dim Out As OutputStream
+		Out = File.OpenOutput(File.DirInternal, FileName, False)
+		Utils.GerarCertificado(Category).WriteToStream(Out, 100, "PNG")
+		Out.Close 
+		sqlCurio.ExecNonQuery2("INSERT INTO AC_Certificados (file_name, category) VALUES (?, ?)", _
+            Array As String(FileName, Category))
+		Log("Registo de certificado inserido: " & FileName)
+	Catch
+		Log("Erro ao inserir certificado: " & LastException.Message)
+	End Try
+End Sub
+
+' autor: @Abdullcadre
+' Date: 13/04/2026
+' Version: 1.0.0
+' Description: Retrieves all certificates from the database ordered by the most recent.
+Public Sub ListCertificates As List
+	Dim Results As List
+	Results.Initialize
+    
+	' Consulta SQL formatando a data via SQLite
+	Dim Query As String = "SELECT id, file_name, category, strftime('%d/%m/%Y %H:%M', data_conquista) as data_fmt FROM AC_Certificados ORDER BY id DESC"
+    
+	Dim rs As ResultSet = sqlCurio.ExecQuery(Query)
+    
+	Do While rs.NextRow
+		Dim item As AC_CertificateItem
+		item.Initialize
+		item.ID = rs.GetInt("id")
+		item.FileName = rs.GetString("file_name")
+		item.Category = rs.GetString("category")
+		item.DateAdded = rs.GetString("data_fmt")
+        
+		Results.Add(item)
+	Loop
+    
+	rs.Close
+	Return Results
+End Sub
+
+
+
+Public Sub GetTotalCertificados As Int
+	Return sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM AC_Certificados")
 End Sub
 
 ' ############################################################

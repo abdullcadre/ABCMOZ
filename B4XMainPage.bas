@@ -30,6 +30,8 @@ Sub Class_Globals
 	Private Panel3gender As B4XView
 	Private ImageView2menina As B4XView
 	Private ImageView3menino As B4XView
+	Private ImageView1logo As ImageView
+
 End Sub
 
 Public Sub Initialize
@@ -66,26 +68,29 @@ End Sub
 Private Sub MP_Complete 
 	If Starter.checkNamekid Then
 		B4XPages.ShowPageAndRemovePreviousPages("home")
-		Else
+	Else
 		Dim pnl As B4XView = xui.CreatePanel("")
 		' 2. Definir o tamanho que ele terá dentro do diálogo
 		pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
 		pnl.LoadLayout("addkid")
+		ImageView1logo.visible=True
 		ImageView3menino.Width=Panel5menino.Width
 		ImageView3menino.Height=Panel5menino.Height
 		ImageView2menina.Width=Panel4menina.Width
-	 	ImageView2menina.Height=Panel4menina.Height 
+		ImageView2menina.Height=Panel4menina.Height
 		Utils.AdjustImageView(ImageView2menina,ImageView2menina.GetBitmap)
-		Utils.AdjustImageView(ImageView3menino,ImageView3menino.GetBitmap) 
+		Utils.AdjustImageView(ImageView3menino,ImageView3menino.GetBitmap)
 		effectinpanel(Null)
 		EditText1name.Color=Colors.Transparent
 		EditText1name.InputType = Bit.Or(1, 8192)
 		Dim rs As ResumableSub = popup.ShowCustom(pnl, "acept", "negative", "cancel")
-'			Dim dialogbutton_ok As B4XView = popup.GetButton(xui.DialogResponse_Positive)
-'			dialogbutton_ok.SetLayoutAnimated(0, 0, 0, 100, dialogbutton_ok.HeiGHT)
 		Wait For (rs) Complete (res As Int)
-		
-	End If 
+	End If
+'	Dim currentCategory As String="PROVINCE"
+'	B4XPages.GetPage("vitoryscreen").As(ShowVictoryScreen).category=currentCategory
+'	B4XPages.ShowPageAndRemovePreviousPages("vitoryscreen")
+'	Starter.ResetPoints(currentCategory)
+'	Starter.InsertCertificate(currentCategory&".png",currentCategory)
 End Sub 
 
 
@@ -110,6 +115,7 @@ End Sub
 
 Private Sub Button1savekid_Click
 '	Utils.PlayFeedback(Me,"click.wav")
+	Utils.PlayFeedback(Me,"click.wav")
 	If EditText1name.Text.Trim = "" Then 
 		ToastMessageShow("Por favor, escreva o seu nome.", True)
 '		EditText1name.RequestFocus
@@ -128,6 +134,7 @@ Private Sub Button1savekid_Click
 	B4XPages.ShowPageAndRemovePreviousPages("home")
 End Sub
 Private Sub genderPnl_Click
+	Utils.PlayFeedback(Me,"click.wav")
 	Dim p As Phone
 	p.HideKeyboard(Root)
 	Dim b As B4XView = Sender

@@ -401,7 +401,7 @@ End Sub
 
 
 ' Função para gerar texto baseado na categoria
-Private Sub GetTextoCategoria(category As String) As String
+ Sub GetTextoCategoria(category As String) As String
 	Select category
 		Case "ALPHABET"
 			Return "Por aprender todas as letras do alfabeto de A a Z"
@@ -412,7 +412,7 @@ Private Sub GetTextoCategoria(category As String) As String
 		Case "SHAPES"
 			Return "Por aprender as formas geométricas"
 		Case "ANIMALS"
-			Return "pPr aprender a reconhecer os animais"
+			Return "Por aprender a reconhecer os animais"
 		Case "NATIONAL_CULTURE"
 			Return "Por aprender sobre a cultura de Moçambique"
 		Case "PROVINCE"
@@ -457,51 +457,6 @@ Sub OpenBrowser(URL As String)
 	Next
 	StartActivity(i)
 End Sub
-
-Sub HighlightProvince(bmp As Bitmap, cores() As Int, corDestaque As Int, tolerancia As Int, indiceDestaque As Int) As Bitmap
-	Dim b As BitmapCreator
-	b.Initialize(bmp.Width, bmp.Height)
-	b.CopyPixelsFromBitmap(bmp)
-    
-	Dim clr As ARGBColor
-	Dim alvo As ARGBColor
-	Dim nova As ARGBColor
-    
-	Dim branco As Int = xui.Color_White
-    
-	For y = 0 To b.mHeight - 1
-		For x = 0 To b.mWidth - 1
-            
-			b.GetARGB(x, y, clr)
-            
-			For i = 0 To cores.Length - 1
-                
-				b.ColorToARGB(cores(i), alvo)
-                
-				If Abs(clr.r - alvo.r) <= tolerancia And _
-                   Abs(clr.g - alvo.g) <= tolerancia And _
-                   Abs(clr.b - alvo.b) <= tolerancia Then
-                    
-					If i = indiceDestaque Then
-						b.ColorToARGB(corDestaque, nova)
-					Else
-						b.ColorToARGB(branco, nova)
-					End If
-                    
-					nova.a = clr.a
-					b.SetARGB(x, y, nova)
-                    
-					Exit ' importante para performance
-				End If
-                
-			Next
-            
-		Next
-	Next
-    
-	Return b.Bitmap
-End Sub
-
 
 Sub PiscarView(v As B4XView) 
 	Dim originalColor As Int = v.Color 

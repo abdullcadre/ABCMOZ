@@ -117,6 +117,7 @@ Private Sub BuildGameQueue(StartingItem As String)
 	End Sub
 
 Private Sub ProcessNextChallenge 
+'	AC_ChoiceInput1.
 	If GameQueue.Size = 0 Then
 		TerminateSession 
 	Else 
@@ -133,15 +134,13 @@ End Sub
 ' ############################################################
 
 Private Sub UpdateInterface
-	SetComponentVisibility(False)
-'	Log("gameMode: "&gameMode)
+	SetComponentVisibility(False) 
 	Select gameMode
 		Case "TRACE":    SetupTraceMode
 		Case "SPELLING": SetupSpellingMode
 		Case "CHOICE":   SetupChoiceMode
 		Case "MAP":   SetupChoiceMode
-	End Select
-	
+	End Select 
 	LoadItemImage(currentItem)
 	SetComponentVisibility(True)
 End Sub
@@ -321,7 +320,7 @@ Private Sub SetComponentVisibility(Visible As Boolean)
 	If AC_ImageProcessor1.IsInitialized Then AC_ImageProcessor1.mBase.Alpha = alpha
 	If 	Button1Help.IsInitialized Then Button1Help.Visible=Starter.kvs.Get("help")
 	
-	log(Starter.kvs.Get("help"))
+	Log(Starter.kvs.Get("help"))
 End Sub
 
 Private Sub LoadItemImage(ItemName As String)
@@ -343,10 +342,14 @@ End Sub
 Private Sub TerminateSession
 	B4XPages.GetPage("vitoryscreen").As(ShowVictoryScreen).category=currentCategory
 	B4XPages.ShowPageAndRemovePreviousPages("vitoryscreen")
-	Starter.ResetPoints(currentCategory)
+	Starter.ResetPoints(currentCategory) 
+	Starter.InsertCertificate(currentCategory&".png",currentCategory)
+	
+	
 End Sub
 
 Private Sub ImageView1back_Click
+	Utils.PlayFeedback(Me,"click.wav")
 	B4XPages.ClosePage(Me)
 End Sub 
 
@@ -363,7 +366,4 @@ Private Sub B4XPage_CloseRequest As ResumableSub
 '	Return True
 '	Return False
 End Sub
-
-Private Sub switch_ValueChanged (Value As Boolean)
-	
-End Sub
+ 
