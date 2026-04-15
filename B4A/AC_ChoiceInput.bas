@@ -54,7 +54,7 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	CategoryPools.Put("ANIMALS", Array As String("LEÃO", "ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"))
 
 	' 2. Frutas
-	CategoryPools.Put("FRUITS", Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ABACAXI", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
+	CategoryPools.Put("FRUITS", Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
 
 	' 3. Formas Geométricas
 	CategoryPools.Put("SHAPES", Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL"))

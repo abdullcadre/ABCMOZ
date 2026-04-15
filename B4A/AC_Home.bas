@@ -121,8 +121,7 @@ Private Sub FillGameList
 		For j = 0 To ITEMS_PER_ROW - 1
 			Dim GameIndex As Int = i + j 
 			If GameIndex <= TOTAL_GAMES Then
-				Dim ItemData As Map = CreateItemMap("card" & GameIndex & ".png","Jogo " & GameIndex, "6 jogos", 0xffF4E9F2)
-                
+				Dim ItemData As Map = CreateItemMap("card" & GameIndex & ".png","Jogo " & GameIndex, "6 jogos", 0xffF4E9F2) 
 				RowData.Put("item" & j, ItemData)
 			End If
 		Next

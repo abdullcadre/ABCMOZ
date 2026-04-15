@@ -130,7 +130,7 @@ Private Sub PopulateInitialData
 
 		InsertItem("MORANGO", "FRUITS", 0, "Sou pequenino, vermelho e tenho sementes por fora. Pareço um pequeno coração.")
 
-		InsertItem("ABACAXI", "FRUITS", 0, "Tenho uma casca grossa e áspera, e uso uma coroa de folhas verdes na cabeça.")
+		InsertItem("ANANÁS", "FRUITS", 0, "Tenho uma casca grossa e áspera, e uso uma coroa de folhas verdes na cabeça.")
 
 		InsertItem("PERA", "FRUITS", 0, "O meu corpo parece o de um sino. Sou sumarenta e tenho a casca verde ou amarela.")
 
