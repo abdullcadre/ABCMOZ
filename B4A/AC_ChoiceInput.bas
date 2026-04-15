@@ -51,7 +51,7 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	' Populate data pools - Category in English, Values in Portuguese (Bilingual Flow)
 
 	' 1. Animais
-	CategoryPools.Put("ANIMALS", Array As String("LEÃO", "ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"))
+	CategoryPools.Put("ANIMALS", Array As String("LEÃO","BUFALO","ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"))
 
 	' 2. Frutas
 	CategoryPools.Put("FRUITS", Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
@@ -62,7 +62,7 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	' 4. National Culture (Moçambique) - Unified Symbols, Instruments and Heritage
 	CategoryPools.Put("NATIONAL_CULTURE", Array As String( _
     "BANDEIRA", "EMBLEMA", _
-    "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "MBILA", "TAMBOR MAPIKO", _
+    "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "TIMBILA", "TAMBOR MAPIKO", _
 	"CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO"))
 	
 	' 5. Provinces, Rivers and Locations (Moçambique)

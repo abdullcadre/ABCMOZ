@@ -18,15 +18,14 @@ Version=9.85
 
 Sub Process_Globals
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "cdaaaaaasa1.db" ' Alterado o nome para refletir nova estrutura
+	Private Const DB_NAME As String = "oa.db" ' Alterado o nome para refletir nova estrutura
 	Public xui As XUI
-	Dim kvs As KeyValueStore
-	
+	Dim kvs As KeyValueStore 
 	Type AC_CertificateItem (ID As Int, FileName As String, Category As String, DateAdded As String)
 End Sub
 
 Sub Service_Create
-	kvs.Initialize(File.DirInternal,"kvd1s")
+	kvs.Initialize(File.DirInternal,DB_NAME)
 	If kvs.ContainsKey("volume") =False Then
 		kvs.Put("music",True)
 		kvs.Put("fx",True)
@@ -115,7 +114,7 @@ Private Sub PopulateInitialData
 		InsertItem("GALINHA", "ANIMALS", 0, "Tenho penas, ponho ovos e acordo toda a gente na quinta com o meu cacarejo.")
 
 		InsertItem("PEIXE", "ANIMALS", 0, "Eu não caminho nem corro, eu vivo debaixo de água e uso as minhas barbatanas para nadar.")
-		
+		InsertItem("BUFALO", "ANIMALS", 0, "Sou forte e grande, tenho chifres e vivo em campos abertos ou perto de água. Muitos pensam que sou um boi selvagem.")
 		
 		'FRUITS
 		InsertItem("MAÇÃ", "FRUITS", 0, "Sou redonda, geralmente vermelha e muito crocante quando me mordes.")
@@ -168,7 +167,7 @@ Private Sub PopulateInitialData
 		InsertItem("CHIGOVIA", "NATIONAL_CULTURE", 0, "Sou um instrumento de sopro feito de frutos secos. Sopras em mim para fazer música.")
 		InsertItem("CHIPENDANE", "NATIONAL_CULTURE", 0, "Sou um arco de madeira com um fio de arame. Pões-me na boca e bates na corda.")
 		InsertItem("CHIQUITSI", "NATIONAL_CULTURE", 0, "Sou feito de caniço e tenho sementes dentro que fazem barulho quando me abanas.")
-		InsertItem("MBILA", "NATIONAL_CULTURE", 0, "Sou feita de placas de madeira e cabaças. Sou a alma do povo Chope.")
+		InsertItem("TIMBILA", "NATIONAL_CULTURE", 0, "Sou feita de placas de madeira e cabaças. Sou a alma do povo Chope.")
 		InsertItem("TAMBOR MAPIKO", "NATIONAL_CULTURE", 0, "Sou o tambor de Cabo Delgado, feito de tronco e pele de animal, usado no Mapiko.")
 		InsertItem("CAPULANA", "NATIONAL_CULTURE", 0, "Sou o tecido colorido e muito versátil, usado com muito brio pelas mulheres moçambicanas.")
 '		

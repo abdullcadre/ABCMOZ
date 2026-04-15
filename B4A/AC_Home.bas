@@ -59,7 +59,8 @@ Sub Class_Globals
 	
 	Private ImageView3Configs As ImageView
 	Private ImageView2profile As ImageView
-	Private ImageView4certi As ImageView
+	Private ImageView4certi As ImageView 
+	Dim sound As Boolean=False
 End Sub
 
 Public Sub Initialize As Object
@@ -242,15 +243,17 @@ Private Sub game_Click
 	HandleGameSelection(View.Tag)
 End Sub
 
-Private Sub bottommenu_Click
+Private Sub bottommenu_Click 
 	Utils.PlayFeedback(Me,"click.wav")
 	Dim View As B4XView = Sender
 	Log(View.Tag)
-	If View.Tag="perfil" Then 
-		openprofile
+	If View.Tag="perfil" Then  
+		openprofile 
 	End If
 	If View.Tag="Configuracoes" Then
-		opensettings
+		sound=False  
+		Wait For (opensettings) Complete (res As Boolean) 
+		sound=True 
 	End If 
 	
 	If View.Tag="certs" Then
@@ -260,6 +263,7 @@ Private Sub bottommenu_Click
 			openCerts
 		End If 
 	End If
+	
 End Sub
 
 
@@ -299,19 +303,16 @@ Private Sub CreateRowCert(FileName As String) As B4XView
 End Sub
 
 
-Sub opensettings
-	Dim pnl As B4XView = xui.CreatePanel("")
-	' 2. Definir o tamanho que ele terá dentro do diálogo
+Sub opensettings As ResumableSub
+	Dim pnl As B4XView = xui.CreatePanel("") 
 	pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
 	pnl.LoadLayout("settings")
 	B4XSwitch2fx.Value=Starter.kvs.Get("fx")
 	B4XSwitch3help.Value=Starter.kvs.Get("help")
-	B4XSwitch1music.Value=Starter.kvs.Get("music")
-	SeekBar1volume.Value=Starter.kvs.Get("volume")
-	Dim rs As ResumableSub = popup.ShowCustom(pnl, "acept", "negative", "cancel")
-'			Dim dialogbutton_ok As B4XView = popup.GetButton(xui.DialogResponse_Positive)
-'			dialogbutton_ok.SetLayoutAnimated(0, 0, 0, 100, dialogbutton_ok.HeiGHT)
-	Wait For (rs) Complete (res As Int)
+	B4XSwitch1music.Value=Starter.kvs.Get("music") 
+	SeekBar1volume.Value=Starter.kvs.Get("volume") 
+	popup.ShowCustom(pnl, "acept", "negative", "cancel") 
+	Return True
 End Sub
 
 Sub openprofile
@@ -414,23 +415,38 @@ End Sub
  
 
 Private Sub B4XSwitch1music_ValueChanged (Value As Boolean)
-	Utils.PlayFeedback(Me,"click.wav")
+	Log(sound)
+	If sound Then
+		Utils.PlayFeedback(Me,"click.wav")
+	End If
+
 	Starter.kvs.Put("music",Value)
 End Sub
 
  
 Private Sub B4XSwitch3help_ValueChanged (Value As Boolean)
-	Utils.PlayFeedback(Me,"click.wav")
+	Log(sound)
+	
+	If sound Then
+		Utils.PlayFeedback(Me,"click.wav")
+	End If
+'	Utils.PlayFeedback(Me,"click.wav")
 	Starter.kvs.Put("help",Value) 
 End Sub
 
 Private Sub B4XSwitch2fx_ValueChanged (Value As Boolean)
-	Utils.PlayFeedback(Me,"click.wav")
+	Log(sound)
+	
+	If sound Then
+		Utils.PlayFeedback(Me,"click.wav")
+	End If
 	Starter.kvs.Put("fx",Value) 
 End Sub
 
 Private Sub SeekBar1volume_ValueChanged (Value As Int, UserChanged As Boolean)
-	Utils.PlayFeedback(Me,"click.wav")
+	If sound Then
+		Utils.PlayFeedback(Me,"click.wav")
+	End If
 	If UserChanged Then	Starter.kvs.Put("volume",Value) 
 End Sub
 

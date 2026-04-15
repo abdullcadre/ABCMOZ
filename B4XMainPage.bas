@@ -20,7 +20,6 @@ Sub Class_Globals
 	Private vitoryscreen As ShowVictoryScreen 
 	Private GameEngine_c As GameEngine
 	Private Panel2 As B4XView 
-	Private ImageView1 As ImageView
 	Dim gender As String=""
 	Dim popup As B4XDialog
 	Private EditText1name As EditText 
@@ -31,7 +30,6 @@ Sub Class_Globals
 	Private ImageView2menina As B4XView
 	Private ImageView3menino As B4XView
 	Private ImageView1logo As ImageView
-
 End Sub
 
 Public Sub Initialize
