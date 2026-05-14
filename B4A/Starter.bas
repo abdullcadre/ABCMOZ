@@ -18,10 +18,11 @@ Version=9.85
 
 Sub Process_Globals
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "oa.db" ' Alterado o nome para refletir nova estrutura
+	Private Const DB_NAME As String = "oaaaa.db" ' Alterado o nome para refletir nova estrutura
 	Public xui As XUI
 	Dim kvs As KeyValueStore 
 	Type AC_CertificateItem (ID As Int, FileName As String, Category As String, DateAdded As String)
+	Public loc As Localizator
 End Sub
 
 Sub Service_Create
@@ -31,9 +32,16 @@ Sub Service_Create
 		kvs.Put("fx",True)
 		kvs.Put("help",True)
 		kvs.Put("volume",100)
-		
 	End If 
 	InitDatabase
+	
+	loc.Initialize(File.DirAssets, "locatt.db")
+	
+	If kvs.ContainsKey("lang")=False Then
+	kvs.Put("lang","pt")
+	End If
+	
+	
 End Sub
 
 Sub Service_Start (StartingIntent As Intent)
@@ -83,6 +91,81 @@ Public Sub InitDatabase
 		Log(LastException)
 	End Try
 End Sub
+
+'
+'/**
+' * autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' * Date: 01/05/2026
+' * Version: 1.1.0
+' * Description: Calculates points per category based on a fixed goal of 20 points per category.
+' */
+
+Public Sub GetCategoryScores As List
+	Dim scoresList As List
+	scoresList.Initialize
+	
+	Dim const MAX_POINTS As Int = 20
+	
+	' SQL: Busca total de itens e total concluidos por categoria
+	Dim query As String = "SELECT category, " & _
+	                      "COUNT(*) as total_items, " & _
+	                      "SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) as completed_items " & _
+	                      "FROM tbl_content GROUP BY category"
+	
+	Dim rs As ResultSet = sqlCurio.ExecQuery(query)
+	
+	Do While rs.NextRow
+		Dim category As String = rs.GetString("category")
+		Dim totalItems As Int = rs.GetInt("total_items")
+		Dim completedItems As Int = rs.GetInt("completed_items")
+		
+		' Cálculo proporcional: (Concluídos / Total) * 20
+		Dim pointsEarned As Float = 0
+		If totalItems > 0 Then
+			pointsEarned = (completedItems / totalItems) * MAX_POINTS
+		End If
+		
+		Dim row As Map
+		row.Initialize
+		row.Put("category", category)
+		row.Put("items_done", completedItems & "/" & totalItems)
+		row.Put("points", NumberFormat2(pointsEarned, 1, 1, 1, False)) ' Ex: 14.5
+		row.Put("max", MAX_POINTS)
+		row.Put("completedItems",completedItems)
+		row.Put("totalItems",totalItems)
+		scoresList.Add(row)
+	Loop
+	rs.Close
+	
+	Return scoresList
+End Sub
+
+
+Sub GetTotalPointsGeral As Int
+	Dim totalFeitos As Int
+	Dim totalGeral As Int
+	
+	' Total de itens concluídos
+	Dim rs As ResultSet = sqlCurio.ExecQuery("SELECT COUNT(*) AS total FROM tbl_content WHERE status = 1")
+	rs.NextRow
+	totalFeitos = rs.GetInt("total")
+	rs.Close
+	
+	' Total geral de itens
+	rs = sqlCurio.ExecQuery("SELECT COUNT(*) AS total FROM tbl_content")
+	rs.NextRow
+	totalGeral = rs.GetInt("total")
+	rs.Close
+	
+	' Evitar divisão por zero
+	If totalGeral = 0 Then Return 0
+	
+	' Percentagem até 100
+	Dim pontos As Int = (totalFeitos * 100) / totalGeral
+	
+	Return pontos
+End Sub
+
 
 Private Sub PopulateInitialData
 	sqlCurio.BeginTransaction
@@ -168,7 +251,7 @@ Private Sub PopulateInitialData
 		InsertItem("CHIPENDANE", "NATIONAL_CULTURE", 0, "Sou um arco de madeira com um fio de arame. Pões-me na boca e bates na corda.")
 		InsertItem("CHIQUITSI", "NATIONAL_CULTURE", 0, "Sou feito de caniço e tenho sementes dentro que fazem barulho quando me abanas.")
 		InsertItem("TIMBILA", "NATIONAL_CULTURE", 0, "Sou feita de placas de madeira e cabaças. Sou a alma do povo Chope.")
-		InsertItem("TAMBOR MAPIKO", "NATIONAL_CULTURE", 0, "Sou o tambor de Cabo Delgado, feito de tronco e pele de animal, usado no Mapiko.")
+		InsertItem("BATUQUE", "NATIONAL_CULTURE", 0, "Sou o tambor de Cabo Delgado, feito de tronco e pele de animal, usado no Mapiko.")
 		InsertItem("CAPULANA", "NATIONAL_CULTURE", 0, "Sou o tecido colorido e muito versátil, usado com muito brio pelas mulheres moçambicanas.")
 '		
 
@@ -183,6 +266,36 @@ Private Sub PopulateInitialData
 		InsertItem("NAMPULA", "PROVINCE", 0, "Província mais populosa, considerada a capital do norte do país.")
 		InsertItem("CABO DELGADO", "PROVINCE", 0, "Terra dos Makondes, rica em cultura, gás natural e tradições.")
 		InsertItem("NIASSA", "PROVINCE", 0, "Província com grandes reservas naturais e baixa densidade populacional.")
+		
+		'autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+		'Date: 13/05/2026
+		'Version: 1.3.1
+		'Description: 15 math items with operations as name and localized tips.
+
+		' --- Adição ---
+		InsertItem("2 + 5", "MATH", 0, "tip_math")
+		InsertItem("1 + 1", "MATH", 0, "tip_math")
+		InsertItem("4 + 5", "MATH", 0, "tip_math")
+		InsertItem("3 + 3", "MATH", 0, "tip_math")
+		InsertItem("6 + 2", "MATH", 0, "tip_math")
+
+		' --- Subtração ---
+		InsertItem("9 - 4", "MATH", 0, "tip_math")
+		InsertItem("5 - 2", "MATH", 0, "tip_math")
+		InsertItem("8 - 7", "MATH", 0, "tip_math")
+		InsertItem("7 - 3", "MATH", 0, "tip_math")
+		InsertItem("4 - 1", "MATH", 0, "tip_math")
+
+		' --- Multiplicação ---
+		InsertItem("2 x 2", "MATH", 0, "tip_math")
+		InsertItem("3 x 3", "MATH", 0, "tip_math")
+		InsertItem("2 x 4", "MATH", 0, "tip_math")
+
+		' --- Divisão ---
+		InsertItem("6 / 2", "MATH", 0, "tip_math")
+		InsertItem("8 / 4", "MATH", 0, "tip_math")
+		
+		
 		sqlCurio.TransactionSuccessful
 		Log("Database seeded successfully.")
 	Catch
@@ -191,6 +304,86 @@ Private Sub PopulateInitialData
 	sqlCurio.EndTransaction
 End Sub
  
+ 
+
+'autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+'Date: 12/05/2026
+'Version: 1.0.3
+'Description: Localized Category Context for Dyondza u Tlanga.
+
+Sub GetCategoryContext(Category As String) As Map
+	Dim Title As String
+	Dim Question As String
+    
+	Select Case Category
+		Case "ANIMALS"
+			Title = loc.Localize("title_animals")
+			Question = loc.Localize("quest_animals")
+		Case "FRUITS"
+			Title = loc.Localize("title_fruits")
+			Question = loc.Localize("quest_fruits")
+		Case "ALPHABET"
+			Title = loc.Localize("title_alphabet")
+			Question = loc.Localize("quest_alphabet")
+		Case "NUMBERS"
+			Title = loc.Localize("title_numbers")
+			Question = loc.Localize("quest_numbers")
+		Case "SHAPES"
+			Title = loc.Localize("title_shapes")
+			Question = loc.Localize("quest_shapes")
+		Case "NATIONAL_CULTURE"
+			Title = loc.Localize("title_culture")
+			Question = loc.Localize("quest_culture")
+		Case "PROVINCE"
+			Title = loc.Localize("title_province")
+			Question = loc.Localize("quest_province")
+		Case "MATH"
+			Title = loc.Localize("title_math")
+			Question = loc.Localize("quest_math")
+		Case Else
+			Title = loc.Localize("title_else")
+			Question = loc.Localize("quest_else")
+	End Select
+    
+	Return CreateMap("title": Title, "question": Question)
+End Sub
+
+ ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 11/05/2026
+' Version: 1.0.1
+' Description: Returns a formatted error message with seconds padded to two digits.
+
+'autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+'Date: 12/05/2026
+'Version: 1.0.5
+'Description: Returns a localized error message based on game category and countdown.
+
+Public Sub GetErrorMessage(Category As String, GameMode As String, Seconds As Int) As String
+	Dim BaseMsg As String
+	Dim ActionMsg As String
+	Dim FormattedSeconds As String
+    
+	' Friendly base message from localization
+	BaseMsg = loc.Localize("err_base") & CRLF
+    
+	' Format seconds to always have 2 digits (e.g., 1 to 01)
+	FormattedSeconds = NumberFormat(Seconds, 2, 0)
+    
+	' Customize incentive based on game mode using localized keys
+	Select Case GameMode
+		Case "CHOICE", "MAP"
+			ActionMsg = loc.Localize("err_wrong_option")
+		Case "SPELLING"
+			ActionMsg = loc.Localize("err_spelling")
+		Case "TRACE"
+			ActionMsg = loc.Localize("err_trace")
+		Case Else
+			ActionMsg = loc.Localize("err_try_again")
+	End Select
+    
+	' Combine everything: [Base] + [Action] + [in] + [00] + [s]
+	Return BaseMsg & ActionMsg & loc.Localize("err_in") & FormattedSeconds & loc.Localize("err_seconds_unit")
+End Sub
 
 Private Sub InsertItem(Name As String, Category As String, Status As Int, Description As String)
 	sqlCurio.ExecNonQuery2("INSERT INTO tbl_content (item_name, category, status, description) VALUES (?, ?, ?, ?)", _
@@ -213,8 +406,25 @@ Public Sub MarkAsWon(ItemName As String)
 	sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ?", Array As Object(ItemName))
 End Sub
 
+
+Sub GetAllgames(Category As String) As Int
+	Return sqlCurio.ExecQuerySingleResult2("SELECT count(*) FROM tbl_content WHERE category = ?", Array As String(Category.ToUpperCase)) 
+End Sub
+
 Public Sub GetTotalPoints(Category As String) As Int
+'	Log(Category)
 	Return sqlCurio.ExecQuerySingleResult2("SELECT count(*) FROM tbl_content WHERE status = 1 AND category = ?", Array As String(Category.ToUpperCase))
+End Sub
+
+
+Public Sub GetTotalPassados(Category As String) As Int
+	Log(Category)
+	Dim total As Int = sqlCurio.ExecQuerySingleResult2( _
+	"SELECT COUNT(*) FROM tbl_content WHERE status IN (1,2) AND category = ?", _
+	Array As String(Category.ToUpperCase))
+	
+	Log(total)
+	Return total
 End Sub
 
 ''' <summary>
@@ -231,7 +441,13 @@ Public Sub ResetPoints(Category As String)
 		Log("Pontuação zerada para: " & IIf(Category = "", "TUDO", Category))
 	Catch
 		Log("Erro ao zerar pontos: " & LastException)
-	End Try
+	End Try 
+	
+	
+	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
+	GridPage.openGame
+	Dim achome As AC_Home = B4XPages.GetPage("home")
+	achome.adjust
 End Sub
 
  ' autor: @Abdullcadre

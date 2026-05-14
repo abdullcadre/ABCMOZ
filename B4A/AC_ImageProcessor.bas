@@ -69,6 +69,8 @@ Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)
 	mOthersColor = xui.PaintOrColorToColor(Props.Get("OthersColor"))
     
 	webViewInstance.as(WebView).Initialize("wv")
+	webViewInstance.Visible=False
+	
 	mBase.AddView(webViewInstance, 0, 0, mBase.Width, mBase.Height)
     
 '	wve.addWebChromeClient(webViewInstance, "WVE")
@@ -78,8 +80,8 @@ Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)
 		Dim fils As String=File.ReadString(File.DirAssets, mHtmlFile)
 		webViewInstance.as(WebView).LoadHtml(fils)
 	End If
-	mBase.SetColorAndBorder(Colors.Yellow,5dip,Colors.Red,155dip)
-	webViewInstance.as(B4XView).SetColorAndBorder(Colors.Yellow,5dip,Colors.Red,155dip)
+'	mBase.SetColorAndBorder(Colors.Yellow,5dip,Colors.Red,155dip)
+'	webViewInstance.as(B4XView).SetColorAndBorder(Colors.Yellow,5dip,Colors.Red,155dip)
 	wve.Initialize(webViewInstance)
 End Sub
 
@@ -102,6 +104,12 @@ Public Sub IsolateProvince(ProvinceName As String)
 	End If
 End Sub
 
+
+
+Private Sub wv_PageFinished (Url As String)
+	Log("OK_PAGE")
+	webViewInstance.Visible=True
+End Sub
 ' Core logic (protected black borders)
 Public Sub IsolateColor(SourceBitmap As B4XBitmap, KeyColor As Int)
 	Try

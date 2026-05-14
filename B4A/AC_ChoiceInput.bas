@@ -13,6 +13,7 @@ Version=13.4
 
 #DesignerProperty: Key: CorrectColor, DisplayName: Correct Color, FieldType: Color, DefaultValue: 0xFF237843
 #DesignerProperty: Key: WrongColor, DisplayName: Wrong Color, FieldType: Color, DefaultValue: 0xFFB00020
+#DesignerProperty: Key: WrongTextColor, DisplayName: Wrong text Color, FieldType: Color, DefaultValue: 0xFFB00020
 #DesignerProperty: Key: DefaultColor, DisplayName: Default Color, FieldType: Color, DefaultValue: 0xFFFFFFFF
 #DesignerProperty: Key: TextColor, DisplayName: Text Color, FieldType: Color, DefaultValue: 0xFF000000
 #DesignerProperty: Key: CornerRadius, DisplayName: Corner Radius, FieldType: Int, DefaultValue: 10
@@ -29,6 +30,7 @@ Sub Class_Globals
 	' UI Properties
 	Private mCorrectColor As Int
 	Private mWrongColor As Int
+	Private mWrongTextColor As Int
 	Private mDefaultColor As Int
 	Private mTextColor As Int
 	Private mCornerRadius As Int
@@ -52,6 +54,7 @@ Public Sub Initialize (Callback As Object, EventName As String)
 
 	' 1. Animais
 	CategoryPools.Put("ANIMALS", Array As String("LEÃO","BUFALO","ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"))
+	CategoryPools.Put("MATH", Array As String("1","2","3"))
 
 	' 2. Frutas
 	CategoryPools.Put("FRUITS", Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
@@ -62,8 +65,8 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	' 4. National Culture (Moçambique) - Unified Symbols, Instruments and Heritage
 	CategoryPools.Put("NATIONAL_CULTURE", Array As String( _
     "BANDEIRA", "EMBLEMA", _
-    "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "TIMBILA", "TAMBOR MAPIKO", _
-	"CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO"))
+    "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "TIMBILA", "MAPIKO", _
+	"CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO","BATUQUE"))
 	
 	' 5. Provinces, Rivers and Locations (Moçambique)
 	CategoryPools.Put("PROVINCE", Array As String( _
@@ -77,6 +80,7 @@ Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)
 	mBase = Base
 	mCorrectColor = xui.PaintOrColorToColor(Props.Get("CorrectColor"))
 	mWrongColor = xui.PaintOrColorToColor(Props.Get("WrongColor"))
+	mWrongTextColor = xui.PaintOrColorToColor(Props.GetDefault("WrongTextColor",Colors.Magenta))
 	mDefaultColor = xui.PaintOrColorToColor(Props.Get("DefaultColor"))
 	mTextColor = xui.PaintOrColorToColor(Props.Get("TextColor"))
 	mCornerRadius = Props.Get("CornerRadius")
@@ -105,10 +109,10 @@ Public Sub SetChallenge(Category As String, CorrectWord As String)
 	For i = 0 To FinalOptions.Size - 1
 		Dim p As B4XView = xui.CreatePanel("Option")
 		p.Tag = FinalOptions.Get(i)
-		p.SetColorAndBorder(mDefaultColor, 1dip, 0xFFE0E0E0, mCornerRadius)
+		p.SetColorAndBorder(mDefaultColor, 1dip, 0xff325631, mCornerRadius)
 		' Fonte
 		Dim MyFont As Typeface
-		MyFont = Typeface.LoadFromAssets("Fredoka.ttf")
+		MyFont = Typeface.LoadFromAssets("Livvic-SemiBold.ttf")
 		Dim lbl As Label
 		lbl.Initialize("")
 		Dim xlbl As B4XView = lbl
@@ -171,14 +175,16 @@ Private Sub Option_Click
 	' Reset and Apply Feedback
 	For Each b As B4XView In optionsButtons
 		b.SetColorAndBorder(mDefaultColor, 1dip, 0xFFE0E0E0, mCornerRadius)
-		' Optional: fade out or disable other buttons here
-	Next
-    
+		b.GetView(0).Textcolor=mTextColor 
+	Next 
+	
 	' Success or Error Highlight
 	If isCorrect Then
 		chosen.SetColorAndBorder(mCorrectColor, 0, 0, mCornerRadius)
+		chosen.GetView(0).Textcolor=mTextColor
 	Else
 		chosen.SetColorAndBorder(mWrongColor, 0, 0, mCornerRadius)
+		chosen.GetView(0).Textcolor=mWrongTextColor
 	End If
     
 	If xui.SubExists(mCallBack, mEventName & "_OptionSelected", 2) Then
@@ -188,5 +194,23 @@ End Sub
 
 ' Adicione este método para liberar o clique novamente
 Public Sub ReleaseLock
+	IsProcessing = False
+End Sub
+
+''' <summary>
+''' Resets all options to their default visual state and makes them visible again.
+''' </summary>
+Public Sub ResetAllOptions
+	For Each b As B4XView In optionsButtons
+		' Restaura a cor padrão e borda original
+		b.SetColorAndBorder(mDefaultColor, 1dip, 0xFFE0E0E0, mCornerRadius)
+		b.Visible = True
+		
+		' Restaura a cor do texto (Label é o primeiro View adicionado no painel)
+		Dim lbl As B4XView = b.GetView(0)
+		lbl.TextColor = mTextColor
+	Next
+	
+	' Libera a trava de processamento
 	IsProcessing = False
 End Sub

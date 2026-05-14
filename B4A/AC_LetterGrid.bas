@@ -13,7 +13,7 @@ Version=13.4
 ' ############################################################
 
 Sub Class_Globals
-	Private Root As B4XView
+	Dim Root As B4XView
 	Private xui As XUI
     
 	' UI Components
@@ -29,37 +29,121 @@ Sub Class_Globals
 	' BITMAP CACHE (Performance boost)
 	Private bmpLocked As B4XBitmap
 	Private bmpUnlocked As B4XBitmap
+	Private bmpInprocess As B4XBitmap
+	Private Label2tip As B4XView
+	Private Label1title As B4XView
+	Private Label1progress As Label
+	Private ProgressBar1 As ProgressBar
+	Private ImageView1 As B4XView
+	Private ImageView1Close As ImageView
+	Private ImageView2cert As B4XView
+	Private Label1msg As B4XView
+	Private Panel1certPanel As B4XView
+	
+	
+	Dim isponed As Boolean=False
+	Dim popup As B4XDialog
+	Private Panel2 As Panel
+	Private ImageView1help As ImageView
 End Sub
 
 Public Sub Initialize As Object
 	Return Me
-End Sub
+End Sub 
 
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("letrasGrelha")
-	PreloadBitmaps
+	ApplyTheme
+	clvAlphabet.AsView.Visible=False
+	PreloadBitmaps 
+	popup.Initialize(Root)
+	popup.BackgroundColor=0xFFF9F9F9
+	popup.OverlayColor=0xFFF9F9F9
+	popup.BorderWidth=0
 End Sub
 
-Private Sub B4XPage_Appear
-	' Refresh grid every time we return to this page
-'	FillGrid
+Private Sub B4XPage_Appear 
+	clvAlphabet.AsView.Visible=False  
+	openGame 
+End Sub
+
+Sub openGame 
+	If CurrentCategory = "ALPHABET" Then
+		Label2tip.Text = Starter.loc.Localize("tip_tap_letter")
+		Label1title.Text = Starter.loc.Localize("title_grid_letters")
+	Else If CurrentCategory = "NUMBERS" Then
+		Label2tip.Text = Starter.loc.Localize("tip_tap_number")
+		Label1title.Text = Starter.loc.Localize("title_grid_numbers")
+	End If
+	
+	Log(Starter.loc.Localize("tip_tap_letter"))
+	Log(Starter.loc.Localize("title_grid_numbers"))
+	
+	ApplyTheme
+	Dim jogosFeitos As Int = Starter.GetTotalPoints(CurrentCategory)
+	Dim totalJogos As Int = Starter.GetAllgames(CurrentCategory) 
+	Dim percentagem As Double = 0 
+	If totalJogos > 0 Then
+		percentagem = (jogosFeitos / totalJogos) * 100
+	End If
+	ProgressBar1.Progress=percentagem
+	Utils.SetNativeColors(ProgressBar1,Label2tip.TextColor,Label2tip.Color)
+	Label1progress.Text=jogosFeitos&"/"&totalJogos
+	Log("CurrentCategory: "&CurrentCategory)
+	Log("percentagem: "&percentagem) 
+	If percentagem>=100 Then
+		popupWinnder
+	Else
+		FillGrid 
+	End If
+End Sub
+
+
+
+  
+Sub popupWinnder
+	Dim pnl As B4XView = xui.CreatePanel("")
+	pnl.SetLayoutAnimated(100, 0, 0,100%x,100%y-Panel2.Height)
+	pnl.LoadLayout("winner")
+	ImageView1help.Visible=False
+	Dim x As String=Utils.GetTextoCategoria(CurrentCategory)
+	Label1msg.Text = Utils.parabens(x)
+	popup.BackgroundColor=Colors.Transparent
+	popup.OverlayColor=Colors.Transparent
+	openPopup(pnl)
+	popup.Base.Top=Panel2.Height
+	Starter.loc.LocalizeLayout(Root)'("Hello {1}!", Array(edtName.Text))
+End Sub
+
+
+
+Sub openPopup(pnl As B4XView)
+	isponed=True
+	popup.ShowCustom(pnl, "", "", "")
+End Sub
+
+Sub closepopup
+	isponed=False
+	popup.Close(xui.DialogResponse_Negative)
+End Sub
+
+Private Sub ApplyTheme
+	Utils.SetStatusNavBarColor(Colors.White, Root.Color)
+	Utils.SetSystemBarsMode("navdark")
+	Utils.SetSystemBarsMode("light")
 End Sub
 
 ' ############################################################
 ' OPTIMIZATION: PRE-LOADING
 ' ############################################################
 
-Private Sub PreloadBitmaps
-	' Prevents disk I/O lag during list scrolling
-	Dim size As Int = 55dip
-	If File.Exists(File.DirAssets, "fundobloquead.png") Then
-		bmpLocked = xui.LoadBitmapResize(File.DirAssets, "fundobloquead.png", size, size, True)
-	End If
-    
-	If File.Exists(File.DirAssets, "fundogrelha.png") Then
-		bmpUnlocked = xui.LoadBitmapResize(File.DirAssets, "fundogrelha.png", size, size, True)
-	End If
+Private Sub PreloadBitmaps 
+	Log(CurrentCategory)
+		Dim size As Int = 55dip 
+		bmpLocked = xui.LoadBitmapResize(File.DirAssets,"locked.png", size, size, True) 
+		bmpUnlocked = xui.LoadBitmapResize(File.DirAssets,"unlocked.png", size, size, True) 
+		bmpInprocess = xui.LoadBitmapResize(File.DirAssets, "inprogress.png", size, size, True)
 End Sub
  
 ' ############################################################
@@ -71,8 +155,8 @@ Public Sub SetCategory(Category As String)
 End Sub
 
 Sub FillGrid
-	clvAlphabet.Clear
-    
+	clvAlphabet.Clear 
+	clvAlphabet.AsView.Visible=True
 	' Optimized query for unified table
 	' ORDER BY (item_name + 0) ensures numbers are sorted 1, 2, 10 instead of 1, 10, 2
 	Dim query As String = "SELECT item_name, status FROM tbl_content WHERE category = ? ORDER BY (item_name + 0), item_name ASC"
@@ -80,8 +164,8 @@ Sub FillGrid
     
 	Dim allItems As List : allItems.Initialize
 	Do While rs.NextRow
-		' status 0 = unlocked, status 1 = locked (per your logic)
-		allItems.Add(CreateMap("id": rs.GetString("item_name"), "locked": (rs.GetInt("status") = 0)))
+		' status 0 = unlocked, status 1 = locked 2= por desbloquear(per your logic)
+		allItems.Add(CreateMap("id": rs.GetString("item_name"), "locked": rs.GetInt("status") ))
 	Loop
 	rs.Close
 	
@@ -95,62 +179,73 @@ Sub FillGrid
 			End If
 		Next
 		clvAlphabet.Add(CreateRow(RowData), "")
-	Next
+	Next 
 End Sub
+
+
+' @autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 30/04/2026
+' Version: 1.2.0
+' Description: Creates a row where specific IDs default to "In Process" unless already "Unlocked".
 
 Private Sub CreateRow(DataMap As Map) As B4XView
 	Dim pBase As B4XView = xui.CreatePanel("")
-	Dim RowHeight As Int = 65dip ' Adjusted for spacing
+	Dim rowHeight As Int = 65dip
     
-	pBase.SetLayoutAnimated(0, 0, 0, clvAlphabet.AsView.Width, RowHeight)
+	pBase.SetLayoutAnimated(0, 0, 0, clvAlphabet.AsView.Width, rowHeight)
 	pBase.LoadLayout("card_letter")
     
-	Dim Labels() As B4XView = Array As B4XView(Label1, Label2, Label3, Label4, Label5)
+	Dim labels() As B4XView = Array As B4XView(Label1, Label2, Label3, Label4, Label5)
 
 	For i = 0 To ITEMS_PER_ROW - 1
-		Dim currLabel As B4XView = Labels(i)
-		Dim Key As String = "item" & i
+		Dim currLabel As B4XView = labels(i)
+		Dim key As String = "item" & i
         
-		If DataMap.ContainsKey(Key) Then
-			Dim Item As Map = DataMap.Get(Key)
-			Dim ItemID As String = Item.Get("id")
-			Dim IsLocked As Boolean = Item.Get("locked")
-'			Log("ItemID: "&ItemID)
-'			Log("Key: "&Key)
-		If ItemID="A" Or ItemID="1" Then
-				Dim IsLocked As Boolean=False
+		If DataMap.ContainsKey(key) Then
+			Dim item As Map = DataMap.Get(key)
+			Dim itemID As String = item.Get("id")
+			Dim status As Int = item.Get("locked") ' 0=Locked, 1=Unlocked, 2=In Process
+            
+			' Business Logic:
+			' If it's "A" or "1" AND NOT already unlocked (1), set to "In Process" (2)
+			If (itemID = "A" Or itemID = "1") And status <> 1 Then
+				status = 2
 			End If
             
 			currLabel.Visible = True
-			currLabel.Text = IIf(IsLocked, "", ItemID)
-			currLabel.Tag = IIf(IsLocked, "LOCKED", ItemID)
+			currLabel.Text = itemID
+			currLabel.TextSize = 20
             
-			' Apply Cached Bitmaps
-			If IsLocked Then
-				If bmpLocked.IsInitialized Then currLabel.SetBitmap(bmpLocked)
-			Else
-				If bmpUnlocked.IsInitialized Then currLabel.SetBitmap(bmpUnlocked)
-			End If
+			' Status handling
+			Select Case status
+				Case 1 ' Unlocked
+					currLabel.SetBitmap(bmpUnlocked)
+					currLabel.TextColor = 0xff5AAB4C
+					currLabel.Tag = itemID
+                    
+				Case 2 ' In Process
+					currLabel.SetBitmap(bmpInprocess)
+					currLabel.TextColor = 0xffC3C9D1
+					currLabel.Tag = itemID
+                    
+				Case Else ' 0: Locked
+					currLabel.SetBitmap(bmpLocked)
+					currLabel.TextColor = 0xffC3C9D1
+					currLabel.Tag = "LOCKED"
+			End Select
 		Else
 			currLabel.Visible = False
 		End If
 	Next
+    
 	Return pBase
 End Sub
 
-' ############################################################
-' ACTIONS & EVENTS
-' ############################################################
-
-''' <summary>
-''' Updates the status of an item to 'unlocked' (status 1) in the unified table.
-''' </summary>
 Public Sub UnlockItem(ItemID As String)
 	Try
-'		Log("UnlockItem: "&ItemID)
-		Starter.sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", _
+		Starter.sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 2 WHERE item_name = ? AND category = ?", _
 									  Array(ItemID, CurrentCategory))
-		FillGrid
+		openGame
 	Catch
 		Log("Error unlocking item: " & LastException)
 	End Try
@@ -190,6 +285,47 @@ Private Sub letra_Click
 End Sub
 
 Private Sub ImageView1back_Click
-	Utils.PlayFeedback(Me,"click.wav")
-	B4XPages.ClosePage(Me)
+	If isponed Then  
+	 B4XPages.ShowPageAndRemovePreviousPages("home") 
+	End If
+	closepopup
+		Utils.PlayFeedback(Me,"click.wav")
+		B4XPages.ClosePage(Me)
+	
+End Sub
+
+Private Sub btnAction_Click
+	Dim btn As B4XView = Sender
+	Log(btn.Tag)
+	Select btn.Tag
+'		Case "done":
+'			If gameMode = "TRACE" Then
+'				If TextRecognizer.Compare(ASDraw1.l, ASDraw1.ImageComplete) > 0.5 Then
+'					Wait For(HandleVictory(True)) Complete (Result As Boolean)
+'					Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
+'					GridPage.FillGrid
+'				Else
+'					Wait For(HandleVictory(False)) Complete (Result As Boolean)
+'				End If
+'			End If
+'		Case "clear":
+''			If Label3error.IsInitialized Then Return
+'			If ASDraw1.IsInitialized Then
+'				ASDraw1.Clear
+'			End If
+'			 
+'		Case "help":  ShowHelpHint
+		Case "tryagain" :
+			Starter.ResetPoints(CurrentCategory)
+			openGame
+			closepopup
+'			Dim achome As AC_Home = B4XPages.GetPage("home")
+'			achome.adjust
+		Case "certificate" :
+'			openvitoryscreen
+'			Panel1certPanel
+'			share
+		Case "Vercertificate":
+'			openImg
+	End Select
 End Sub

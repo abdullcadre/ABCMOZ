@@ -9,9 +9,7 @@ Sub Class_Globals
 	Private xui As XUI 'ignore 
 	Dim category As String
 	Private ImageView1 As ImageView
-	Dim ParticleEffect As AC_VisualEffects
-	Private Button1share As Button
-	Private Button1saveCer As Button
+	Dim ParticleEffect As AC_VisualEffects 
 	Dim FileName As String = "cert.png"
 	Public Provider As FileProvider
 End Sub
@@ -48,7 +46,7 @@ Private Sub Button1saveCer_Click
 	Utils.PlayFeedback(Me,"click.wav") 
 End Sub 
 
-Private Sub Button1share_Click
+Private Sub share
 	Utils.PlayFeedback(Me, "click.wav") 
 	
 	Dim Out As OutputStream
@@ -78,4 +76,8 @@ Private Sub Button1share_Click
 	Dim jo As JavaObject
 	Dim chooser As Intent = jo.InitializeStatic("android.content.Intent").RunMethod("createChooser", Array(in, "Partilhar Certificado"))
 	StartActivity(chooser)
+End Sub
+
+Private Sub btnAction_Click
+	share
 End Sub
