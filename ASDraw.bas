@@ -104,7 +104,7 @@ Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)
 	
 
 l.Initialize("")
-l.TextSize=215
+l.TextSize=200
  
 
 l.Typeface = MyFont

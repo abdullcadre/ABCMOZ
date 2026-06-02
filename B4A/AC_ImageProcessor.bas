@@ -107,7 +107,7 @@ End Sub
 
 
 Private Sub wv_PageFinished (Url As String)
-	Log("OK_PAGE")
+'	Log("OK_PAGE")
 	webViewInstance.Visible=True
 End Sub
 ' Core logic (protected black borders)

@@ -71,7 +71,7 @@ End Sub
 'If the key does not match then the key itself is returned.
 'Note that the key matching is case insensitive.
 Public Sub Localize(Key As String) As String
-	If strings.ContainsKey(Key) Then
+	If strings.ContainsKey(Key.ToLowerCase) Then
 		Return strings.GetDefault(Key.ToLowerCase, Key)
 	End If
 	Return ""

@@ -45,6 +45,7 @@ Sub Class_Globals
 	Dim popup As B4XDialog
 	Private Panel2 As Panel
 	Private ImageView1help As ImageView
+	Private ImageView1winner As ImageView
 End Sub
 
 Public Sub Initialize As Object
@@ -106,6 +107,14 @@ Sub popupWinnder
 	Dim pnl As B4XView = xui.CreatePanel("")
 	pnl.SetLayoutAnimated(100, 0, 0,100%x,100%y-Panel2.Height)
 	pnl.LoadLayout("winner")
+	
+	If Starter.kvs.Get("lang") ="en" Then
+		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens2.png")
+	Else
+		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens.png")
+	End If
+
+	If ImageView1winner.IsInitialized Then	Utils.AdjustImageView(ImageView1winner, b)
 	ImageView1help.Visible=False
 	Dim x As String=Utils.GetTextoCategoria(CurrentCategory)
 	Label1msg.Text = Utils.parabens(x)

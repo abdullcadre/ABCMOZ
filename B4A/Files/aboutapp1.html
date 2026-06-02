@@ -335,6 +335,49 @@ body{
     display:none;
 }
 
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    /* Alterado para uma cor única, clara e suave que cobre o app sem ruído */
+    background: rgba(240, 244, 238, 0.75); 
+    /* Mantém o desfoque elegante, mas sutil */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+    z-index: 999;
+}
+
+.modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 310px;
+    /* Fundo inteiramente branco para dar contraste com o fundo claro do modal */
+    background: var(--white); 
+    border-radius: 24px;
+    padding: 18px;
+    /* Sombra suave para destacar o elemento branco sobre o fundo claro */
+    box-shadow: 0 12px 30px rgba(78, 111, 74, 0.12);
+    border: 1px solid var(--border);
+    /* Transição suave de escala ao abrir */
+    transform: scale(0.92);
+    transition: transform .28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal.active .modal-box {
+    transform: scale(1);
+}
+
 </style>
 </head>
 
@@ -474,7 +517,6 @@ const customVersion = "appVersion";
 const appName = customTitle || "App";
 
 const translations = {
-
     pt: {
         version:"Versão",
         update:"Última actualização",
@@ -492,8 +534,25 @@ const translations = {
 
         modalAuthorTitle:"Autor",
         modalAuthorBody:"Desenvolvido por Abdul Cadre.<br><br>Criado para tornar a aprendizagem infantil mais divertida e acessível."
-    }
+    },
+    en: {
+        version: "Version",
+        update: "Last update",
+        about: "About",
+        desc: `${appName} is a children's educational application created to help kids learn in a fun, safe, and interactive way through educational games tailored to the Mozambican reality.`,
+        privacy: "Privacy Policy",
+        terms: "Terms of Use",
+        btnOk: "Got it",
 
+        modalPrivacyTitle: "Privacy",
+        modalPrivacyBody: "No personal data is shared outside the application.<br><br>Progress and information are stored only on the device.",
+
+        modalTermsTitle: "Terms of Use",
+        modalTermsBody: "Educational application intended for children and families.<br><br>Responsible supervision is recommended during use.",
+
+        modalAuthorTitle: "Author",
+        modalAuthorBody: "Developed by Abdul Cadre.<br><br>Created to make children's learning more fun and accessible."
+    }
 };
 
 const lang = translations[language] || translations.pt;

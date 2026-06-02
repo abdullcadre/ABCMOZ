@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,
+initial-scale=1,
+maximum-scale=1,
+minimum-scale=1,
+user-scalable=no,
+viewport-fit=cover">
+
+<title>Sobre o App</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Livvic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+    --primary:#4E6F4A;
+    --background:#F6F7F3;
+    --white:#FFFFFF;
+    --border:#E5EBE2;
+    --text:#3F5C3A;
+    --text-light:#7A8A74;
+    --soft:#EEF4EA;
+}
+
+html,body{
+    width:100%;
+    min-height:100%;
+    overflow-x:hidden;
+    background:var(--background);
+    font-family:'Livvic',sans-serif;
+}
+
+body{
+    padding:14px;
+}
+
+.wrapper{
+    width:100%;
+    max-width:430px;
+    margin:auto;
+    opacity:0;
+    transform:translateY(8px);
+    transition:.35s ease;
+}
+
+.wrapper.loaded{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.header{
+    background:linear-gradient(180deg,#587F52 0%, #4E6F4A 100%);
+    padding:22px 18px 20px;
+    border-radius:28px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 8px 20px rgba(78,111,74,.10);
+}
+
+.header::before{
+    content:'';
+    position:absolute;
+    width:140px;
+    height:140px;
+    background:rgba(255,255,255,.05);
+    border-radius:50%;
+    top:-70px;
+    right:-50px;
+}
+
+.title{
+    position:relative;
+    z-index:2;
+    font-size:25px;
+    font-weight:800;
+    color:white;
+    word-break:break-word;
+}
+
+.subtitle{
+    position:relative;
+    z-index:2;
+    margin-top:8px;
+    font-size:12px;
+    line-height:1.5;
+    color:#EAF3E6;
+    font-weight:500;
+}
+
+.content{
+    padding-top:14px;
+}
+
+.card{
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:12px 14px;
+    margin-bottom:12px;
+}
+
+.info-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--border);
+}
+
+.info-row:last-child{
+    border-bottom:none;
+}
+
+.label{
+    font-size:14px;
+    font-weight:700;
+    color:var(--text);
+}
+
+.value{
+    background:var(--soft);
+    color:var(--primary);
+    padding:5px 10px;
+    border-radius:16px;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.description{
+    background:var(--soft);
+    border-radius:20px;
+    padding:14px;
+    margin-bottom:14px;
+}
+
+.section-title{
+    font-size:15px;
+    font-weight:800;
+    color:var(--text);
+    margin-bottom:8px;
+}
+
+.description p{
+    color:var(--text);
+    line-height:1.65;
+    font-size:13px;
+}
+
+.button-group{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.btn{
+    border:none;
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:40px;
+    padding:13px;
+    font-size:14px;
+    font-weight:700;
+    color:var(--text);
+    font-family:'Livvic',sans-serif;
+}
+
+.btn:active{
+    transform:scale(.98);
+}
+
+.footer{
+    text-align:center;
+    margin-top:16px;
+    padding-bottom:14px;
+}
+
+.copy{
+    font-size:11px;
+    color:var(--text-light);
+}
+
+.author{
+    margin-top:10px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--soft);
+    color:var(--primary);
+    padding:9px 16px;
+    border-radius:24px;
+    font-size:12px;
+    font-weight:700;
+    text-decoration:none;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    opacity:0;
+    visibility:hidden;
+    transition:.25s ease;
+    z-index:999;
+}
+
+.modal.active{
+    opacity:1;
+    visibility:visible;
+}
+
+.modal-box{
+    width:100%;
+    max-width:310px;
+    background:rgba(255,255,255,.94);
+    border-radius:24px;
+    padding:18px;
+    border:1px solid rgba(255,255,255,.5);
+    transform:scale(.94);
+    transition:.25s ease;
+}
+
+.modal.active .modal-box{
+    transform:scale(1);
+}
+
+.modal-title{
+    font-size:20px;
+    font-weight:800;
+    color:var(--primary);
+    margin-bottom:10px;
+}
+
+.modal-content{
+    font-size:13px;
+    line-height:1.65;
+    color:var(--text);
+    margin-bottom:14px;
+}
+
+.modal-btn{
+    width:100%;
+    border:none;
+    background:var(--primary);
+    color:white;
+    border-radius:40px;
+    padding:13px;
+    font-size:14px;
+    font-weight:700;
+    font-family:'Livvic',sans-serif;
+}
+
+/* SKELETON */
+
+.skeleton{
+    position:relative;
+    overflow:hidden;
+    background:#E8EFE4 !important;
+    color:transparent !important;
+}
+
+.skeleton::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    transform:translateX(-100%);
+    background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.45),
+        transparent
+    );
+    animation:skeleton-loading 1.2s infinite;
+}
+
+@keyframes skeleton-loading{
+    100%{
+        transform:translateX(100%);
+    }
+}
+
+.skeleton-title{
+    width:70%;
+    height:26px;
+    border-radius:12px;
+    margin:auto;
+}
+
+.skeleton-subtitle{
+    width:50%;
+    height:12px;
+    border-radius:10px;
+    margin:10px auto 0;
+}
+
+.skeleton-line{
+    width:100%;
+    height:14px;
+    border-radius:10px;
+}
+
+.skeleton-line.small{
+    width:60%;
+}
+
+.skeleton-btn{
+    width:100%;
+    height:46px;
+    border-radius:40px;
+}
+
+.hidden{
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SKELETON -->
+<div id="skeleton">
+
+    <div class="header">
+
+        <div class="title skeleton skeleton-title"></div>
+
+        <div class="subtitle skeleton skeleton-subtitle"></div>
+
+    </div>
+
+    <div class="content">
+
+        <div class="card">
+
+            <div class="info-row">
+                <div class="label skeleton skeleton-line small"></div>
+                <div class="value skeleton skeleton-line" style="width:80px;"></div>
+            </div>
+
+            <div class="info-row">
+                <div class="label skeleton skeleton-line small"></div>
+                <div class="value skeleton skeleton-line" style="width:100px;"></div>
+            </div>
+
+        </div>
+
+        <div class="description">
+
+            <div class="section-title skeleton skeleton-line small"
+            style="margin-bottom:12px;"></div>
+
+            <div class="skeleton skeleton-line"></div>
+
+            <div class="skeleton skeleton-line"
+            style="margin-top:10px;"></div>
+
+            <div class="skeleton skeleton-line small"
+            style="margin-top:10px;"></div>
+
+        </div>
+
+        <div class="button-group">
+
+            <div class="btn skeleton skeleton-btn"></div>
+
+            <div class="btn skeleton skeleton-btn"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- APP -->
+<div class="wrapper" id="app">
+
+    <div class="header">
+        <div class="title" id="txt-main-title"></div>
+        <div class="subtitle" id="txt-main-subtitle"></div>
+    </div>
+
+    <div class="content">
+
+        <div class="card">
+
+            <div class="info-row">
+                <div class="label" id="txt-version-label"></div>
+                <div class="value" id="txt-version-val"></div>
+            </div>
+
+            <div class="info-row">
+                <div class="label" id="txt-update-label"></div>
+                <div class="value" id="txt-update-date"></div>
+            </div>
+
+        </div>
+
+        <div class="description">
+            <div class="section-title" id="txt-about-title"></div>
+            <p id="txt-about-desc"></p>
+        </div>
+
+        <div class="button-group">
+            <button class="btn" id="privacyBtn"></button>
+            <button class="btn" id="termsBtn"></button>
+        </div>
+
+        <div class="footer">
+
+            <div class="copy">
+                © 2026 <span id="footerAppName"></span>
+            </div>
+
+            <a href="javascript:void(0)"
+            id="authorBtn"
+            class="author">
+                @abdullcadre
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-title" id="modalTitle"></div>
+
+        <div class="modal-content" id="modalContent"></div>
+
+        <button class="modal-btn"
+        id="closeModal"></button>
+
+    </div>
+
+</div>
+
+<script>
+
+const language = "lang";
+
+const customTitle = "mainTitle";
+const customSubtitle = "mainSubtitle";
+const customDate = "updateDate";
+const customVersion = "appVersion";
+
+const appName = customTitle || "App";
+
+const translations = {
+
+    pt: {
+        version:"Versão",
+        update:"Última actualização",
+        about:"Sobre",
+        desc:`${appName} é uma aplicação educativa infantil criada para ajudar crianças a aprenderem de forma divertida, segura e interactiva através de jogos educativos adaptados à realidade moçambicana.`,
+        privacy:"Política de Privacidade",
+        terms:"Termos de Uso",
+        btnOk:"Entendi",
+
+        modalPrivacyTitle:"Privacidade",
+        modalPrivacyBody:"Nenhum dado pessoal é partilhado fora da aplicação.<br><br>O progresso e informações ficam guardados apenas no dispositivo.",
+
+        modalTermsTitle:"Termos de Uso",
+        modalTermsBody:"Aplicação educativa destinada a crianças e famílias.<br><br>Recomenda-se acompanhamento responsável durante o uso.",
+
+        modalAuthorTitle:"Autor",
+        modalAuthorBody:"Desenvolvido por Abdul Cadre.<br><br>Criado para tornar a aprendizagem infantil mais divertida e acessível."
+    }
+
+};
+
+const lang = translations[language] || translations.pt;
+
+/* LOAD */
+
+window.addEventListener("load",()=>{
+
+    setTimeout(()=>{
+
+        document.getElementById("skeleton")
+        .classList.add("hidden");
+
+        document.getElementById("app")
+        .classList.add("loaded");
+
+    },900);
+
+});
+
+/* TEXTS */
+
+document.getElementById("txt-main-title").innerText = appName;
+document.getElementById("txt-main-subtitle").innerText = customSubtitle;
+
+document.getElementById("txt-version-label").innerText = lang.version;
+document.getElementById("txt-update-label").innerText = lang.update;
+
+document.getElementById("txt-version-val").innerText = customVersion;
+document.getElementById("txt-update-date").innerText = customDate;
+
+document.getElementById("txt-about-title").innerText = lang.about;
+document.getElementById("txt-about-desc").innerHTML = lang.desc;
+
+document.getElementById("privacyBtn").innerText = lang.privacy;
+document.getElementById("termsBtn").innerText = lang.terms;
+
+document.getElementById("closeModal").innerText = lang.btnOk;
+
+document.getElementById("footerAppName").innerText = appName;
+
+/* MODAL */
+
+const modal = document.getElementById("modal");
+const modalTitle = document.getElementById("modalTitle");
+const modalContent = document.getElementById("modalContent");
+
+function openModal(title,content){
+
+    modalTitle.innerHTML = title;
+    modalContent.innerHTML = content;
+
+    modal.classList.add("active");
+}
+
+function closeModal(){
+
+    modal.classList.remove("active");
+}
+
+document.getElementById("closeModal")
+.addEventListener("click",closeModal);
+
+document.getElementById("privacyBtn")
+.addEventListener("click",()=>{
+
+    openModal(
+        lang.modalPrivacyTitle,
+        lang.modalPrivacyBody
+    );
+
+});
+
+document.getElementById("termsBtn")
+.addEventListener("click",()=>{
+
+    openModal(
+        lang.modalTermsTitle,
+        lang.modalTermsBody
+    );
+
+});
+
+document.getElementById("authorBtn")
+.addEventListener("click",()=>{
+
+    openModal(
+        lang.modalAuthorTitle,
+        lang.modalAuthorBody
+    );
+
+});
+
+modal.addEventListener("click",(e)=>{
+
+    if(e.target === modal){
+        closeModal();
+    }
+
+});
+
+/* BLOCK */
+
+document.addEventListener("contextmenu",
+e=>e.preventDefault());
+
+document.addEventListener("selectstart",
+e=>e.preventDefault());
+
+document.addEventListener("dragstart",
+e=>e.preventDefault());
+
+</script>
+
+</body>
+</html> 

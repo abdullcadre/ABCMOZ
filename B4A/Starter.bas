@@ -35,7 +35,7 @@ Sub Service_Create
 	End If 
 	InitDatabase
 	
-	loc.Initialize(File.DirAssets, "locatt.db")
+	loc.Initialize(File.DirAssets, "loca1.db")
 	
 	If kvs.ContainsKey("lang")=False Then
 	kvs.Put("lang","pt")
@@ -393,8 +393,8 @@ End Sub
 ''' <summary>
 ''' Retorna a charada/dica para ajudar o jogador.
 ''' </summary>
-Public Sub GetItemRiddle(ItemName As String) As String
-	Dim res As String = sqlCurio.ExecQuerySingleResult2("SELECT description FROM tbl_content WHERE item_name = ?", Array As String(ItemName))
+Public Sub GetItemRiddle(ItemName As String) As String  
+	Dim res As String = loc.Localize("hint_"&ItemName) ' sqlCurio.ExecQuerySingleResult2("SELECT description FROM tbl_content WHERE item_name = ?", Array As String(ItemName))
 	If res = "" Or res = Null Then Return "Consegues adivinhar o que é?"
 	Return res
 End Sub

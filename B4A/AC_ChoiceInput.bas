@@ -53,28 +53,104 @@ Public Sub Initialize (Callback As Object, EventName As String)
 	' Populate data pools - Category in English, Values in Portuguese (Bilingual Flow)
 
 	' 1. Animais
-	CategoryPools.Put("ANIMALS", Array As String("LEÃO","BUFALO","ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"))
+	CategoryPools.Put("ANIMALS", LocalizeWordsArray(Array As String("LEÃO","BUFALO","ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE")))
 	CategoryPools.Put("MATH", Array As String("1","2","3"))
-
 	' 2. Frutas
-	CategoryPools.Put("FRUITS", Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA", "LIMÃO", "MORANGO"))
-
+	CategoryPools.Put("FRUITS", LocalizeWordsArray(Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA", "LIMÃO", "MORANGO")))
 	' 3. Formas Geométricas
-	CategoryPools.Put("SHAPES", Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL"))
-
+	CategoryPools.Put("SHAPES", LocalizeWordsArray(Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL")))
 	' 4. National Culture (Moçambique) - Unified Symbols, Instruments and Heritage
-	CategoryPools.Put("NATIONAL_CULTURE", Array As String( _
-    "BANDEIRA", "EMBLEMA", _
-    "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "TIMBILA", "MAPIKO", _
-	"CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO","BATUQUE"))
+	CategoryPools.Put("NATIONAL_CULTURE", LocalizeWordsArray( Array As String("BANDEIRA", "EMBLEMA", _
+    "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "TIMBILA", "MAPIKO", "CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO","BATUQUE")))
 	
 	' 5. Provinces, Rivers and Locations (Moçambique)
 	CategoryPools.Put("PROVINCE", Array As String( _
     "MAPUTO", "GAZA", "INHAMBANE", "SOFALA", "MANICA", "TETE", _
     "ZAMBEZIA", "NAMPULA", "CABO DELGADO", "NIASSA", _
     "ZAMBEZE", "LIMPOPO", "SAVE", "LICUNGO", _
-    "XAI-XAI", "INHARRIME", "BEIRA", "NACALA", "PEMBA", "LICHINGA"))
+	    "XAI-XAI", "INHARRIME", "BEIRA", "NACALA", "PEMBA", "LICHINGA"))
+
+
+	' Exemplo de aplicação ao ler os arrays vindos do banco de dados:
+'	CategoryPools.Put("ANIMALS", LocalizeWordsArray(Array As String("LEÃO","BUFALO","ZEBRA")))
+'	CategoryPools.Put("SHAPES", LocalizeWordsArray(Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO")))
+'	Dim currentLang As String = Starter.kvs.Get("lang")
+'	Log(currentLang)
+'	' 1. Animais
+'	CategoryPools.Put("ANIMALS", Localize("ANIMALS", Array As String("LEÃO","BUFALO","ZEBRA", "ELEFANTE", "GIRAFA", "MACACO", "TIGRE", "COELHO", "GATO", "CÃO", "VACA", "PATO", "GALINHA", "PEIXE"), currentLang))
+'	CategoryPools.Put("MATH", Localize("MATH", Array As String("1","2","3"), currentLang))
+'
+'	' 2. Frutas
+'	CategoryPools.Put("FRUITS", Localize("FRUITS", Array As String("MALAMBE","MAFURA","MAÇÃ", "BANANA", "LARANJA", "UVA", "MANGA", "ANANÁS", "MELANCIA", "PERA", "LIMÃO", "MORANGO"), currentLang))
+'
+'	' 3. Formas Geométricas
+'	CategoryPools.Put("SHAPES", Localize("SHAPES", Array As String("CÍRCULO", "QUADRADO", "TRIÂNGULO", "RETÂNGULO", "ESTRELA", "LOSANGO", "OVAL"), currentLang))
+'
+'	' 4. National Culture (Moçambique)
+'	CategoryPools.Put("NATIONAL_CULTURE", Localize("NATIONAL_CULTURE", Array As String("BANDEIRA", "EMBLEMA", "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "TIMBILA", "MAPIKO", "CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO","BATUQUE"), currentLang))
+'
+'	' 5. Provinces, Rivers and Locations (Moçambique)
+'	CategoryPools.Put("PROVINCE", Localize("PROVINCE", Array As String("MAPUTO", "GAZA", "INHAMBANE", "SOFALA", "MANICA", "TETE", "ZAMBEZIA", "NAMPULA", "CABO DELGADO", "NIASSA", "ZAMBEZE", "LIMPOPO", "SAVE", "LICUNGO", "XAI-XAI", "INHARRIME", "BEIRA", "NACALA", "PEMBA", "LICHINGA"), currentLang))
 End Sub
+
+
+' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 23/05/2026
+' Version: 1.0.0
+' Description: Loops through a word list fetched from the database and returns a brand new array with localized values via Starter.loc.Localize.
+Public Sub LocalizeWordsArray(DatabaseWords() As String) As String()
+	Dim localizedList As List
+	localizedList.Initialize
+	
+	' Iterates through each word fetched from the database
+	For Each word As String In DatabaseWords
+		' Converts the word into a localized version via your localization core
+		Dim translatedWord As String = Starter.loc.Localize(word)
+'		Log(translatedWord.ToUpperCase)
+		localizedList.Add(translatedWord.ToUpperCase)
+	Next
+	
+	' Converts the local list back to a strict native String Array
+	Dim localizedArray(localizedList.Size) As String
+	For i = 0 To localizedList.Size - 1
+		localizedArray(i) = localizedList.Get(i)
+	Next
+	
+	Return localizedArray
+End Sub
+
+
+' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
+' Date: 23/05/2026
+' Version: 1.0.0
+' Description: Sets and localizes a category pool based on the target language using standard conditional checks.
+Public Sub Localize(CategoryKey As String, DefaultWords() As String, TargetLanguage As String) As String()
+	Dim key As String = CategoryKey.ToUpperCase
+	Dim language As String = TargetLanguage.ToUpperCase
+	
+	' English Localization Mapping
+	If language = "EN" Then
+		If key = "ANIMALS" Then
+			Return Array As String("LION", "BUFFALO", "ZEBRA", "ELEPHANT", "GIRAFFE", "MONKEY", "TIGER", "RABBIT", "CAT", "DOG", "COW", "DUCK", "CHICKEN", "FISH")
+		Else If key = "MATH" Then
+			Return Array As String("1", "2", "3")
+		Else If key = "FRUITS" Then
+			Return Array As String("BAOBAB FRUIT", "MAFURA FRUIT", "APPLE", "BANANA", "ORANGE", "GRAPE", "MANGO", "PINEAPPLE", "WATERMELON", "PEAR", "LEMON", "STRAWBERRY")
+		Else If key = "SHAPES" Then
+			Return Array As String("CIRCLE", "SQUARE", "TRIANGLE", "RECTANGLE", "STAR", "DIAMOND", "OVAL")
+		Else If key = "NATIONAL_CULTURE" Then
+			' Authentic cultural elements retain their local nomenclature
+			Return Array As String("FLAG", "EMBLEM", "CHIGOVIA", "CHIPENDANE", "CHIQUITSI", "TIMBILA", "MAPIKO", "CAPULANA", "ZAMBEZE", "MARRABENTA", "MATAPA", "MONUMENTO", "BATUQUE")
+		Else If key = "PROVINCE" Then
+			' Geographic locations retain their specific authentic names
+			Return Array As String("MAPUTO", "GAZA", "INHAMBANE", "SOFALA", "MANICA", "TETE", "ZAMBEZIA", "NAMPULA", "CABO DELGADO", "NIASSA", "ZAMBEZE", "LIMPOPO", "SAVE", "LICUNGO", "XAI-XAI", "INHARRIME", "BEIRA", "NACALA", "PEMBA", "LICHINGA")
+		End If
+	End If
+	
+	' Default Fallback: Portuguese (PT) or unrecognized languages return the original array
+	Return DefaultWords
+End Sub
+
 
 Public Sub DesignerCreateView (Base As Object, Lbl As Label, Props As Map)
 	mBase = Base
@@ -121,9 +197,7 @@ Public Sub SetChallenge(Category As String, CorrectWord As String)
 		xlbl.As(Label).Typeface = MyFont
 		xlbl.TextSize = 18
 		xlbl.SetTextAlignment("CENTER", "CENTER") 
-		p.AddView(xlbl, 0, 0, viewWidth, btnHeight)
-'		Utils.ApplyNativeGlass(p,5dip)
-		' Vertical positioning including top padding
+		p.AddView(xlbl, 0, 0, viewWidth, btnHeight) 
 		Dim topPos As Float = mVerticalPadding + (i * (btnHeight + itemSpacing))
 		mBase.AddView(p, leftMargin, topPos, viewWidth, btnHeight)
 		optionsButtons.Add(p)

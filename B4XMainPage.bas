@@ -11,6 +11,7 @@ Version=9.85
 
 'Ctrl + click to export as zip: ide://run?File=%B4X%\Zipper.jar&Args=%PROJECT_NAME%.zip
 
+
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
@@ -233,14 +234,10 @@ Private Sub ImageView4lang_Click
     
 	' 2. Lógica de Toggle entre os IDs de idioma
 	Select currentLang
-		Case "pt"
-			nextLang = "ch"
-		Case "ch"
-			nextLang = "fr"
-		Case "fr"
-			nextLang = "en"
 		Case "en"
 			nextLang = "pt"
+		Case "pt"
+			nextLang = "en" 
 		Case Else
 			nextLang = "pt"
 	End Select

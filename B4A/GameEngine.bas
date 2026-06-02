@@ -28,6 +28,7 @@ Sub Class_Globals
 	' --- Engine State ---
 	Private GameQueue As List
 	Private currentItem As String
+	Private currentItemCopy As String
 	Public  currentCategory As String
 	Public  gameMode As String
 	
@@ -58,6 +59,7 @@ Sub Class_Globals
 	Public Provider As FileProvider
 	Private Panel2 As Panel
 	Private Label1math As Label
+	Private ImageView1winner As ImageView
 End Sub
 
 Public Sub Initialize As Object
@@ -111,8 +113,6 @@ Public Sub openGame
 	RefreshScoreCounter
 	ProcessNextChallenge 
 	ApplyTheme
-'	Sleep(20)
-'	TerminateSession
 End Sub
 
 Private Sub ApplyTheme
@@ -159,14 +159,13 @@ Private Sub BuildGameQueue(StartingItem As String)
 Private Sub ProcessNextChallenge 
 	If GameQueue.Size = 0 Then
 		popupWinnder
-'		TerminateSession 
-	Else 
-		currentItem = GameQueue.Get(0)  
+	Else  
+		currentItem=Starter.loc.Localize(GameQueue.Get(0))'GameQueue.Get(0)'
+		currentItemCopy=GameQueue.Get(0)'GameQueue.Get(0)'
+'		Log(Starter.loc.Localize(GameQueue.Get(0)))
 		If gameMode="TRACE" Then
 		Dim query As String = "UPDATE tbl_content SET status = 2 WHERE item_name = ? AND category = ? AND status <> 1" 
-		Starter.sqlCurio.ExecNonQuery2(query, Array As Object(currentItem, currentCategory))
-'		Log("Update attempted for: " & currentItem) 
-		Log(query)
+			Starter.sqlCurio.ExecNonQuery2(query, Array As Object(currentItemCopy, currentCategory))
 		Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
 		GridPage.openGame
 		End If 
@@ -183,13 +182,20 @@ Private Sub UpdateInterface
 	Log(gameMode)
 	SetComponentVisibility(False) 
 	Select gameMode
-		Case "TRACE":    SetupTraceMode
-		Case "SPELLING": SetupSpellingMode
-		Case "CHOICE":   SetupChoiceMode
-		Case "MAP":   SetupChoiceMode
-		Case "MATH": SetupMATHMode  
-	End Select 
-	LoadItemImage(currentItem)
+		Case "TRACE":    
+			SetupTraceMode
+		Case "SPELLING":
+			 SetupSpellingMode
+		Case "CHOICE":   
+			SetupChoiceMode
+'			LoadItemImage(currentItemCopy)
+		Case "MAP":   
+			SetupChoiceMode
+'			LoadItemImage(currentItemCopy)
+		Case "MATH": 
+			SetupMATHMode  
+	End Select  
+	LoadItemImage(currentItemCopy)
 	SetComponentVisibility(True)
 End Sub
 
@@ -198,14 +204,14 @@ Private Sub SetupTraceMode
 	ASDraw1.Clear
 	ASDraw1.StrokeWidth = 12dip 
 	Dim isAlpha As Boolean = (currentCategory = "ALPHABET")
-'	lblInstructions.Text = IIf(isAlpha, "Aprende a letra ", "Aprende o número ") & currentItem
-	ASDraw1.setText(IIf(isAlpha, currentItem.ToUpperCase & " " & currentItem.ToLowerCase, currentItem))
+	ASDraw1.setText(IIf(isAlpha, currentItemCopy.ToUpperCase & " " & currentItemCopy.ToLowerCase, currentItemCopy))
 End Sub
 
 Private Sub SetupSpellingMode
+	Log(currentItemCopy)
 	If Not(AC_WordGameView1.IsInitialized) Then Return
 	AC_WordGameView1.ClearAll
-	AC_WordGameView1.SetWord(currentItem) 
+	AC_WordGameView1.SetWord(currentItem)
 	ConfigureKeyboard(Utils.GenerateLetterSalad(currentItem))
 End Sub
  ' autor: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
@@ -250,15 +256,15 @@ Public Sub Calculate1(Expression As String) As Double
 End Sub
 
 Private Sub SetupMATHMode
-	Label1math.Text=currentItem&" =?"
-	ConfigureKeyboard(Utils.GenerateNumberSalad(Calculate1(currentItem)))
+	Label1math.Text=currentItemCopy&" =?"
+	ConfigureKeyboard(Utils.GenerateNumberSalad(Calculate1(currentItemCopy)))
 	ImageView1help.Visible=False
 End Sub
 
 Private Sub SetupChoiceMode
 	If AC_ChoiceInput1.IsInitialized Then
 		AC_ChoiceInput1.mBase.tag="click"
-		AC_ChoiceInput1.SetChallenge(currentCategory, currentItem) 
+		AC_ChoiceInput1.SetChallenge(currentCategory, currentItem)
 	End If
 End Sub
 
@@ -284,7 +290,7 @@ Private Sub ConfigureKeyboard(Letters As List)
 	If Not(SD_Keyboard1.IsInitialized) Then Return
 	Dim Ck As CustomKey
 	Ck.Initialize
-	Log(Letters.Size-1)
+'	Log(Letters.Size-1)
 	Dim final As Int=Letters.Size-1
 	If gameMode="MATH" Then
 		Dim final As Int=Letters.Size-1
@@ -313,7 +319,7 @@ Private Sub HandleVictory(sucess As Boolean) As ResumableSub
 	PlayCelebration(sucess)
 If sucess Then
 		Dim query As String="UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?"
-		Starter.sqlCurio.ExecNonQuery2(query, Array As Object(currentItem, currentCategory))   
+		Starter.sqlCurio.ExecNonQuery2(query, Array As Object(currentItemCopy, currentCategory))   
 		RefreshScoreCounter 
 		ProcessNextChallenge 
 Else
@@ -336,7 +342,9 @@ Sub erro
 		ProgressBar2.Progress = i
 		
 		Label3error.text= Starter.GetErrorMessage(currentCategory,gameMode,i)' "ⓘ Oups! Resposta errada."&CRLF&"Vamos tentar outra vez! em "&i& " s"
-		Sleep(10) ' espera 100ms
+'		Label3error.Height=
+'		Adjust_Height(Label3error,45dip)
+		Sleep(5) ' espera 100ms
 	Next 
 	ProgressBar2.Visible=False
 	Label3error.Visible=False 
@@ -348,7 +356,7 @@ Sub erro
 	Log(gameMode)
 	closepopup
 End Sub
-
+ 
 
 Private Sub ShowHelpHint
 	' 1. Segurança: Verifica se existe um item ativo
@@ -356,10 +364,9 @@ Private Sub ShowHelpHint
 '	Log(gameMode)
 	' 2. Fluxo por Modo de Jogo
 	Select gameMode
-		Case "CHOICE", "MAP"
-			' Busca a charada (riddle) no banco de dados
-			Dim riddle As String = Starter.GetItemRiddle(currentItem)  
-				MsgboxAsync(riddle, "DICA")
+		Case "CHOICE", "MAP" 
+			Dim riddle As String = Starter.GetItemRiddle(currentItemCopy)
+				MsgboxAsync(riddle, Starter.loc.Localize("tip"))
 				Utils.PlayFeedback(Me, "click.wav") 
 		Case "SPELLING"
 			' Lógica de revelar letras iniciais
@@ -422,12 +429,7 @@ Private Sub btnAction_Click
 		Case "btn_play_again" :
 			Starter.ResetPoints(currentCategory)
 			SetupGame(currentCategory,gameMode,"")
-			openGame
-			
-			
-'			Dim achome As AC_Home = B4XPages.GetPage("home")
-'			achome.adjust
-			
+			openGame			
 		Case "certificate" : 
 '			openvitoryscreen
 '			Panel1certPanel
@@ -477,58 +479,20 @@ Private Sub ShareCertificate
 End Sub
 
 
-
-Sub openImg
-	Dim Out As OutputStream
-	Out = File.OpenOutput(Provider.SharedFolder, FileName, False)
-	Utils.GerarCertificado(currentCategory).WriteToStream(Out, 100, "PNG")
-	Out.Close
-	Dim in As Intent
-	in.Initialize(in.ACTION_VIEW, "")
-	Provider.SetFileUriAsIntentData(in, FileName)
-	in.SetType("image/*")
-	StartActivity(in)
-End Sub
-
-
-
-
-
-
 '
-'Private Sub share
-'	Utils.PlayFeedback(Me, "click.wav")
-'	
+'Sub openImg
 '	Dim Out As OutputStream
 '	Out = File.OpenOutput(Provider.SharedFolder, FileName, False)
 '	Utils.GerarCertificado(currentCategory).WriteToStream(Out, 100, "PNG")
 '	Out.Close
-'	' --- Construção da Mensagem Personalizada ---
-'	Dim ApplicationLabel As String = Application.LabelName
-'	Dim PackageName As String = Application.PackageName
-'	Dim PlayStoreUrl As String = "https://play.google.com/store/apps/details?id=" & PackageName
-'	' Usamos CRLF para quebrar linhas e tornar o texto legível no WhatsApp/Telegram
-'	Dim ShareMessage As String
-'	ShareMessage = "Confira o meu certificado que consegui " & Utils.GetTextoCategoria(currentCategory) & " no jogo " & ApplicationLabel & "!" & CRLF & CRLF & _
-'	               "Baixe o jogo, aprenda e conquiste seu certificado também:" & CRLF & _
-'	               PlayStoreUrl
-'	
 '	Dim in As Intent
-'	in.Initialize(in.ACTION_SEND, "")
-'	in.SetType("image/png")
-'	
-'	' Adiciona a Imagem e o Texto
-'	in.PutExtra("android.intent.extra.TITLE", "Certificado de Conquista")
-'	in.PutExtra("android.intent.extra.STREAM", Provider.GetFileUri(FileName))
-'	in.PutExtra("android.intent.extra.TEXT", ShareMessage)
-'	in.Flags = 1 ' FLAG_GRANT_READ_URI_PERMISSION
-'	' Uso do JavaObject para evitar o erro de "Unknown member: createchooser"
-'	Dim jo As JavaObject
-'	Dim chooser As Intent = jo.InitializeStatic("android.content.Intent").RunMethod("createChooser", Array(in, "Partilhar Certificado"))
-'	StartActivity(chooser)
+'	in.Initialize(in.ACTION_VIEW, "")
+'	Provider.SetFileUriAsIntentData(in, FileName)
+'	in.SetType("image/*")
+'	StartActivity(in)
 'End Sub
 
-
+ 
  
 Sub AC_WordGameView1_Finished (FullWord As String, Success As Boolean)
 '	Log(Success)
@@ -536,6 +500,7 @@ Sub AC_WordGameView1_Finished (FullWord As String, Success As Boolean)
 End Sub
 
 Sub AC_ChoiceInput1_OptionSelected (Value As String, IsCorrect As Boolean)
+	Log(Value)
 	Sleep(90)
 	Wait For(HandleVictory(IsCorrect)) Complete (Result As Boolean) 
 	AC_ChoiceInput1.ReleaseLock
@@ -545,10 +510,10 @@ End Sub
 Private Sub SD_Keyboard1_Digit(Key As String) 
 	If gameMode="MATH" Then
 		Log(Key.As(Int))
-		Log(currentItem)
-		Log(Calculate1(currentItem))
-		Log(Key)
-		Dim Success As Boolean = Calculate1(currentItem)=Key 
+		Log(currentItemCopy)
+		Log(Calculate1(currentItemCopy))
+'		Log(Key)
+		Dim Success As Boolean = Calculate1(currentItemCopy)=Key 
 		Wait For(HandleVictory(Success)) Complete (Result As Boolean)
 		Else
 	Dim k As String = Key.Trim
@@ -569,9 +534,7 @@ End Sub
 ' HELPERS
 ' ############################################################
 
-Private Sub RefreshScoreCounter
-'	Label2tip.Visible=False
-'	Log(Starter.GetCategoryContext(currentCategory))
+Private Sub RefreshScoreCounter 
 	Dim Context As Map =Starter.GetCategoryContext(currentCategory)
 	If Label2tip.IsInitialized Then
 		Label2tip.Text=Context.Get("question")
@@ -595,11 +558,7 @@ Private Sub RefreshScoreCounter
 	
 	ProgressBar1.Progress=percentagem
 	Utils.SetNativeColors(ProgressBar1,Label2tip.TextColor,Label2tip.Color)
-	Label1progress.Text=jogosFeitos&"/"&totalJogos
-	
-	
-	
-	
+	Label1progress.Text=jogosFeitos&"/"&totalJogos 
 End Sub
 
 
@@ -615,11 +574,13 @@ Private Sub SetComponentVisibility(Visible As Boolean)
 End Sub
 
 Private Sub LoadItemImage(ItemName As String)
-'	Log(ItemName)
+	Log("ItemName: "&ItemName)
+	Log("ItemName: "&Starter.loc.Localize(ItemName))
 	Try
-		Dim FileName As String = Utils.NormalizeFileName(ItemName).ToLowerCase & ".png"
-		If (File.Exists(File.DirAssets, FileName)) And imgDisplay.IsInitialized Then
-		imgDisplay.SetBitmap(xui.LoadBitmapResize(File.DirAssets, FileName, imgDisplay.Width, imgDisplay.Height, True))	
+		Dim FileName1 As String = Utils.NormalizeFileName(ItemName).ToLowerCase & ".png" 
+		Log(FileName1) 
+		If (File.Exists(File.DirAssets, FileName1)) And imgDisplay.IsInitialized Then
+		imgDisplay.SetBitmap(xui.LoadBitmapResize(File.DirAssets, FileName1, imgDisplay.Width, imgDisplay.Height, True))	
 		End If 
 		If AC_ImageProcessor1.IsInitialized Then
 			Sleep(10)
@@ -698,9 +659,20 @@ End Sub
 
   
 Sub popupWinnder
+	Log("winner popup")
+'	If isponed Then Return
 	Dim pnl As B4XView = xui.CreatePanel("")
 	pnl.SetLayoutAnimated(100, 0, 0,100%x,100%y-Panel2.Height)
 	pnl.LoadLayout("winner")
+	
+	If Starter.kvs.Get("lang") ="en" Then
+		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens2.png")
+		Else
+		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens.png")			
+	End If
+
+	If ImageView1winner.IsInitialized Then	Utils.AdjustImageView(ImageView1winner, b)
+	 
 	ImageView1help.Visible=False
 	Dim x As String=Utils.GetTextoCategoria(currentCategory)
 	Label1msg.Text = Utils.parabens(x)
@@ -713,7 +685,7 @@ Sub popupWinnder
 	GridPage.openGame 
 	Dim achome As AC_Home = B4XPages.GetPage("home")
 	achome.adjust
-	Starter.loc.LocalizeLayout(Root)'("Hello {1}!", Array(edtName.Text))
+	Starter.loc.LocalizeLayout(Root)'
 End Sub
   
   
@@ -727,30 +699,30 @@ End Sub
 	openPopup(pnl)
 End Sub
  
-Public Sub GetDynamicRetryMessage(Score As Int) As CSBuilder
-	Dim cs As CSBuilder
-	Dim RedColor As Int = 0xFFE53935
-	Dim BlueColor As Int = 0xFF1E88E5
-	Dim SuccessColor As Int = 0xFF4CAF50
-    
-	cs.Initialize.Alignment("ALIGN_CENTER")
-    
-	' Logic based on score performance
-	If Score = 0 Then
-		cs.Size(22).Color(RedColor).Bold.Append("Vamos estudar de novo?").PopAll.Append(CRLF)
-		cs.Size(16).Append("Não se preocupe, na próxima você vai conseguir marcar pontos!").PopAll
-	Else If Score > 0 And Score <= 5 Then
-		cs.Size(22).Color(0xFFFF9800).Bold.Append("Estava quase! 😮").PopAll.Append(CRLF)
-		cs.Size(16).Append("Você fez ").Bold.Append(Score).Pop.Append(" pontos. Falta pouquinho para melhorar!").PopAll
-	End If
-    
-	' Instructional Footer
-	cs.Append(CRLF).Append(CRLF)
-	cs.Size(14).Color(BlueColor).Append("Clique no botão abaixo para tentar de novo").PopAll
-    
-	Return cs
-	
-End Sub	
+'Public Sub GetDynamicRetryMessage(Score As Int) As CSBuilder
+'	Dim cs As CSBuilder
+'	Dim RedColor As Int = 0xFFE53935
+'	Dim BlueColor As Int = 0xFF1E88E5
+'	Dim SuccessColor As Int = 0xFF4CAF50
+'    
+'	cs.Initialize.Alignment("ALIGN_CENTER")
+'    
+'	' Logic based on score performance
+'	If Score = 0 Then
+'		cs.Size(22).Color(RedColor).Bold.Append("Vamos estudar de novo?").PopAll.Append(CRLF)
+'		cs.Size(16).Append("Não se preocupe, na próxima você vai conseguir marcar pontos!").PopAll
+'	Else If Score > 0 And Score <= 5 Then
+'		cs.Size(22).Color(0xFFFF9800).Bold.Append("Estava quase! 😮").PopAll.Append(CRLF)
+'		cs.Size(16).Append("Você fez ").Bold.Append(Score).Pop.Append(" pontos. Falta pouquinho para melhorar!").PopAll
+'	End If
+'    
+'	' Instructional Footer
+'	cs.Append(CRLF).Append(CRLF)
+'	cs.Size(14).Color(BlueColor).Append("Clique no botão abaixo para tentar de novo").PopAll
+'    
+'	Return cs
+'	
+'End Sub	
 
 
 
@@ -802,5 +774,5 @@ End Sub
 'End Sub
 
 Private Sub imgClosePopup_Click
-	Panel1certPanel.Visible=false
+	Panel1certPanel.Visible=False
 End Sub
