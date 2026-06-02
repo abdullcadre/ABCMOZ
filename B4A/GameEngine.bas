@@ -644,18 +644,7 @@ End Sub
 '	' 3. Show victory celebration
 '	B4XPages.ShowPage("vitoryscreen")
 'End Sub
-
-'
-'Sub openprofile
-'	Dim pnl As B4XView = xui.CreatePanel("")
-''	pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
-'	pnl.SetLayoutAnimated(100, 0, 0,100%x,100%y-Panel2.Height)
-'	pnl.LoadLayout("loser") 
-'	Dim jogosFeitos As Int = Starter.GetTotalPoints(currentCategory)
-'	Label2content.Text=GetDynamicRetryMessage(jogosFeitos)
-'	pnl.As(Panel).Elevation=90dip
-'	openPopup(pnl)
-'End Sub
+ 
 
   
 Sub popupWinnder
