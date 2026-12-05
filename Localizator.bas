@@ -9,6 +9,8 @@ Sub Class_Globals
 	Private sql As SQL	
 	Private Locale As String
 	Private strings As Map
+	Private fallback As Map 'textos em pt usados quando falta a traducao
+	Private Const FALLBACK_LANG As String = "pt"
 End Sub
 'Initializes the object.
 'Dir / FileName - Path to the database file
@@ -32,6 +34,8 @@ Public Sub Initialize (Dir As String, FileName As String)
 	sql.Initialize(folder, "strings.db", False)
 #end if
 	strings.Initialize
+	fallback.Initialize
+	LoadFallback
 	Locale = FindLocale
 	If sql.ExecQuerySingleResult2("SELECT count(*) FROM data WHERE lang = ?", Array As String(Locale)) = 0 Then
 		Log($"Locale not found: ${Locale}. Switching to 'en'."$)
@@ -43,8 +47,26 @@ End Sub
 
 'Forces the localizator to use a specific language (two letters code)
 Public Sub ForceLocale(Language As String)
+	If Language = "" Or Language = Null Then Language = FALLBACK_LANG
+	Language = Language.ToLowerCase
+	If Language = Locale And strings.Size > 0 Then Return 'evita recarregar a BD sem necessidade
 	Locale = Language
 	LoadStrings
+End Sub
+
+Private Sub LoadFallback
+	fallback.Clear
+	Dim rs As ResultSet = sql.ExecQuery2("SELECT key, value FROM data WHERE lang = ?", Array As String(FALLBACK_LANG))
+	Do While rs.NextRow
+		fallback.Put(rs.GetString2(0), rs.GetString2(1))
+	Loop
+	rs.Close
+End Sub
+
+'True se a chave existe na lingua actual (sem usar o fallback).
+Public Sub HasKey(Key As String) As Boolean
+	If Key = Null Then Return False
+	Return strings.ContainsKey(Key.ToLowerCase)
 End Sub
 
 Private Sub LoadStrings
@@ -68,13 +90,14 @@ Public Sub LocalizeList(Items As List) As List
 End Sub
 
 'Localizes the given key.
-'If the key does not match then the key itself is returned.
+'Ordem: lingua actual -> portugues (fallback) -> a propria chave.
 'Note that the key matching is case insensitive.
 Public Sub Localize(Key As String) As String
-	If strings.ContainsKey(Key.ToLowerCase) Then
-		Return strings.GetDefault(Key.ToLowerCase, Key)
-	End If
-	Return ""
+	If Key = Null Then Return ""
+	Dim k As String = Key.ToLowerCase
+	If strings.ContainsKey(k) Then Return strings.Get(k)
+	If fallback.ContainsKey(k) Then Return fallback.Get(k)
+	Return Key
 End Sub
 
 'Localizes a key with one or more parameters. The parameters need to be defined in the values.
@@ -88,22 +111,27 @@ End Sub
 
 #if B4A
 Public Sub LocalizeLayout(PanelOrActivity As Panel) 
-	ForceLocale(Starter.kvs.Get("lang"))
+	ForceLocale(Starter.kvs.GetDefault("lang", FALLBACK_LANG))
 	For Each v As View In PanelOrActivity.GetAllViewsRecursive 
-	
-	If v Is EditText Then  
+		Dim tagKey As String = TagAsKey(v.Tag)
+		If tagKey = "" Then Continue
+		If v Is EditText Then  
 			Dim et As EditText = v
-			If strings.ContainsKey(et.tag) Then
-				et.Hint = Localize(et.tag)
-			End If
-	else 		If v Is Label Then
+			et.Hint = Localize(tagKey)
+		Else If v Is Label Then
 			Dim lbl As Label = v
-			If strings.ContainsKey(lbl.tag) Then 
-				lbl.text = Localize(lbl.tag)
-			End If
+			lbl.Text = Localize(tagKey)
 		End If
-		
 	Next
+End Sub
+
+'Devolve a tag como chave de traducao, ou "" se nao for uma chave conhecida.
+Private Sub TagAsKey(Tag As Object) As String
+	If Tag = Null Or Not(Tag Is String) Then Return ""
+	Dim k As String = Tag
+	k = k.ToLowerCase
+	If strings.ContainsKey(k) Or fallback.ContainsKey(k) Then Return k
+	Return ""
 End Sub
 #else if B4I
 Public Sub LocalizeLayout(Panel As Panel)

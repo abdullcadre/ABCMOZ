@@ -41,6 +41,10 @@ Sub Class_Globals
 	
 '	Private Label2lang As Label
 	Private ImageView4lang As ImageView
+	' Splash
+	Private mpSplash As MediaPlayer
+	Private splashDone As Boolean
+	Private Const SPLASH_MAX_MS As Int = 6000 ' seguranca: avanca mesmo que o som falhe
 End Sub
 
 Public Sub Initialize
@@ -54,12 +58,31 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Root.LoadLayout("MainPage")  
 	InitializeNavigationPages 
-	Utils.PlayFeedback(Me,"splash.mp3")
 	popup.Initialize(Root)
 	popup.BackgroundColor=Colors.White
 	popup.OverlayColor=Colors.White
 	popup.BorderWidth=0
+	StartSplash
 End Sub
+
+' Toca o som de abertura e avanca quando termina (ou ao fim de SPLASH_MAX_MS).
+Private Sub StartSplash
+	Try
+		mpSplash.Initialize2("MP")
+		mpSplash.Load(File.DirAssets, "splash.mp3")
+		Dim vol As Float = 0
+		If Starter.kvs.GetDefault("music", True) = True Then vol = Starter.kvs.GetDefault("volume", 100) / 100
+		mpSplash.SetVolume(vol, vol)
+		mpSplash.Play
+	Catch
+		Log("Splash: " & LastException)
+		MP_Complete
+		Return
+	End Try
+	Sleep(SPLASH_MAX_MS)
+	MP_Complete
+End Sub
+
 Private Sub InitializeNavigationPages
 	' Initialize Page Objects
 	HomeContainer.Initialize
@@ -74,6 +97,13 @@ End Sub
 
 ' Event triggered when the splash sound finishes
 Private Sub MP_Complete 
+	If splashDone Then Return ' pode ser chamado pelo fim do som e pelo temporizador
+	splashDone = True
+	Try
+		mpSplash.Release
+	Catch
+		Log(LastException) 'ignore
+	End Try
 	If Starter.checkNamekid Then
 		B4XPages.ShowPageAndRemovePreviousPages("home")
 	Else
@@ -85,12 +115,8 @@ Private Sub MP_Complete
 		Dim pnl As B4XView = xui.CreatePanel("")
 		pnl.SetLayoutAnimated(0, 0, 0,100%x,100%y)
 		pnl.LoadLayout("perfil")
-		Dim fileName As String = "f" & Starter.kvs.Get("lang") & ".png"
-		Log(fileName)
-		If File.Exists(File.DirAssets, fileName) Then
-			Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, fileName)
-			If ImageView4lang.IsInitialized Then	Utils.AdjustImageView(ImageView4lang, b)
-		End If 
+		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, Starter.GetLanguageFlag)
+		If ImageView4lang.IsInitialized Then Utils.AdjustImageView(ImageView4lang, b)
 		Utils.AdjustImageView(ImageView2menina,ImageView2menina.GetBitmap)
 		Utils.AdjustImageView(ImageView3menino,ImageView3menino.GetBitmap)
 		effectinpanel(Null)
@@ -112,28 +138,16 @@ Private Sub B4XPage_Appear
 End Sub
 
 Private Sub ApplySystemUITheme
-	Utils.SetStatusNavBarColor(0xff2281FC, 0xff012E1E)
-	Utils.SetSystemBarsMode("dark")
-	Utils.SetSystemBarsMode("navdark")
 	If isponed Then
-	Utils.SetStatusNavBarColor(0xFFF9F9F9, 0xFFF9F9F9)
-	Utils.SetSystemBarsMode("navdark")
-	Utils.SetSystemBarsMode("light")
+		Utils.ApplySystemBarsAuto(0xFFF9F9F9, 0xFFF9F9F9) ' popup de perfil (fundo claro)
+	Else
+		Utils.ApplySystemBarsAuto(0xff2281FC, 0xff012E1E) ' splash (fundo escuro -> icones claros)
 	End If
 End Sub
 
 Private Sub ApplyTheme
 	Sleep(12)
-'	Log(isponed)
-	If isponed Then
-		Utils.SetStatusNavBarColor(0xFFF9F9F9, 0xFFF9F9F9)
-		Utils.SetSystemBarsMode("navdark")
-		Utils.SetSystemBarsMode("light") 
-	Else
-		Utils.SetStatusNavBarColor(0xffB1D3C2, Colors.White)
-		Utils.SetSystemBarsMode("navdark")
-		Utils.SetSystemBarsMode("light") 
-	End If
+	ApplySystemUITheme
 End Sub
 
 
@@ -208,65 +222,11 @@ Private Sub btnAction_Click
 	End If
 End Sub
  
-'Private Sub lang_Click
-'	Dim currentLang As String = Label2lang.Text
-'    
-'	If currentLang = "PT" Then
-'		Label2lang.Text = "EN"
-'	Else If currentLang = "EN" Then
-'		Label2lang.Text = "FR"
-'	Else If currentLang = "FR" Then
-'		Label2lang.Text = "CH"
-'	Else
-'		Label2lang.Text = "PT"
-'	End If
-'	Log(Label2lang.Text.ToLowerCase)
-'	Starter.kvs.put("lang",Label2lang.Text.ToLowerCase)
-'	UpdateNameLabel
-'End Sub
-
-
-
 Private Sub ImageView4lang_Click
-	' 1. Busca o idioma atual (ex: "pt", "ch", "fr", "en")
-	Dim currentLang As String = Starter.kvs.GetDefault("lang", "pt")
-	Dim nextLang As String
-    
-	' 2. Lógica de Toggle entre os IDs de idioma
-	Select currentLang
-		Case "en"
-			nextLang = "pt"
-		Case "pt"
-			nextLang = "en" 
-		Case Else
-			nextLang = "pt"
-	End Select
-    
-	' 3. Atualiza o KVS com o novo ID (sem o "f")
-	Starter.kvs.Put("lang", nextLang)
-    
-	' 4. Carrega a imagem usando o prefixo "f" + ID
-	' Exemplo: se nextLang for "ch", carrega "fch.png"
-	Dim fileName As String = "f" & nextLang & ".png"
-	Log(fileName)
-	'    Try
-	'If File.ex
-	If File.Exists(File.DirAssets, fileName) Then
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, fileName)
-		Utils.AdjustImageView(ImageView4lang, b)
-	Else
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "ffr.png")
-		Utils.AdjustImageView(ImageView4lang, b)
-		'    Catch
-	End If
-      
-	'        Log("Erro ao carregar imagem: " & fileName)
-	'    End Try
-    
-	Log("Idioma alterado para: " & nextLang & " (Imagem: " & fileName & ")")
-    
-	' 5. Aqui você chama a rotina para atualizar os textos/listas
-	' RefreshData
+	Utils.PlayFeedback(Me, "click.wav")
+	Dim nextLang As String = Starter.NextLanguage ' pt -> en -> fr -> ch
+	Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, Starter.GetLanguageFlag)
+	Utils.AdjustImageView(ImageView4lang, b)
+	Log("Idioma alterado para: " & nextLang)
 	UpdateNameLabel
-	
 End Sub

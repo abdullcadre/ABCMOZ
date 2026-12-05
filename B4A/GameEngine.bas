@@ -60,6 +60,8 @@ Sub Class_Globals
 	Private Panel2 As Panel
 	Private Label1math As Label
 	Private ImageView1winner As ImageView
+	Private currentMathQuestion As String ' conta gerada aleatoriamente para o nivel actual
+	Private Const ERROR_WAIT_SECONDS As Int = 3
 End Sub
 
 Public Sub Initialize As Object
@@ -116,9 +118,11 @@ Public Sub openGame
 End Sub
 
 Private Sub ApplyTheme
-	Utils.SetStatusNavBarColor(Colors.White, Root.Color)
-	Utils.SetSystemBarsMode("navdark")
-	Utils.SetSystemBarsMode("light")
+	If isponed Then
+		Utils.ApplySystemBarsAuto(0xFFF9F9F9, 0xFFF9F9F9)
+	Else
+		Utils.ApplySystemBarsAuto(Colors.White, Root.Color)
+	End If
 End Sub
 
 ' ############################################################
@@ -166,8 +170,6 @@ Private Sub ProcessNextChallenge
 		If gameMode="TRACE" Then
 		Dim query As String = "UPDATE tbl_content SET status = 2 WHERE item_name = ? AND category = ? AND status <> 1" 
 			Starter.sqlCurio.ExecNonQuery2(query, Array As Object(currentItemCopy, currentCategory))
-		Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
-		GridPage.openGame
 		End If 
 		GameQueue.RemoveAt(0)
 		UpdateInterface 
@@ -205,6 +207,7 @@ Private Sub SetupTraceMode
 	ASDraw1.StrokeWidth = 12dip 
 	Dim isAlpha As Boolean = (currentCategory = "ALPHABET")
 	ASDraw1.setText(IIf(isAlpha, currentItemCopy.ToUpperCase & " " & currentItemCopy.ToLowerCase, currentItemCopy))
+	Starter.Speak(currentItemCopy) ' a crianca ouve a letra/numero que vai tracar
 End Sub
 
 Private Sub SetupSpellingMode
@@ -256,8 +259,10 @@ Public Sub Calculate1(Expression As String) As Double
 End Sub
 
 Private Sub SetupMATHMode
-	Label1math.Text=currentItemCopy&" =?"
-	ConfigureKeyboard(Utils.GenerateNumberSalad(Calculate1(currentItemCopy)))
+	' Cada nivel guarda o operador; a conta muda sempre que o nivel aparece
+	currentMathQuestion = Utils.GenerateMathQuestion(currentItemCopy)
+	Label1math.Text = currentMathQuestion & " = ?"
+	ConfigureKeyboard(Utils.GenerateNumberSalad(Calculate1(currentMathQuestion)))
 	ImageView1help.Visible=False
 End Sub
 
@@ -317,12 +322,13 @@ End Sub
 
 Private Sub HandleVictory(sucess As Boolean) As ResumableSub
 	PlayCelebration(sucess)
-If sucess Then
-		Dim query As String="UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?"
-		Starter.sqlCurio.ExecNonQuery2(query, Array As Object(currentItemCopy, currentCategory))   
+	If sucess Then
+		Starter.MarkAsWon(currentItemCopy, currentCategory)
+		SpeakCorrectAnswer
+		Starter.AwardCertificateIfComplete(currentCategory)
 		RefreshScoreCounter 
 		ProcessNextChallenge 
-Else
+	Else
 '		Sleep(200)
 		erro
 End If
@@ -338,13 +344,13 @@ Sub erro
 	ProgressBar2.Visible=True
 	Utils.SetNativeColors(ProgressBar2,0xFFFF6347,0xFFFF6325)
 	Utils.SetThickness(ProgressBar2,3)
-	For i = 100 To 0 Step -1 
-		ProgressBar2.Progress = i
-		
-		Label3error.text= Starter.GetErrorMessage(currentCategory,gameMode,i)' "ⓘ Oups! Resposta errada."&CRLF&"Vamos tentar outra vez! em "&i& " s"
-'		Label3error.Height=
-'		Adjust_Height(Label3error,45dip)
-		Sleep(5) ' espera 100ms
+	' Contagem em segundos reais (antes mostrava "100 s" e durava ~2 s)
+	Dim steps As Int = ERROR_WAIT_SECONDS * 10
+	For i = steps To 1 Step -1
+		ProgressBar2.Progress = i * 100 / steps
+		Dim secondsLeft As Int = Ceil(i / 10)
+		Label3error.Text = Starter.GetErrorMessage(currentCategory, gameMode, secondsLeft)
+		Sleep(100)
 	Next 
 	ProgressBar2.Visible=False
 	Label3error.Visible=False 
@@ -352,11 +358,20 @@ Sub erro
 	If gameMode="TRACE" Then ASDraw1.Clear
 	If gameMode="CHOICE" Or gameMode="MAP" Then 	AC_ChoiceInput1.ResetAllOptions 
 	If gameMode="SPELLING" Then AC_WordGameView1.ClearAll
-'	If gameMode="MATH" Then AC_WordGameView1.ClearAll
-	Log(gameMode)
 	closepopup
 End Sub
  
+' Diz em voz alta a resposta certa (reforco positivo).
+Private Sub SpeakCorrectAnswer
+	Select gameMode
+		Case "MATH"
+			Starter.Speak(NumberFormat2(Calculate1(currentMathQuestion), 1, 0, 0, False))
+		Case "TRACE"
+			Starter.Speak(currentItemCopy)
+		Case Else
+			Starter.Speak(currentItem)
+	End Select
+End Sub
 
 Private Sub ShowHelpHint
 	' 1. Segurança: Verifica se existe um item ativo
@@ -366,8 +381,9 @@ Private Sub ShowHelpHint
 	Select gameMode
 		Case "CHOICE", "MAP" 
 			Dim riddle As String = Starter.GetItemRiddle(currentItemCopy)
-				MsgboxAsync(riddle, Starter.loc.Localize("tip"))
 				Utils.PlayFeedback(Me, "click.wav") 
+				xui.MsgboxAsync(riddle, Starter.loc.Localize("tip"))
+				Starter.Speak(riddle)
 		Case "SPELLING"
 			' Lógica de revelar letras iniciais
 			If AC_WordGameView1.IsInitialized Then
@@ -413,8 +429,6 @@ Private Sub btnAction_Click
 			If gameMode = "TRACE" Then
 				If TextRecognizer.Compare(ASDraw1.l, ASDraw1.ImageComplete) > 0.5 Then 
 					Wait For(HandleVictory(True)) Complete (Result As Boolean)
-					Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
-					GridPage.openGame
 				Else
 					Wait For(HandleVictory(False)) Complete (Result As Boolean)
 				End If
@@ -435,7 +449,7 @@ Private Sub btnAction_Click
 '			Panel1certPanel
 '			share
 		Case "btn_view_certificate":
-			ShareCertificate
+			ShareCertificateFor(currentCategory, Root)
 '			openImg
 	End Select
 End Sub
@@ -448,18 +462,42 @@ End Sub
 'Description: Unified and Internationalized Certificate Generation and Sharing.
 
 
-Private Sub ShareCertificate
+' Pergunta simples para adultos antes de sair da app (exigida pela politica
+' "Designed for Families" do Google Play para partilhas/links externos).
+Public Sub ParentalGate(ParentRoot As B4XView) As ResumableSub
+	Dim a As Int = Rnd(3, 10)
+	Dim b As Int = Rnd(3, 10)
+	Dim dlg As B4XDialog
+	dlg.Initialize(ParentRoot)
+	dlg.Title = Starter.loc.Localize("gate_title")
+	Dim input As B4XInputTemplate
+	input.Initialize
+	input.lblTitle.Text = Starter.loc.LocalizeParams("gate_question", Array(a, b))
+	input.ConfigureForNumbers(False, False)
+	Wait For (dlg.ShowTemplate(input, Starter.loc.Localize("btn_ok"), "", Starter.loc.Localize("btn_cancel"))) Complete (Result As Int)
+	If Result <> xui.DialogResponse_Positive Then Return False
+	If IsNumber(input.Text) And input.Text = a * b Then Return True
+	ToastMessageShow(Starter.loc.Localize("gate_wrong"), False)
+	Return False
+End Sub
+
+' Gera e partilha o certificado da categoria (depois da pergunta para adultos).
+Public Sub ShareCertificateFor(Category As String, ParentRoot As B4XView)
 	Utils.PlayFeedback(Me, "click.wav")
+	Wait For (ParentalGate(ParentRoot)) Complete (Allowed As Boolean)
+	If Allowed = False Then Return
+	Category = Category.ToUpperCase
+	Starter.AwardCertificateIfComplete(Category)
     
-	' 1. Gerar e Salvar o ficheiro temporário
+	' 1. Gerar e Salvar o ficheiro temporario
 	Dim FileName As String = "certificado_conquista.png"
 	Dim Out As OutputStream = File.OpenOutput(Provider.SharedFolder, FileName, False)
-	Utils.GerarCertificado(currentCategory).WriteToStream(Out, 100, "PNG")
+	Utils.GerarCertificado(Category).WriteToStream(Out, 100, "PNG")
 	Out.Close
     
 	' 2. Mensagem de Partilha Localizada
 	Dim msg As String = Starter.loc.Localize("share_message")
-	msg = msg.Replace("{REASON}", Utils.GetTextoCategoria(currentCategory))
+	msg = msg.Replace("{REASON}", Utils.GetTextoCategoria(Category))
 	msg = msg.Replace("{APP}", Application.LabelName)
     
 	Dim PlayStoreUrl As String = "https://play.google.com/store/apps/details?id=" & Application.PackageName
@@ -511,9 +549,9 @@ Private Sub SD_Keyboard1_Digit(Key As String)
 	If gameMode="MATH" Then
 		Log(Key.As(Int))
 		Log(currentItemCopy)
-		Log(Calculate1(currentItemCopy))
+		Log(Calculate1(currentMathQuestion))
 '		Log(Key)
-		Dim Success As Boolean = Calculate1(currentItemCopy)=Key 
+		Dim Success As Boolean = (Calculate1(currentMathQuestion) = Key)
 		Wait For(HandleVictory(Success)) Complete (Result As Boolean)
 		Else
 	Dim k As String = Key.Trim
@@ -654,11 +692,8 @@ Sub popupWinnder
 	pnl.SetLayoutAnimated(100, 0, 0,100%x,100%y-Panel2.Height)
 	pnl.LoadLayout("winner")
 	
-	If Starter.kvs.Get("lang") ="en" Then
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens2.png")
-		Else
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens.png")			
-	End If
+	' parabens.png tem texto em portugues; parabens2.png serve para as outras linguas
+	Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, IIf(Starter.kvs.GetDefault("lang", "pt") = "pt", "parabens.png", "parabens2.png"))
 
 	If ImageView1winner.IsInitialized Then	Utils.AdjustImageView(ImageView1winner, b)
 	 
@@ -669,12 +704,9 @@ Sub popupWinnder
 	popup.OverlayColor=Colors.Transparent
 	openPopup(pnl)    
 	popup.Base.Top=Panel2.Height
-	Log("FillGrid")
-	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
-	GridPage.openGame 
-	Dim achome As AC_Home = B4XPages.GetPage("home")
-	achome.adjust
-	Starter.loc.LocalizeLayout(Root)'
+	Starter.AwardCertificateIfComplete(currentCategory)
+	' A home e a grelha actualizam-se sozinhas quando voltam a aparecer (B4XPage_Appear).
+	Starter.loc.LocalizeLayout(Root)
 End Sub
   
   

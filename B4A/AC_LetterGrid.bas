@@ -104,15 +104,13 @@ End Sub
 
   
 Sub popupWinnder
+	If isponed Then Return ' ja esta aberto (o B4XPage_Appear pode chamar openGame varias vezes)
 	Dim pnl As B4XView = xui.CreatePanel("")
 	pnl.SetLayoutAnimated(100, 0, 0,100%x,100%y-Panel2.Height)
 	pnl.LoadLayout("winner")
 	
-	If Starter.kvs.Get("lang") ="en" Then
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens2.png")
-	Else
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "parabens.png")
-	End If
+	' parabens.png tem texto em portugues; parabens2.png serve para as outras linguas
+	Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, IIf(Starter.kvs.GetDefault("lang", "pt") = "pt", "parabens.png", "parabens2.png"))
 
 	If ImageView1winner.IsInitialized Then	Utils.AdjustImageView(ImageView1winner, b)
 	ImageView1help.Visible=False
@@ -122,7 +120,8 @@ Sub popupWinnder
 	popup.OverlayColor=Colors.Transparent
 	openPopup(pnl)
 	popup.Base.Top=Panel2.Height
-	Starter.loc.LocalizeLayout(Root)'("Hello {1}!", Array(edtName.Text))
+	Starter.AwardCertificateIfComplete(CurrentCategory)
+	Starter.loc.LocalizeLayout(Root)
 End Sub
 
 
@@ -130,17 +129,22 @@ End Sub
 Sub openPopup(pnl As B4XView)
 	isponed=True
 	popup.ShowCustom(pnl, "", "", "")
+	ApplyTheme
 End Sub
 
 Sub closepopup
+	If isponed = False Then Return
 	isponed=False
 	popup.Close(xui.DialogResponse_Negative)
+	ApplyTheme
 End Sub
 
 Private Sub ApplyTheme
-	Utils.SetStatusNavBarColor(Colors.White, Root.Color)
-	Utils.SetSystemBarsMode("navdark")
-	Utils.SetSystemBarsMode("light")
+	If isponed Then
+		Utils.ApplySystemBarsAuto(0xFFF9F9F9, 0xFFF9F9F9)
+	Else
+		Utils.ApplySystemBarsAuto(Colors.White, Root.Color)
+	End If
 End Sub
 
 ' ############################################################
@@ -294,47 +298,23 @@ Private Sub letra_Click
 End Sub
 
 Private Sub ImageView1back_Click
-	If isponed Then  
-	 B4XPages.ShowPageAndRemovePreviousPages("home") 
-	End If
+	Utils.PlayFeedback(Me,"click.wav")
 	closepopup
-		Utils.PlayFeedback(Me,"click.wav")
-		B4XPages.ClosePage(Me)
-	
+	B4XPages.ClosePage(Me) ' volta a home (pagina anterior)
 End Sub
 
 Private Sub btnAction_Click
 	Dim btn As B4XView = Sender
 	Log(btn.Tag)
+	' As tags tem de coincidir com as do layout "winner" (btn_play_again / btn_view_certificate)
 	Select btn.Tag
-'		Case "done":
-'			If gameMode = "TRACE" Then
-'				If TextRecognizer.Compare(ASDraw1.l, ASDraw1.ImageComplete) > 0.5 Then
-'					Wait For(HandleVictory(True)) Complete (Result As Boolean)
-'					Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
-'					GridPage.FillGrid
-'				Else
-'					Wait For(HandleVictory(False)) Complete (Result As Boolean)
-'				End If
-'			End If
-'		Case "clear":
-''			If Label3error.IsInitialized Then Return
-'			If ASDraw1.IsInitialized Then
-'				ASDraw1.Clear
-'			End If
-'			 
-'		Case "help":  ShowHelpHint
-		Case "tryagain" :
+		Case "btn_play_again", "tryagain"
+			Utils.PlayFeedback(Me, "click.wav")
+			closepopup
 			Starter.ResetPoints(CurrentCategory)
 			openGame
-			closepopup
-'			Dim achome As AC_Home = B4XPages.GetPage("home")
-'			achome.adjust
-		Case "certificate" :
-'			openvitoryscreen
-'			Panel1certPanel
-'			share
-		Case "Vercertificate":
-'			openImg
+		Case "btn_view_certificate", "Vercertificate", "certificate"
+			Dim engine As GameEngine = B4XPages.GetPage("GameEngine")
+			engine.ShareCertificateFor(CurrentCategory, Root)
 	End Select
 End Sub

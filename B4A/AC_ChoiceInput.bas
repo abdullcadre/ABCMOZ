@@ -104,10 +104,10 @@ Public Sub LocalizeWordsArray(DatabaseWords() As String) As String()
 	
 	' Iterates through each word fetched from the database
 	For Each word As String In DatabaseWords
-		' Converts the word into a localized version via your localization core
-		Dim translatedWord As String = Starter.loc.Localize(word)
-'		Log(translatedWord.ToUpperCase)
-		localizedList.Add(translatedWord.ToUpperCase)
+		' So entram palavras com traducao na lingua actual; assim nunca aparece
+		' uma opcao em portugues no meio de opcoes em frances/ingles/changana.
+		If Starter.loc.HasKey(word) = False Then Continue
+		localizedList.Add(Starter.loc.Localize(word).ToUpperCase)
 	Next
 	
 	' Converts the local list back to a strict native String Array
@@ -209,15 +209,23 @@ Private Sub PrepareSmartOptions(Cat As String, Correct As String) As List
 	choices.Add(Correct)
 	
 	Dim currentPool As List : currentPool.Initialize
+	' 1. Todos os itens da categoria na BD, traduzidos para a lingua actual
+	For Each item As String In Starter.GetCategoryItems(Cat)
+		Dim w As String = Starter.loc.Localize(item).ToUpperCase
+		If w <> "" And currentPool.IndexOf(w) = -1 Then currentPool.Add(w)
+	Next
+	' 2. Distractores extra (ja filtrados por lingua em LocalizeWordsArray)
 	If CategoryPools.ContainsKey(Cat) Then
 		Dim items() As String = CategoryPools.Get(Cat)
-		currentPool.AddAll(items)
-	Else
-		currentPool.AddAll(Array As String("OPTION A", "OPTION B", "OPTION C", "OPTION D"))
+		For Each w As String In items
+			If w <> "" And currentPool.IndexOf(w) = -1 Then currentPool.Add(w)
+		Next
 	End If
 	
-	Dim index As Int = currentPool.IndexOf(Correct)
-	If index > -1 Then currentPool.RemoveAt(index)
+	' Remove a resposta certa (e qualquer repeticao dela) do conjunto de distractores
+	Do While currentPool.IndexOf(Correct) > -1
+		currentPool.RemoveAt(currentPool.IndexOf(Correct))
+	Loop
     
 	Do While choices.Size < 4 And currentPool.Size > 0
 		Dim r As Int = Rnd(0, currentPool.Size)

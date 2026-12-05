@@ -339,8 +339,8 @@ Version=14.2
 @EndOfDesignText@
 #Region  Project Attributes 
 	#ApplicationLabel: ABCMOZ
-	#VersionCode: 5
-	#VersionName: 2.2.0
+	#VersionCode: 6
+	#VersionName: 2.3.0
 	'SupportedOrientations possible values: unspecified, landscape or portrait.
 	#SupportedOrientations: portrait
 	#CanInstallToExternalStorage: False

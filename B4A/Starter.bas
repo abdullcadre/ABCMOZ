@@ -18,34 +18,146 @@ Version=9.85
 
 Sub Process_Globals
 	Public sqlCurio As SQL
-	Private Const DB_NAME As String = "oaaaa.db" ' Alterado o nome para refletir nova estrutura
+	Private Const DB_NAME As String = "oaaaa.db" ' conteudo e progresso (nome mantido para nao perder o progresso)
+	Private Const SETTINGS_DB As String = "settings.db" ' definicoes (KVS) num ficheiro proprio
+	' Versao do conteudo. Sempre que adicionares conteudo novo, sobe este numero
+	' e acrescenta um passo em MigrateDatabase.
+	Private Const DB_VERSION As Int = 2
 	Public xui As XUI
 	Dim kvs As KeyValueStore 
 	Type AC_CertificateItem (ID As Int, FileName As String, Category As String, DateAdded As String)
 	Public loc As Localizator
+	' Audio (SoundPool) e voz (TextToSpeech) implementados em Java inline no fim
+	' deste modulo: nao precisam das bibliotecas Audio nem TTS.
+	Private NativeMe As JavaObject
+	Private soundLoaded As Map
+	Private Const FX_FILES As String = "click.wav,win.wav,loser.wav,locked.wav"
+	' Idiomas suportados, pela ordem do botao de idioma
+	Public Const LANGUAGES As String = "pt,en,fr,ch"
 End Sub
 
 Sub Service_Create
-	kvs.Initialize(File.DirInternal,DB_NAME)
-	If kvs.ContainsKey("volume") =False Then
-		kvs.Put("music",True)
-		kvs.Put("fx",True)
-		kvs.Put("help",True)
-		kvs.Put("volume",100)
-	End If 
+	InitSettings
 	InitDatabase
 	
 	loc.Initialize(File.DirAssets, "loca1.db")
+	If kvs.ContainsKey("lang") = False Then kvs.Put("lang", "pt")
+	loc.ForceLocale(kvs.Get("lang")) ' a lingua escolhida e usada desde o arranque
 	
-	If kvs.ContainsKey("lang")=False Then
-	kvs.Put("lang","pt")
-	End If
-	
-	
+	NativeMe.InitializeStatic(Application.PackageName & ".starter")
+	InitAudio
+	NativeMe.RunMethod("ttsInit", Null)
 End Sub
 
-Sub Service_Start (StartingIntent As Intent)
-	Service.StopAutomaticForeground
+' Abre o KVS no seu proprio ficheiro. Na primeira vez copia as definicoes que
+' as versoes antigas guardavam dentro da base de dados de conteudo.
+Private Sub InitSettings
+	Dim firstRun As Boolean = File.Exists(File.DirInternal, SETTINGS_DB) = False
+	kvs.Initialize(File.DirInternal, SETTINGS_DB)
+	If firstRun And File.Exists(File.DirInternal, DB_NAME) Then
+		Try
+			Dim oldKvs As KeyValueStore
+			oldKvs.Initialize(File.DirInternal, DB_NAME)
+			For Each k As String In oldKvs.ListKeys
+				kvs.Put(k, oldKvs.Get(k))
+			Next
+			oldKvs.Close
+			Log("Definicoes migradas para " & SETTINGS_DB)
+		Catch
+			Log("Falha ao migrar definicoes: " & LastException)
+		End Try
+	End If
+	If kvs.ContainsKey("volume") = False Then
+		kvs.Put("music", True)
+		kvs.Put("fx", True)
+		kvs.Put("help", True)
+		kvs.Put("volume", 100)
+	End If
+	If kvs.ContainsKey("voice") = False Then kvs.Put("voice", True)
+End Sub
+
+' ############################################################
+' AUDIO
+' ############################################################
+
+Private Sub InitAudio
+	soundLoaded.Initialize
+	NativeMe.RunMethod("fxInit", Null)
+	For Each f As String In Regex.Split(",", FX_FILES)
+		LoadFx(f)
+	Next
+End Sub
+
+' Copia o .wav para a pasta interna (uma vez) e carrega-o no SoundPool.
+Private Sub LoadFx(SoundFile As String) As Boolean
+	Dim key As String = SoundFile.ToLowerCase
+	If soundLoaded.ContainsKey(key) Then Return True
+	If File.Exists(File.DirAssets, key) = False Then Return False
+	Try
+		If File.Exists(File.DirInternal, key) = False Then File.Copy(File.DirAssets, key, File.DirInternal, key)
+		NativeMe.RunMethod("fxLoad", Array(key, File.Combine(File.DirInternal, key)))
+		soundLoaded.Put(key, True)
+		Return True
+	Catch
+		Log("LoadFx: " & LastException)
+		Return False
+	End Try
+End Sub
+
+' Toca um efeito curto (.wav) respeitando as definicoes de efeitos e volume.
+Public Sub PlayFx(SoundFile As String)
+	If kvs.GetDefault("fx", True) = False Then Return
+	If LoadFx(SoundFile) = False Then Return
+	Dim vol As Float = kvs.GetDefault("volume", 100) / 100
+	NativeMe.RunMethod("fxPlay", Array(SoundFile.ToLowerCase, vol))
+End Sub
+
+' ############################################################
+' VOZ (TTS)
+' ############################################################
+
+' Mantido por compatibilidade: a lingua da voz e aplicada em cada Speak.
+Public Sub ApplyTtsLanguage
+End Sub
+
+' Diz o texto em voz alta (se a voz estiver activa).
+' O Android nao tem voz em Changana: nesse caso usa portugues.
+Public Sub Speak(Text As String)
+	If Text = "" Then Return
+	If kvs.GetDefault("voice", True) = False Then Return
+	Dim lang As String = "pt"
+	Dim country As String = "PT"
+	Select kvs.GetDefault("lang", "pt")
+		Case "en"
+			lang = "en" : country = "US"
+		Case "fr"
+			lang = "fr" : country = "FR"
+	End Select
+	NativeMe.RunMethod("ttsSpeak", Array(Text.ToLowerCase, lang, country))
+End Sub
+
+' Passa para o idioma seguinte (pt -> en -> fr -> ch -> pt) e devolve-o.
+Public Sub NextLanguage As String
+	Dim langs() As String = Regex.Split(",", LANGUAGES)
+	Dim current As String = kvs.GetDefault("lang", "pt")
+	Dim nextLang As String = langs(0)
+	For i = 0 To langs.Length - 1
+		If langs(i) = current Then
+			nextLang = langs((i + 1) Mod langs.Length)
+			Exit
+		End If
+	Next
+	kvs.Put("lang", nextLang)
+	loc.ForceLocale(nextLang)
+	ApplyTtsLanguage
+	Return nextLang
+End Sub
+
+' Imagem da bandeira do idioma actual (ex.: "fpt.png").
+Public Sub GetLanguageFlag As String
+	Dim f As String = "f" & kvs.GetDefault("lang", "pt") & ".png"
+	If File.Exists(File.DirAssets, f) Then Return f
+	Return "fpt.png"
 End Sub
 
 Sub checkNamekid As Boolean
@@ -65,31 +177,70 @@ End Sub
 
 Public Sub InitDatabase
 	Try 
-	If sqlCurio.IsInitialized = False Then
-		sqlCurio.Initialize(File.DirInternal, DB_NAME, True)
-	End If 
-	' 1. Criação da tabela unificada com suporte a charadas (description)
-	sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_content (" & _
+		If sqlCurio.IsInitialized = False Then
+			sqlCurio.Initialize(File.DirInternal, DB_NAME, True)
+		End If 
+		sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS tbl_content (" & _
 						  "id INTEGER PRIMARY KEY AUTOINCREMENT, " & _
 						  "item_name TEXT, " & _
 						  "category TEXT, " & _
 						  "status INTEGER DEFAULT 0, " & _
 						  "description TEXT)")  
-						  
 		' Tabela para registar os certificados gerados pelos utilizadores
 		sqlCurio.ExecNonQuery("CREATE TABLE IF NOT EXISTS AC_Certificados (" & _
                       "id INTEGER PRIMARY KEY AUTOINCREMENT, " & _
                       "file_name TEXT, " & _
                       "category TEXT, " & _
                       "data_conquista DATETIME DEFAULT CURRENT_TIMESTAMP)")
-	' 3. Seed data
-	Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_content")
-	If count = 0 Then
-		PopulateInitialData
-	End If 
+		Dim count As Int = sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM tbl_content")
+		If count = 0 Then
+			PopulateInitialData
+			SetDbVersion(1)
+		End If
+		MigrateDatabase
 	Catch
 		Log(LastException)
 	End Try
+End Sub
+
+Private Sub GetDbVersion As Int
+	Dim v As String = sqlCurio.ExecQuerySingleResult("PRAGMA user_version")
+	If v = Null Or v = "" Then Return 0
+	Return v
+End Sub
+
+Private Sub SetDbVersion(Version As Int)
+	sqlCurio.ExecNonQuery("PRAGMA user_version = " & Version)
+End Sub
+
+' Aplica as alteracoes de conteudo de forma incremental.
+' Cada passo corre uma unica vez por instalacao, tambem para quem so actualiza a app.
+Private Sub MigrateDatabase
+	Dim v As Int = GetDbVersion
+	If v < 1 Then v = 1 ' instalacoes antigas ja tinham o conteudo da versao 1
+	If v < 2 Then
+		sqlCurio.BeginTransaction
+		Try
+			sqlCurio.ExecNonQuery("CREATE INDEX IF NOT EXISTS idx_content_category ON tbl_content (category)")
+			' Conteudo novo que aproveita imagens que ja estavam na pasta Files
+			InsertItemIfMissing("CEREJA", "FRUITS", "Sou pequenina, redonda e vermelha.")
+			InsertItemIfMissing("PERU", "ANIMALS", "Sou uma ave grande da quinta e abro a cauda como um leque.")
+			InsertItemIfMissing("HEXÁGONO", "SHAPES", "Tenho seis lados e seis cantos.")
+			InsertItemIfMissing("PENTÁGONO", "SHAPES", "Tenho cinco lados e cinco cantos.")
+			InsertItemIfMissing("TRAPÉZIO", "SHAPES", "Tenho quatro lados, dois deles paralelos.")
+			sqlCurio.TransactionSuccessful
+			v = 2
+		Catch
+			Log("Erro na migracao v2: " & LastException)
+		End Try
+		sqlCurio.EndTransaction
+	End If
+	SetDbVersion(Min(v, DB_VERSION))
+End Sub
+
+Private Sub InsertItemIfMissing(Name As String, Category As String, Description As String)
+	Dim n As Int = sqlCurio.ExecQuerySingleResult2("SELECT count(*) FROM tbl_content WHERE item_name = ? AND category = ?", Array As String(Name, Category))
+	If n = 0 Then InsertItem(Name, Category, 0, Description)
 End Sub
 
 '
@@ -394,16 +545,31 @@ End Sub
 ''' Retorna a charada/dica para ajudar o jogador.
 ''' </summary>
 Public Sub GetItemRiddle(ItemName As String) As String  
-	Dim res As String = loc.Localize("hint_"&ItemName) ' sqlCurio.ExecQuerySingleResult2("SELECT description FROM tbl_content WHERE item_name = ?", Array As String(ItemName))
-	If res = "" Or res = Null Then Return "Consegues adivinhar o que é?"
+	Dim key As String = "hint_" & ItemName
+	If loc.HasKey(key) Then Return loc.Localize(key)
+	' Sem traducao na lingua actual: tenta o portugues e, por fim, uma dica generica
+	Dim res As String = loc.Localize(key)
+	If res.ToLowerCase = key.ToLowerCase Then Return loc.Localize("hint_default")
+	Return res
+End Sub
+
+' Lista dos nomes (tal como estao na BD) de uma categoria.
+Public Sub GetCategoryItems(Category As String) As List
+	Dim res As List
+	res.Initialize
+	Dim rs As ResultSet = sqlCurio.ExecQuery2("SELECT item_name FROM tbl_content WHERE category = ?", Array As String(Category.ToUpperCase))
+	Do While rs.NextRow
+		res.Add(rs.GetString("item_name"))
+	Loop
+	rs.Close
 	Return res
 End Sub
 
 ''' <summary>
 ''' Atualiza o status de um item quando o jogador vence.
 ''' </summary>
-Public Sub MarkAsWon(ItemName As String)
-	sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ?", Array As Object(ItemName))
+Public Sub MarkAsWon(ItemName As String, Category As String)
+	sqlCurio.ExecNonQuery2("UPDATE tbl_content SET status = 1 WHERE item_name = ? AND category = ?", Array As Object(ItemName, Category.ToUpperCase))
 End Sub
 
 
@@ -442,12 +608,7 @@ Public Sub ResetPoints(Category As String)
 	Catch
 		Log("Erro ao zerar pontos: " & LastException)
 	End Try 
-	
-	
-	Dim GridPage As AC_LetterGrid = B4XPages.GetPage("grelhaLetras")
-	GridPage.openGame
-	Dim achome As AC_Home = B4XPages.GetPage("home")
-	achome.adjust
+	' O servico nao mexe na interface: as paginas actualizam-se no B4XPage_Appear.
 End Sub
 
  ' autor: @Abdullcadre
@@ -455,7 +616,7 @@ End Sub
 ' Version: 1.0.0
 ' Description: Insere um novo registo de certificado na tabela AC_Certificados.
 Public Sub InsertCertificate(FileName As String, Category As String)
-	FileName="C"&Rnd(0,99)&"_"&FileName
+	FileName = "C" & DateTime.Now & "_" & FileName ' nome unico: nunca substitui um certificado anterior
 	Try  
 		Dim Out As OutputStream
 		Out = File.OpenOutput(File.DirInternal, FileName, False)
@@ -499,6 +660,19 @@ End Sub
 
 
 
+Public Sub HasCertificate(Category As String) As Boolean
+	Return sqlCurio.ExecQuerySingleResult2("SELECT count(*) FROM AC_Certificados WHERE category = ?", Array As String(Category.ToUpperCase)) > 0
+End Sub
+
+' Guarda o certificado quando a categoria fica 100% concluida (uma unica vez).
+Public Sub AwardCertificateIfComplete(Category As String)
+	Category = Category.ToUpperCase
+	Dim total As Int = GetAllgames(Category)
+	If total = 0 Or GetTotalPoints(Category) < total Then Return
+	If HasCertificate(Category) Then Return
+	InsertCertificate(Category & ".png", Category)
+End Sub
+
 Public Sub GetTotalCertificados As Int
 	Return sqlCurio.ExecQuerySingleResult("SELECT count(*) FROM AC_Certificados")
 End Sub
@@ -515,5 +689,73 @@ Sub Application_Error (Error As Exception, StackTrace As String) As Boolean
 End Sub
 
 Sub Service_Destroy
+	NativeMe.RunMethod("ttsRelease", Null)
+	NativeMe.RunMethod("fxRelease", Null)
 	If sqlCurio.IsInitialized Then sqlCurio.Close
 End Sub
+
+#If JAVA
+import android.media.AudioAttributes;
+import android.media.SoundPool;
+import android.speech.tts.TextToSpeech;
+import java.util.HashMap;
+import java.util.Locale;
+
+// ---------- Efeitos sonoros (SoundPool) ----------
+private static SoundPool pool;
+private static final HashMap<String, Integer> soundIds = new HashMap<String, Integer>();
+
+public static void fxInit() {
+	if (pool != null) return;
+	AudioAttributes attrs = new AudioAttributes.Builder()
+		.setUsage(AudioAttributes.USAGE_GAME)
+		.setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+		.build();
+	pool = new SoundPool.Builder().setMaxStreams(4).setAudioAttributes(attrs).build();
+}
+
+public static void fxLoad(String key, String path) {
+	if (pool == null) fxInit();
+	soundIds.put(key, pool.load(path, 1));
+}
+
+public static void fxPlay(String key, float volume) {
+	Integer id = soundIds.get(key);
+	if (pool != null && id != null) pool.play(id, volume, volume, 1, 0, 1f);
+}
+
+public static void fxRelease() {
+	if (pool != null) { pool.release(); pool = null; soundIds.clear(); }
+}
+
+// ---------- Voz (TextToSpeech) ----------
+private static TextToSpeech tts;
+private static boolean ttsReady;
+private static String ttsLocale = "";
+
+public static void ttsInit() {
+	if (tts != null) return;
+	tts = new TextToSpeech(anywheresoftware.b4a.BA.applicationContext, new TextToSpeech.OnInitListener() {
+		@Override
+		public void onInit(int status) {
+			ttsReady = (status == TextToSpeech.SUCCESS);
+		}
+	});
+}
+
+public static void ttsSpeak(String text, String lang, String country) {
+	if (tts == null || !ttsReady) return;
+	String key = lang + "_" + country;
+	if (!key.equals(ttsLocale)) {
+		int r = tts.setLanguage(new Locale(lang, country));
+		if (r < 0 && lang.equals("pt")) tts.setLanguage(new Locale("pt", "BR"));
+		tts.setSpeechRate(0.85f); // um pouco mais lento, melhor para criancas
+		ttsLocale = key;
+	}
+	tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dyondza");
+}
+
+public static void ttsRelease() {
+	if (tts != null) { tts.shutdown(); tts = null; ttsReady = false; ttsLocale = ""; }
+}
+#End If

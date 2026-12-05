@@ -129,12 +129,9 @@ Private Sub B4XPage_Appear
 End Sub
 
 Sub refreshpoints  
-	Dim fileName As String = "f" & Starter.kvs.Get("lang") & ".png"
-	If File.Exists(File.DirAssets, fileName) Then
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, fileName)
-		If ImageView4langhome.IsInitialized Then	Utils.AdjustImageView(ImageView4langhome, b)
-		If ImageView4lang.IsInitialized Then	Utils.AdjustImageView(ImageView4lang, b)
-	End If 
+	Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, Starter.GetLanguageFlag)
+	If ImageView4langhome.IsInitialized Then Utils.AdjustImageView(ImageView4langhome, b)
+	If ImageView4lang.IsInitialized Then Utils.AdjustImageView(ImageView4lang, b)
 End Sub
 
 
@@ -160,15 +157,10 @@ End Sub
 ' Initialization & Setup                                   '
 ' ==========================================================
 Private Sub ApplyTheme
-'	Sleep(12) 
 	If isponed Then
-		Utils.SetStatusNavBarColor(0xFFF9F9F9,Colors.White)
-		Utils.SetSystemBarsMode("navdark")
-		Utils.SetSystemBarsMode("light")
-		Else
-		Utils.SetStatusNavBarColor(0xffB1D3C2, Colors.White)
-		Utils.SetSystemBarsMode("navdark")
-		Utils.SetSystemBarsMode("light")
+		Utils.ApplySystemBarsAuto(0xFFF9F9F9, Colors.White) ' separadores Perfil/Sobre
+	Else
+		Utils.ApplySystemBarsAuto(0xffB1D3C2, Colors.White) ' separador Inicio
 	End If 
 End Sub
  
@@ -543,35 +535,10 @@ End Sub
 
 
 Private Sub ImageView4langhome_Click
-	ImageView4langhome=	Sender
 	Utils.PlayFeedback(Me,"click.wav")
-    Dim currentLang As String = Starter.kvs.GetDefault("lang", "pt") 
-    Dim nextLang As String
-    
-	' 2. Lógica de Toggle entre os IDs de idioma
-	Select currentLang
-		Case "en"
-			nextLang = "pt"
-		Case "pt"
-			nextLang = "en"
-		Case Else
-			nextLang = "pt"
-	End Select
-    Starter.kvs.Put("lang", nextLang)
-    Dim fileName As String = "f" & nextLang & ".png"
-	Log(fileName)
-'    Try
-'If File.ex
-	If File.Exists(File.DirAssets, fileName) Then 
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, fileName)
-		Utils.AdjustImageView(ImageView4langhome, b)
-		Else
-		Dim b As Bitmap = xui.LoadBitmap(File.DirAssets, "ffr.png")
-		Utils.AdjustImageView(ImageView4langhome, b)
-		'    Catch
-	End If
-    Log("Idioma alterado para: " & nextLang & " (Imagem: " & fileName & ")")
-	UpdateNameLabel
+	Dim nextLang As String = Starter.NextLanguage ' pt -> en -> fr -> ch
+	Log("Idioma alterado para: " & nextLang)
+	UpdateNameLabel ' inclui refreshpoints, que actualiza a bandeira
 End Sub
 
 

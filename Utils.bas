@@ -7,12 +7,13 @@ Version=10
 ' Static utility code module
 Sub Process_Globals
 	Dim xui As XUI 
-	Dim target1 As Object
 '	Dim ITEMS_PER_ROW As Int=3
 	Private bc As BitmapCreator
 	Private const MAX_SIZE As Int = 8
 	Private const RANGE_START As Int = 1
-	Private const RANGE_END As Int = 9 ' Rnd end is exclusive
+	Private const RANGE_END As Int = 10 ' Rnd end is exclusive (1..9, para o 9 nao ser a unica opcao "diferente")
+	Private mpMusic As MediaPlayer ' um unico leitor para .mp3 (evita fugas de memoria)
+	Private mpMusicLoaded As Boolean
 End Sub
 
 
@@ -63,8 +64,8 @@ Sub SetSystemBarsMode(mode As String)
 			decor.RunMethod("setSystemUiVisibility", Array(0))
 
 		Case "navdark"
-			' Dark icons for the navigation bar
-			Dim flags As Int
+			' Dark icons for the navigation bar (mantem as restantes flags)
+			Dim flags As Int = decor.RunMethod("getSystemUiVisibility", Null)
 			flags = Bit.Or(flags, 0x00000010)
 			decor.RunMethod("setSystemUiVisibility", Array(flags))
 			
@@ -78,6 +79,40 @@ Sub SetSystemBarsMode(mode As String)
 
 	End Select
 #End If
+End Sub
+
+
+'======================================================
+' Cores + icones das barras do sistema numa unica chamada.
+' DarkStatusIcons/DarkNavIcons = icones escuros (para fundos claros).
+'======================================================
+Public Sub ApplySystemBars(StatusColor As Int, NavColor As Int, DarkStatusIcons As Boolean, DarkNavIcons As Boolean)
+	SetStatusNavBarColor(StatusColor, NavColor)
+#If B4A
+	Dim p As Phone
+	If p.SdkVersion < 23 Then Return
+	Dim jo As JavaObject
+	jo.InitializeContext
+	Dim decor As JavaObject = jo.RunMethodJO("getWindow", Null).RunMethodJO("getDecorView", Null)
+	Dim flags As Int = decor.RunMethod("getSystemUiVisibility", Null)
+	flags = Bit.And(flags, Bit.Not(Bit.Or(0x00002000, 0x00000010)))
+	If DarkStatusIcons Then flags = Bit.Or(flags, 0x00002000)
+	If DarkNavIcons And p.SdkVersion >= 26 Then flags = Bit.Or(flags, 0x00000010)
+	decor.RunMethod("setSystemUiVisibility", Array(flags))
+#End If
+End Sub
+
+' Escolhe automaticamente icones claros ou escuros conforme a cor de fundo de cada barra.
+Public Sub ApplySystemBarsAuto(StatusColor As Int, NavColor As Int)
+	ApplySystemBars(StatusColor, NavColor, IsLightColor(StatusColor), IsLightColor(NavColor))
+End Sub
+
+' True se a cor for clara (luminancia percebida acima de ~60%).
+Public Sub IsLightColor(Color As Int) As Boolean
+	Dim r As Int = Bit.And(Bit.ShiftRight(Color, 16), 0xFF)
+	Dim g As Int = Bit.And(Bit.ShiftRight(Color, 8), 0xFF)
+	Dim b As Int = Bit.And(Color, 0xFF)
+	Return (0.299 * r + 0.587 * g + 0.114 * b) > 155
 End Sub
 
 
@@ -199,6 +234,35 @@ Public Sub GenerateNumberSalad(TargetNumber As Int) As List
 	Return shuffled1
 End Sub
 
+' Gera uma conta aleatoria com o mesmo operador do nivel (ex.: "2 + 5" -> "+").
+' O resultado fica sempre entre 1 e 9, para caber no teclado numerico.
+Public Sub GenerateMathQuestion(LevelExpression As String) As String
+	Dim parts() As String = Regex.Split("\s+", LevelExpression.Trim)
+	Dim op As String = "+"
+	If parts.Length >= 3 Then op = parts(1).ToLowerCase
+	Dim a, b As Int
+	Select op
+		Case "-"
+			a = Rnd(2, 10)        ' 2..9
+			b = Rnd(1, a)         ' resultado 1..8
+		Case "x", "*"
+			Dim pares() As String = Array As String("1x2","1x3","2x2","2x3","2x4","3x3","1x4","1x5","1x6","1x7","1x8","1x9","3x2","4x2")
+			Dim par() As String = Regex.Split("x", pares(Rnd(0, pares.Length)))
+			a = par(0) : b = par(1)
+			op = "x"
+		Case "/"
+			b = Rnd(1, 5)         ' divisor 1..4
+			Dim maxQ As Int = Min(9, Floor(20 / b)) ' dividendo ate 20
+			Dim quociente As Int = Rnd(1, maxQ + 1)
+			a = quociente * b
+		Case Else
+			a = Rnd(1, 9)
+			b = Rnd(1, 10 - a)    ' soma ate 9
+			op = "+"
+	End Select
+	Return a & " " & op & " " & b
+End Sub
+
 Private Sub ShuffleList1(InpuList As List) As List
 	Dim result As List
 	result.Initialize
@@ -223,6 +287,7 @@ Sub GenerateLetterSalad(TargetWord As String) As List
 	' 1. Add unique letters from the target word
 	For i = 0 To upperTarget.Length - 1
 		Dim char1 As String = upperTarget.CharAt(i)
+		If Regex.IsMatch("[\s\-']", char1) Then Continue ' espacos/hifens nao sao teclas
 		If salad.IndexOf(char1) = -1 Then
 			salad.Add(char1)
 		End If
@@ -282,52 +347,28 @@ End Sub
 ' Description: Refactored Sub to handle audio feedback based on KVS settings and file types.
 
 Sub PlayFeedback(Target As Object, SoundFile As String)
-	' Note: MediaPlayer should ideally be initialized globally to prevent memory leaks
-	Dim mp As MediaPlayer
-	
-'	mp.Initialize2("MP")
-	
-	' Retrieve settings once to improve performance and readability
-	Dim volumeSetting As Float = Starter.kvs.GetDefault("volume", 100) / 100
-	Dim fxEnabled As Boolean = Starter.kvs.GetDefault("fx", True)
-	Dim musicEnabled As Boolean = Starter.kvs.GetDefault("music", True)
-	
-	Dim isWav As Boolean = SoundFile.ToLowerCase.EndsWith(".wav")
-	Dim isMp3 As Boolean = SoundFile.ToLowerCase.EndsWith(".mp3")
-
-	If isWav Then
-		mp.Initialize2("wav")
-	Else
-		mp.Initialize2("MP") 
+	' Target mantido por compatibilidade com as chamadas existentes.
+	If SoundFile.ToLowerCase.EndsWith(".wav") Then
+		Starter.PlayFx(SoundFile) ' SoundPool: rapido e sem criar um MediaPlayer por clique
+		Return
 	End If
-
-	' Logic for Sound Effects (.wav)
-	If isWav And fxEnabled Then
-		mp.Load(File.DirAssets, SoundFile)
-		mp.SetVolume(volumeSetting, volumeSetting)
-		mp.Play
-	End If
-	
-	' Logic for Music (.mp3)
-	If isMp3 Then
-		mp.Load(File.DirAssets, SoundFile)
-		' If music is disabled, play at zero volume (matching original logic intent)
-		If musicEnabled Then
-			mp.SetVolume(volumeSetting, volumeSetting)
-		Else
-			mp.SetVolume(0, 0)
+	' Musica (.mp3): um unico MediaPlayer reutilizado
+	If Starter.kvs.GetDefault("music", True) = False Then Return
+	Try
+		If mpMusicLoaded Then
+			mpMusic.Stop
+			mpMusic.Release
 		End If
-		mp.Play
-	End If
+		mpMusic.Initialize
+		mpMusicLoaded = True
+		mpMusic.Load(File.DirAssets, SoundFile)
+		Dim vol As Float = Starter.kvs.GetDefault("volume", 100) / 100
+		mpMusic.SetVolume(vol, vol)
+		mpMusic.Play
+	Catch
+		Log("PlayFeedback: " & LastException)
+	End Try
 End Sub
- 
-Private Sub MP_Complete 
-	If SubExists(target1, "MP_Complete") Then
-		CallSub(target1, "MP_Complete")
-	End If
-End Sub
-
- 
 
 ''' <summary>
 ''' Applies a native hardware-accelerated blur effect to a view.
@@ -404,11 +445,13 @@ Public Sub GerarCertificado(category As String) As Bitmap
 	' 2. Atribuição (Lógica de Género Localizada)
 	Dim introKey As String = "cert_assigned_to"
 	' Se tiveres salvo o género no KVS, usas aqui. Ex: "M" para menino
-	If Starter.kvs.GetDefault("gender", "M") = "M" Then introKey = "cert_assigned_to_m"
+	If Starter.kvs.GetDefault("gender", "") = "menino" Then introKey = "cert_assigned_to_m"
 	cvs.DrawText(Starter.loc.Localize(introKey), largura / 2, altura * 0.28, MyFont, textsize - 10, 0xff2B356E, "CENTER")
     
 	' 3. Nome do Aluno
-	cvs.DrawText(Starter.kvs.GetDefault("name", "---"), largura / 2, altura * 0.40, MyFont, textsize + 9, 0xff537F9E, "CENTER")
+	Dim kidName As String = Starter.kvs.GetDefault("name", "")
+	If kidName.Trim = "" Then kidName = "---"
+	cvs.DrawText(kidName, largura / 2, altura * 0.40, MyFont, textsize + 9, 0xff537F9E, "CENTER")
     
 	' 4. Razão da Conquista (GetTextoCategoria já localizado)
 	Dim textoConquista As String = GetTextoCategoria(category)

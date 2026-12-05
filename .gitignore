@@ -2,5 +2,6 @@
 Objects/
 AutoBackups/
 *.meta
-B4A/Yamutec App.b4a.meta
-B4A/ABCMOZ.b4a
+
+# Old modules kept locally but not part of the project
+_old/
