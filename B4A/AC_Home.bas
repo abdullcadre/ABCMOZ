@@ -167,7 +167,8 @@ End Sub
 
 Private Sub CreateRowPanel(DataMap As Map) As B4XView
 	Dim pBase As B4XView = xui.CreatePanel("")
-	Dim RowHeight As Int = (clvGames.AsView.Height/3)-18dip
+	
+	Dim RowHeight As Int = (clvGames.AsView.Height/4)-15dip
 	pBase.SetLayoutAnimated(0, 0, 0, clvGames.AsView.Width, RowHeight)
 	pBase.LoadLayout("cardGames") 
 	' Seus arrays originais
