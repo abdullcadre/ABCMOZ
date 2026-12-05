@@ -290,9 +290,19 @@ Private Sub HandleGameSelection(GameTitle As String)
 			Engine.SetupGame("MATH", "MATH","")
 			Engine.openGame 
 			B4XPages.ShowPage("GameEngine") 
+		Case "COLORS", "COUNTING", "MEMORY"
+			OpenCodeBuiltGame(GameTitle)
 		Case Else
 			Log("Nenhuma ação definida para: " & GameTitle)
 	End Select
+End Sub
+
+' Games built in code (GameShell) are registered as "<category>_game" pages
+' and expose StartSession to prepare a new round before being shown.
+Private Sub OpenCodeBuiltGame(Category As String)
+	Dim pageId As String = Category.ToLowerCase & "_game"
+	CallSub(B4XPages.GetPage(pageId), "StartSession")
+	B4XPages.ShowPage(pageId)
 End Sub
  
  

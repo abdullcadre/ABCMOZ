@@ -263,6 +263,14 @@ Public Sub GenerateMathQuestion(LevelExpression As String) As String
 	Return a & " " & op & " " & b
 End Sub
 
+' Returns a new list with the same items in random order (the original list is not changed).
+Public Sub ShuffledCopy(Items As List) As List
+	Dim source As List
+	source.Initialize
+	source.AddAll(Items)
+	Return ShuffleList1(source)
+End Sub
+
 Private Sub ShuffleList1(InpuList As List) As List
 	Dim result As List
 	result.Initialize
@@ -571,6 +579,8 @@ Sub GetTextoCategoria(category As String) As String
 			Return Starter.loc.Localize("achieve_province")
 		Case "MATH"
 			Return Starter.loc.Localize("achieve_math")
+		Case "COLORS", "COUNTING", "MEMORY"
+			Return Starter.loc.Localize("achieve_" & category.ToLowerCase)
 		Case Else
 			Return Starter.loc.Localize("achieve_generic")
 	End Select
@@ -791,6 +801,11 @@ Sub FillGameList As List
 
 	' 8. Matemática
 	GamesList.Add(CreateItemMap("8.png", Starter.loc.Localize("game_math_title"), Starter.loc.Localize("game_math_desc"), "MATH", "CHOICE", 0xFFB2EBF2, 0xFF006064))
+
+	' Code-built games (GameShell)
+	GamesList.Add(CreateItemMap("capulana.png", Starter.loc.Localize("game_colors_title"), Starter.loc.Localize("game_colors_desc"), "COLORS", "CODE", 0xFFFFE0B2, 0xFFBF360C))
+	GamesList.Add(CreateItemMap("uva.png", Starter.loc.Localize("game_counting_title"), Starter.loc.Localize("game_counting_desc"), "COUNTING", "CODE", 0xFFC5CAE9, 0xFF1A237E))
+	GamesList.Add(CreateItemMap("9.png", Starter.loc.Localize("game_memory_title"), Starter.loc.Localize("game_memory_desc"), "MEMORY", "CODE", 0xFFE1BEE7, 0xFF4A148C))
 
 	Return GamesList
 End Sub

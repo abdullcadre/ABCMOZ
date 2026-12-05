@@ -19,6 +19,9 @@ Sub Class_Globals
 	Private HomeContainer As AC_Home
 	Private LetterGrid As AC_LetterGrid 
 	Private GameEngine_c As GameEngine
+	Private ColorGamePage As ColorGame
+	Private CountingGamePage As CountingGame
+	Private MemoryGamePage As MemoryGame
 	Private Panel2 As Panel 
 	Dim gender As String=""
 	Dim popup As B4XDialog
@@ -91,6 +94,13 @@ Private Sub InitializeNavigationPages
 	B4XPages.AddPageAndCreate("GameEngine", GameEngine_c)
 	B4XPages.AddPage("home", HomeContainer)
 	B4XPages.AddPageAndCreate("grelhaLetras", LetterGrid) 
+	' Code-built games: page id = "<category>_game" (see AC_Home.OpenCodeBuiltGame)
+	ColorGamePage.Initialize
+	CountingGamePage.Initialize
+	MemoryGamePage.Initialize
+	B4XPages.AddPageAndCreate("colors_game", ColorGamePage)
+	B4XPages.AddPageAndCreate("counting_game", CountingGamePage)
+	B4XPages.AddPageAndCreate("memory_game", MemoryGamePage)
 End Sub 
 
 

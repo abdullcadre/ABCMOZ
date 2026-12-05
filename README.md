@@ -18,6 +18,9 @@
 | **Culture** | Multiple choice | Flag, emblem, capulana and traditional instruments (timbila, chigovia…). |
 | **Provinces** | Map | Finds each province of Mozambique on the map. |
 | **Math** | Number keyboard | Solves addition, subtraction, multiplication and division (new random sums every time). |
+| **Colors** | Multiple choice | Names the colour shown in a big swatch. |
+| **Counting** | Number cards | Counts 1–9 fruits (tapping each fruit says the running count) and picks the number. |
+| **Memory** | Pairs | Finds matching animal pairs across 4 levels (2, 3, 4 and 6 pairs). |
 
 Also included:
 
@@ -51,9 +54,18 @@ ABCMOZ/
     ├── AC_Home.bas      # Home (games, profile, about)
     ├── AC_LetterGrid.bas# Letters/numbers unlock grid
     ├── GameEngine.bas   # Universal engine: TRACE, CHOICE, MAP, SPELLING, MATH
+    ├── GameShell.bas    # Shared frame for code-built games (header, progress, feedback, completion)
+    ├── ColorGame.bas, CountingGame.bas, MemoryGame.bas  # Games built entirely in code
     ├── AC_ChoiceInput.bas, AC_WordGameView.bas, AC_ImageProcessor.bas, AC_VisualEffects.bas, as_drag.bas
     └── Files/           # Layouts (.bal), images, sounds, fonts, loca1.db
 ```
+
+## 🎮 Adding a code-built game
+
+1. Create a class with `B4XPage_Created`, `B4XPage_Appear` and a public `StartSession`, and draw the game inside `Shell.Content` (see `ColorGame.bas`).
+2. Seed its items in a new `Starter.MigrateDatabase` step (one item = one point of progress).
+3. Register the page in `B4XMainPage.InitializeNavigationPages` as `"<category>_game"`, add the card in `Utils.FillGameList` and the category to `AC_Home.HandleGameSelection`.
+4. Add the `game_`, `title_`, `quest_` and `achieve_` translation keys to `loca1.db`.
 
 ## ➕ Adding content
 

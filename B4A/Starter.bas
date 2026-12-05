@@ -22,7 +22,7 @@ Sub Process_Globals
 	Private Const SETTINGS_DB As String = "settings.db" ' definicoes (KVS) num ficheiro proprio
 	' Versao do conteudo. Sempre que adicionares conteudo novo, sobe este numero
 	' e acrescenta um passo em MigrateDatabase.
-	Private Const DB_VERSION As Int = 2
+	Private Const DB_VERSION As Int = 3
 	Public xui As XUI
 	Dim kvs As KeyValueStore 
 	Type AC_CertificateItem (ID As Int, FileName As String, Category As String, DateAdded As String)
@@ -235,7 +235,37 @@ Private Sub MigrateDatabase
 		End Try
 		sqlCurio.EndTransaction
 	End If
+	If v < 3 Then
+		If SeedMiniGames Then v = 3
+	End If
 	SetDbVersion(Min(v, DB_VERSION))
+End Sub
+
+' v3: content for the code-built games (colours, counting, memory).
+Private Sub SeedMiniGames As Boolean
+	sqlCurio.BeginTransaction
+	Try
+		' Colours: the hex value lives in "description" and is used to paint the swatch
+		Dim hexByColorName As Map = CreateMap("VERMELHO": "#E53935", "AZUL": "#1E88E5", "AMARELO": "#FDD835", _
+			"VERDE": "#43A047", "ROSA": "#F48FB1", "ROXO": "#8E24AA", "PRETO": "#212121", _
+			"BRANCO": "#FFFFFF", "CASTANHO": "#6D4C41", "CINZENTO": "#9E9E9E")
+		For Each colorName As String In hexByColorName.Keys
+			InsertItemIfMissing(colorName, "COLORS", hexByColorName.Get(colorName))
+		Next
+		For n = 1 To 9
+			InsertItemIfMissing(n, "COUNTING", "")
+		Next
+		For level = 1 To 4
+			InsertItemIfMissing("LEVEL_" & level, "MEMORY", "")
+		Next
+		sqlCurio.TransactionSuccessful
+		sqlCurio.EndTransaction
+		Return True
+	Catch
+		Log("Error seeding mini-games (v3): " & LastException)
+		sqlCurio.EndTransaction
+		Return False
+	End Try
 End Sub
 
 Private Sub InsertItemIfMissing(Name As String, Category As String, Description As String)
@@ -491,6 +521,9 @@ Sub GetCategoryContext(Category As String) As Map
 		Case "MATH"
 			Title = loc.Localize("title_math")
 			Question = loc.Localize("quest_math")
+		Case "COLORS", "COUNTING", "MEMORY"
+			Title = loc.Localize("title_" & Category.ToLowerCase)
+			Question = loc.Localize("quest_" & Category.ToLowerCase)
 		Case Else
 			Title = loc.Localize("title_else")
 			Question = loc.Localize("quest_else")
@@ -551,6 +584,28 @@ Public Sub GetItemRiddle(ItemName As String) As String
 	Dim res As String = loc.Localize(key)
 	If res.ToLowerCase = key.ToLowerCase Then Return loc.Localize("hint_default")
 	Return res
+End Sub
+
+' Items of a category that are not completed yet (status 0), optionally in random order.
+Public Sub GetPendingItems(Category As String, RandomOrder As Boolean) As List
+	Dim result As List
+	result.Initialize
+	Dim query As String = "SELECT item_name FROM tbl_content WHERE category = ? AND status = 0"
+	If RandomOrder Then query = query & " ORDER BY RANDOM()"
+	Dim rs As ResultSet = sqlCurio.ExecQuery2(query, Array As String(Category.ToUpperCase))
+	Do While rs.NextRow
+		result.Add(rs.GetString("item_name"))
+	Loop
+	rs.Close
+	Return result
+End Sub
+
+' The "description" column of an item ("" when the item does not exist).
+Public Sub GetItemDescription(ItemName As String, Category As String) As String
+	Dim value As Object = sqlCurio.ExecQuerySingleResult2("SELECT description FROM tbl_content WHERE item_name = ? AND category = ?", _
+		Array As String(ItemName, Category.ToUpperCase))
+	If value = Null Then Return ""
+	Return value
 End Sub
 
 ' Lista dos nomes (tal como estao na BD) de uma categoria.
