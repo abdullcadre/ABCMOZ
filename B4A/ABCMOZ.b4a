@@ -335,7 +335,7 @@ Module9=|relative|..\B4XMainPage
 NumberOfFiles=150
 NumberOfLibraries=16
 NumberOfModules=15
-Version=13.5
+Version=14.2
 @EndOfDesignText@
 #Region  Project Attributes 
 	#ApplicationLabel: ABCMOZ
