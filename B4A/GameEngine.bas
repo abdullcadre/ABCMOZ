@@ -467,18 +467,45 @@ End Sub
 Public Sub ParentalGate(ParentRoot As B4XView) As ResumableSub
 	Dim a As Int = Rnd(3, 10)
 	Dim b As Int = Rnd(3, 10)
+	Dim answerField As EditText
+	answerField.Initialize("")
+	Dim content As B4XView = CreateGatePanel(ParentRoot, Starter.loc.LocalizeParams("gate_question", Array(a, b)), answerField)
+
 	Dim dlg As B4XDialog
 	dlg.Initialize(ParentRoot)
 	dlg.Title = Starter.loc.Localize("gate_title")
-	Dim input As B4XInputTemplate
-	input.Initialize
-	input.lblTitle.Text = Starter.loc.LocalizeParams("gate_question", Array(a, b))
-	input.ConfigureForNumbers(False, False)
-	Wait For (dlg.ShowTemplate(input, Starter.loc.Localize("btn_ok"), "", Starter.loc.Localize("btn_cancel"))) Complete (Result As Int)
+	Wait For (dlg.ShowCustom(content, Starter.loc.Localize("btn_ok"), "", Starter.loc.Localize("btn_cancel"))) Complete (Result As Int)
+	Dim keyboard As Phone
+	keyboard.HideKeyboard(ParentRoot)
 	If Result <> xui.DialogResponse_Positive Then Return False
-	If IsNumber(input.Text) And input.Text = a * b Then Return True
+	Dim answer As String = answerField.Text.Trim
+	If IsNumber(answer) And answer = a * b Then Return True
 	ToastMessageShow(Starter.loc.Localize("gate_wrong"), False)
 	Return False
+End Sub
+
+' Content of the grown-ups check: a multi-line question (it does not fit in a
+' single-line dialog title) and a numeric field for the answer.
+Private Sub CreateGatePanel(ParentRoot As B4XView, Question As String, AnswerField As EditText) As B4XView
+	Dim width As Int = Min(ParentRoot.Width - 48dip, 320dip)
+	Dim content As B4XView = xui.CreatePanel("")
+	content.SetLayoutAnimated(0, 0, 0, width, 150dip)
+
+	Dim questionLabel As Label
+	questionLabel.Initialize("")
+	questionLabel.SingleLine = False
+	questionLabel.Gravity = Gravity.CENTER
+	questionLabel.TextSize = 17
+	questionLabel.TextColor = 0xFF2B356E
+	questionLabel.Text = Question
+	content.AddView(questionLabel, 12dip, 8dip, width - 24dip, 80dip)
+
+	AnswerField.InputType = AnswerField.INPUT_TYPE_NUMBERS
+	AnswerField.SingleLine = True
+	AnswerField.Gravity = Gravity.CENTER
+	AnswerField.TextSize = 22
+	content.AddView(AnswerField, (width - 140dip) / 2, 92dip, 140dip, 52dip)
+	Return content
 End Sub
 
 ' Gera e partilha o certificado da categoria (depois da pergunta para adultos).
