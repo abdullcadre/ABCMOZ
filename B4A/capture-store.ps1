@@ -17,6 +17,24 @@ if ($Adb -eq "") {
     $places = @("C:\Android\platform-tools\adb.exe", "C:\Android\SDK\platform-tools\adb.exe", "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe", "$env:ANDROID_HOME\platform-tools\adb.exe")
     foreach ($place in $places) { if (($Adb -eq "") -and (Test-Path $place)) { $Adb = $place } }
 }
+# The adb that is already running, or the one in the SDK that B4A uses
+if ($Adb -eq "") {
+    $running = Get-Process adb -ErrorAction SilentlyContinue | Where-Object { $_.Path } | Select-Object -First 1
+    if ($running) { $Adb = $running.Path }
+}
+$ini = "$env:APPDATA\Anywhere Software\Basic4android\b4xV5.ini"
+if (($Adb -eq "") -and (Test-Path $ini)) {
+    foreach ($line in (Get-Content $ini)) {
+        if ($line -match "^(PlatformFolder|ToolsFolder)=(.+)$") {
+            $folder = $Matches[2].Trim()
+            while (($Adb -eq "") -and $folder) {
+                $place = "$folder\platform-tools\adb.exe"
+                if (Test-Path $place) { $Adb = $place }
+                $folder = Split-Path $folder -Parent
+            }
+        }
+    }
+}
 if (($Adb -eq "") -or -not (Test-Path $Adb)) { Write-Host "adb.exe was not found. Run again with -Adb and its path; scrcpy also has one in its folder." -ForegroundColor Red; exit 1 }
 
 $state = & $Adb get-state
@@ -34,6 +52,7 @@ $screens = @(
     @("7-parrot", "Talking parrot"),
     @("8-trophies", "Trophies, with stickers and a certificate")
 )
+& $Adb shell am start -n com.abdullcadre.abcmoz/.main | Out-Null
 Write-Host "Prepare the app first:" -ForegroundColor Yellow
 Write-Host "  1. In Settings, choose Portuguese and Light, and leave the name empty."
 Write-Host "  2. Play some levels, so that there are stars."
@@ -45,8 +64,13 @@ foreach ($screen in $screens) {
     $answer = Read-Host "Show on the phone: $($screen[1]). Press Enter to take it, or S to skip"
     if ($answer -eq "s") { continue }
     & $Adb shell screencap -p /sdcard/abcmoz-shot.png
-    & $Adb pull /sdcard/abcmoz-shot.png (Join-Path $out "$($screen[0]).png") | Out-Null
-    Write-Host "  saved $($screen[0]).png" -ForegroundColor Green
+    $file = Join-Path $out "$($screen[0]).png"
+    & $Adb pull /sdcard/abcmoz-shot.png $file | Out-Null
+    if ((Test-Path $file) -and ((Get-Item $file).Length -gt 0)) {
+        Write-Host "  saved $($screen[0]).png" -ForegroundColor Green
+    } else {
+        Write-Host "  not saved, run again with -Only $($screen[0].Substring(0, 1))" -ForegroundColor Red
+    }
 }
 & $Adb shell rm -f /sdcard/abcmoz-shot.png
 Write-Host "Done: $out"
