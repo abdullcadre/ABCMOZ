@@ -48,7 +48,7 @@ JOGAR
 DIVERTIR
 • Um papagaio que repete a tua voz.
 • Balões para rebentar, bolhas de sabão e fogo-de-artifício.
-• Timbila, batuque e uma folha para pintar.
+• Timbila, piano, batuque e uma folha para pintar.
 
 ESTRELAS, MEDALHAS E CERTIFICADOS
 Cada fase dá até três estrelas. As estrelas dão medalhas, do bronze ao diamante, e quem termina um jogo recebe um certificado com o seu nome.
@@ -97,7 +97,7 @@ PLAY
 HAVE FUN
 • A parrot that repeats your voice.
 • Balloons to pop, soap bubbles and fireworks.
-• Timbila, drums and a page to paint.
+• Timbila, piano, drums and a page to paint.
 
 STARS, MEDALS AND CERTIFICATES
 Each level gives up to three stars. Stars earn medals, from bronze to diamond, and finishing a game gives a certificate with the name of the child.
@@ -116,10 +116,10 @@ Questions or problems: abdullcadre@gmail.com
 
 ```text
 <pt-PT>
-Imagens realistas em toda a app e novo ícone. Novo piano e timbila como a verdadeira, com músicas para seguir. Novo mapa com as 11 províncias e medalhas do bronze ao diamante.
+O ABCMOZ está todo novo: 32 actividades com imagens realistas, jogos com dez fases, um papagaio que repete a tua voz, piano e timbila com músicas, o mapa das 11 províncias, medalhas e certificados. Sem internet e sem anúncios.
 </pt-PT>
 <en-US>
-Realistic pictures in the whole app and a new icon. New piano, and a timbila like the real one, with songs to follow. New map with the 11 provinces, and medals from bronze to diamond.
+ABCMOZ is all new: 32 activities with realistic pictures, games with ten levels, a parrot that repeats your voice, piano and timbila with songs, the map of the 11 provinces, medals and certificates. Offline, with no ads.
 </en-US>
 ```
 
