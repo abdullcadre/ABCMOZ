@@ -50,12 +50,12 @@ DIVERTIR
 • Balões para rebentar, bolhas de sabão e fogo-de-artifício.
 • Timbila, batuque e uma folha para pintar.
 
-ESTRELAS, AUTOCOLANTES E CERTIFICADOS
-Cada fase dá até três estrelas. As estrelas dão autocolantes, e quem termina um jogo recebe um certificado com o seu nome.
+ESTRELAS, MEDALHAS E CERTIFICADOS
+Cada fase dá até três estrelas. As estrelas dão medalhas, do bronze ao diamante, e quem termina um jogo recebe um certificado com o seu nome.
 
 PARA OS PAIS
 • Sem conta, sem anúncios e sem compras.
-• As ligações e as partilhas pedem a resposta de um adulto.
+• Partilhar um certificado ou apagar o progresso pede a resposta de um adulto.
 • O microfone só é usado pelo papagaio. A voz não é guardada nem enviada.
 
 Em português, inglês e francês, com nomes em changana. Tema claro e escuro.
@@ -99,12 +99,12 @@ HAVE FUN
 • Balloons to pop, soap bubbles and fireworks.
 • Timbila, drums and a page to paint.
 
-STARS, STICKERS AND CERTIFICATES
-Each level gives up to three stars. Stars give stickers, and finishing a game gives a certificate with the name of the child.
+STARS, MEDALS AND CERTIFICATES
+Each level gives up to three stars. Stars earn medals, from bronze to diamond, and finishing a game gives a certificate with the name of the child.
 
 FOR PARENTS
 • No account, no ads and no purchases.
-• Links and sharing ask for the answer of a grown-up.
+• Sharing a certificate or deleting the progress asks for the answer of a grown-up.
 • Only the parrot uses the microphone. The voice is not saved or sent.
 
 In Portuguese, English and French, with names in Changana. Light and dark theme.
@@ -116,10 +116,10 @@ Questions or problems: abdullcadre@gmail.com
 
 ```text
 <pt-PT>
-Imagens realistas em toda a app e novo ícone. Novo piano e timbila como a verdadeira, com músicas para seguir. O mapa tem agora as 11 províncias, com a cidade de Maputo.
+Imagens realistas em toda a app e novo ícone. Novo piano e timbila como a verdadeira, com músicas para seguir. Novo mapa com as 11 províncias e medalhas do bronze ao diamante.
 </pt-PT>
 <en-US>
-Realistic pictures in the whole app and a new icon. New piano, and a timbila like the real one, with songs to follow. The map now has the 11 provinces, with the city of Maputo.
+Realistic pictures in the whole app and a new icon. New piano, and a timbila like the real one, with songs to follow. New map with the 11 provinces, and medals from bronze to diamond.
 </en-US>
 ```
 

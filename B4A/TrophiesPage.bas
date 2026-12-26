@@ -4,7 +4,7 @@ ModulesStructureVersion=1
 Type=Class
 Version=14.2
 @EndOfDesignText@
-'Trophies: one sticker for each eight stars and a certificate for each complete game.
+'Trophies: medals for the stars and a certificate for each complete game.
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
@@ -24,66 +24,99 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	Provider.Initialize
 End Sub
 
+'Everything fits in one screen: the stars and the next medal, the five medals, and one square for each game.
 Private Sub B4XPage_Appear
 	Kit.SetRoot(Root)
 	Kit.PaintBars
+	Dim act As Activity = B4XPages.GetNativeParent(Me)
+	act.Color = Theme.SideBack
 	Dim host As B4XView = Kit.CreatePage(Me, Lang.T("Trophies"))
-	Dim w As Int = Root.Width - 32dip
-	Dim stickers As List = LearnItems.IdsOf("animals")
-	stickers.AddAll(LearnItems.IdsOf("fruits"))
-	Dim total As Int = Progress.TotalStars
-	Dim owned As Int = Min(stickers.Size, Floor(total / Progress.STARS_PER_STICKER))
-	Dim columns As Int = Max(5, Floor(w / 72dip))
-	Dim side As Int = (w - 24dip) / columns
-	Dim stickersH As Int = 108dip + Ceil(stickers.Size / columns) * side + 12dip
-
-	Dim complete As List
-	complete.Initialize
-	For Each g As GameInfo In Games.WithLevels
-		If Progress.LevelsDone(g.Id, g.Levels) = g.Levels Then complete.Add(g)
-	Next
-	Dim listH As Int = 60dip + Max(1, complete.Size) * 68dip + 8dip
-	Dim content As B4XView = Kit.AddScroll(host, 16dip + listH + 16dip + stickersH + 16dip)
+	Dim content As B4XView = Kit.CreatePanel(Theme.CLEAR)
+	host.AddView(content, 0, 0, host.Width, host.Height)
 	Kit.SlideIn(content, 56dip, 0, 0)
+	Dim w As Int = content.Width - 24dip
+	Dim gap As Int = 10dip
+	Dim starsH As Int = 84dip
+	Dim medalsH As Int = Min(content.Height * 0.21, (w - 12dip) / Progress.MEDALS + 54dip)
+	DrawNextMedal(content, 12dip, gap, w, starsH)
+	DrawMedals(content, 12dip, 2 * gap + starsH, w, medalsH)
+	Dim top As Int = 3 * gap + starsH + medalsH
+	DrawGames(content, 12dip, top, w, content.Height - top - gap)
+End Sub
 
+Private Sub DrawNextMedal (Parent As B4XView, Left As Int, Top As Int, Width As Int, Height As Int)
 	Dim c As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
-	content.AddView(c, 16dip, 16dip, w, listH)
-	c.AddView(Kit.CreateLabel(Lang.T("Certificates"), 19, Theme.TextMain, True, "CENTER", "LEFT"), 20dip, 14dip, w - 40dip, 34dip)
-	If complete.Size = 0 Then
-		c.AddView(Kit.CreateIcon(Theme.IC_AWARD, Theme.ROW_GREY, 30dip), 20dip, 72dip, 30dip, 30dip)
-		c.AddView(Kit.CreateLabel(Lang.T("Finish every level of a game to get its certificate."), 15, Theme.TextMuted, False, "CENTER", "LEFT"), 66dip, 60dip, w - 84dip, 56dip)
+	Parent.AddView(c, Left, Top, Width, Height)
+	Dim total As Int = Progress.TotalStars
+	Dim won As Int = Progress.MedalsWon
+	c.AddView(Kit.CreateIcon(Theme.IC_STAR_FULL, Theme.ROW_GOLD, 34dip), 16dip, 12dip, 34dip, 34dip)
+	c.AddView(Kit.CreateLabel(total, 26, Theme.TextMain, True, "CENTER", "LEFT"), 58dip, 10dip, 76dip, 38dip)
+	Dim info As String = Lang.T("You have every medal!")
+	Dim part As Float = 1
+	If won < Progress.MEDALS Then
+		Dim goal As Int = Progress.MedalStars(won + 1)
+		info = Lang.F("{1} stars to the next medal", goal - total)
+		If goal - total = 1 Then info = Lang.T("One star to the next medal")
+		part = total / goal
 	End If
-	For i = 0 To complete.Size - 1
-		Dim done As GameInfo = complete.Get(i)
-		Dim row As B4XView = Kit.CreateClickable(Me, "Ask_Share", done, Theme.Surface, Theme.SurfaceHover, Theme.CLEAR, 12dip)
-		c.AddView(row, 8dip, 60dip + i * 68dip, w - 16dip, 64dip)
-		row.AddView(Kit.CreatePicture("g_" & done.Id, 48dip), 12dip, 8dip, 48dip, 48dip)
-		row.AddView(Kit.CreateLabel(Lang.T(done.Title), 17, Theme.TextMain, True, "CENTER", "LEFT"), 74dip, 0, w - 150dip, 64dip)
-		row.AddView(Kit.CreateIcon(Theme.IC_SHARE, Theme.RowAccent, 22dip), w - 56dip, 21dip, 22dip, 22dip)
-	Next
+	c.AddView(Kit.CreateLabel(info, 15, Theme.TextMuted, False, "CENTER", "RIGHT"), 136dip, 10dip, Width - 152dip, 38dip)
+	Dim track As Int = Width - 32dip
+	c.AddView(Kit.CreateCard(Theme.Line, Theme.Line, 5dip), 16dip, Height - 26dip, track, 10dip)
+	If total > 0 Then c.AddView(Kit.CreateCard(Theme.GOLD, Theme.GOLD, 5dip), 16dip, Height - 26dip, Max(10dip, track * part), 10dip)
+End Sub
 
-	Dim s As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
-	content.AddView(s, 16dip, 32dip + listH, w, stickersH)
-	s.AddView(Kit.CreateLabel(Lang.T("Stickers"), 19, Theme.TextMain, True, "CENTER", "LEFT"), 20dip, 14dip, w - 120dip, 34dip)
-	s.AddView(Kit.CreateLabel(owned & " / " & stickers.Size, 16, Theme.TextMuted, True, "CENTER", "RIGHT"), w - 100dip, 14dip, 80dip, 34dip)
-	Dim missing As Int = Progress.STARS_PER_STICKER - (total Mod Progress.STARS_PER_STICKER)
-	Dim info As String = Lang.F("{1} stars to the next sticker.", missing)
-	If missing = 1 Then info = Lang.T("One star to the next sticker.")
-	If owned = stickers.Size Then info = Lang.T("You have them all!")
-	s.AddView(Kit.CreateLabel(info, 14, Theme.TextMuted, False, "CENTER", "LEFT"), 20dip, 50dip, w - 40dip, 28dip)
-	For i = 0 To stickers.Size - 1
-		Dim id As String = stickers.Get(i)
-		Dim cell As B4XView = Kit.CreatePanel(Theme.CLEAR)
-		s.AddView(cell, 12dip + (i Mod columns) * side, 92dip + Floor(i / columns) * side, side, side)
-		If i < owned Then
-			Kit.AddPicture(cell, id, side - 14dip)
-			Kit.PopIn(cell, 120 + i * 18)
-		Else
-			Dim hidden As B4XView = Kit.CreateCard(Theme.SurfaceSoft, Theme.Line, side / 2)
-			cell.AddView(hidden, 8dip, 8dip, side - 16dip, side - 16dip)
-			hidden.AddView(Kit.CreateIcon(Theme.IC_LOCK, Theme.ROW_GREY, 18dip), (side - 34dip) / 2, (side - 34dip) / 2, 18dip, 18dip)
-		End If
+Private Sub DrawMedals (Parent As B4XView, Left As Int, Top As Int, Width As Int, Height As Int)
+	Dim c As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
+	Parent.AddView(c, Left, Top, Width, Height)
+	Dim won As Int = Progress.MedalsWon
+	Dim cell As Int = (Width - 12dip) / Progress.MEDALS
+	Dim side As Int = Max(16dip, Min(cell - 6dip, Height - 50dip))
+	For i = 1 To Progress.MEDALS
+		Dim x As Int = 6dip + (i - 1) * cell
+		Dim name As String = Lang.T(Progress.MedalName(i))
+		Dim face As B4XView = Kit.CreatePicture("medal" & i, side)
+		c.AddView(Kit.Describe(face, name), x + (cell - side) / 2, 8dip, side, side)
+		If i > won Then face.Alpha = 0.22 Else Kit.PopIn(face, 80 + i * 60)
+		c.AddView(Kit.CreateLabel(name, 12, IIf(i > won, Theme.TextMuted, Theme.TextMain), True, "CENTER", "CENTER"), x, Height - 40dip, cell, 17dip)
+		c.AddView(Kit.CreateIcon(Theme.IC_STAR_FULL, IIf(i > won, Theme.ROW_GREY, Theme.ROW_GOLD), 11dip), x + cell / 2 - 18dip, Height - 20dip, 11dip, 11dip)
+		c.AddView(Kit.CreateLabel(Progress.MedalStars(i), 11, Theme.TextMuted, False, "CENTER", "LEFT"), x + cell / 2 - 4dip, Height - 23dip, 32dip, 17dip)
 	Next
+End Sub
+
+'One square for each game. Complete ones share their certificate.
+Private Sub DrawGames (Parent As B4XView, Left As Int, Top As Int, Width As Int, Height As Int)
+	Dim c As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
+	Parent.AddView(c, Left, Top, Width, Height)
+	Dim list1 As List = Games.WithLevels
+	Dim columns As Int = 6
+	Dim rows As Int = Ceil(list1.Size / columns)
+	Dim complete As Int = 0
+	Dim cw As Int = (Width - 16dip) / columns
+	Dim ch As Int = (Height - 72dip) / rows
+	Dim side As Int = Max(16dip, Min(cw - 14dip, ch - 14dip))
+	For i = 0 To list1.Size - 1
+		Dim g As GameInfo = list1.Get(i)
+		Dim done As Int = Progress.LevelsDone(g.Id, g.Levels)
+		Dim full As Boolean = (done = g.Levels)
+		If full Then complete = complete + 1
+		Dim p As B4XView = Kit.CreateClickable(Me, IIf(full, "Ask_Share", "Tell_Missing"), g, IIf(full, Theme.GoodSoft, Theme.CLEAR), Theme.SurfaceHover, IIf(full, Theme.GOOD, Theme.CLEAR), 10dip)
+		c.AddView(Kit.Describe(p, Lang.T(g.Title)), 8dip + (i Mod columns) * cw + 1dip, 46dip + Floor(i / columns) * ch + 1dip, cw - 2dip, ch - 2dip)
+		Dim picture As B4XView = Kit.CreatePicture("g_" & g.Id, side)
+		p.AddView(picture, (cw - 2dip - side) / 2, (ch - 12dip - side) / 2, side, side)
+		If done = 0 Then picture.Alpha = 0.4
+		Dim track As Int = cw - 18dip
+		p.AddView(Kit.CreateCard(Theme.Line, Theme.Line, 2dip), 8dip, ch - 9dip, track, 4dip)
+		If done > 0 Then p.AddView(Kit.CreateCard(Theme.GOOD, Theme.GOOD, 2dip), 8dip, ch - 9dip, Max(4dip, track * done / g.Levels), 4dip)
+	Next
+	c.AddView(Kit.CreateLabel(Lang.T("Certificates"), 17, Theme.TextMain, True, "CENTER", "LEFT"), 16dip, 10dip, Width - 120dip, 30dip)
+	c.AddView(Kit.CreateLabel(complete & " / " & list1.Size, 16, Theme.TextMuted, True, "CENTER", "RIGHT"), Width - 96dip, 10dip, 80dip, 30dip)
+	c.AddView(Kit.CreateLabel(Lang.T("Finish every level of a game to get its certificate."), 11, Theme.TextMuted, False, "CENTER", "CENTER"), 8dip, Height - 25dip, Width - 16dip, 20dip)
+End Sub
+
+Private Sub Tell_Missing (Value As Object)
+	Dim g As GameInfo = Value
+	Dim missing As Int = g.Levels - Progress.LevelsDone(g.Id, g.Levels)
+	Kit.ShowToast(Lang.T(g.Title) & ": " & Lang.F("{1} levels left", missing))
 End Sub
 
 'The certificate leaves the app, so a grown-up answers first.

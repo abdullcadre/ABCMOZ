@@ -55,13 +55,13 @@ It is written in [B4A](https://www.b4x.com/b4a.html) and uses only the libraries
 
 - Letters and numbers have one level for each sign, always open. The other 22 games have ten levels, and each one opens when the level before has a star.
 - Each level gives one to three stars. A mistake never ends the game.
-- Every eight stars give a sticker, up to 43.
+- Stars earn five medals: bronze (15), silver (60), gold (150), platinum (350) and diamond (700).
 - Finishing every level of a game gives a certificate with the name of the child, ready to share.
 
 ## For parents
 
 - A multiplication question protects the sharing of certificates and the deleting of the progress. The links in About open directly.
-- The first start asks for the name of the child. It is optional and only used in the certificates.
+- The app asks for the name of the child on the first start and, while it is empty, once each time the app is used. It is optional and only used in the certificates.
 - After some levels, the app asks for a review on Google Play, at most twice. It can be refused.
 - The voice, the sounds, the language and the theme are changed in Settings.
 - The talking parrot asks for the microphone only when its button is tapped. The voice is repeated from memory and is never saved or sent.
@@ -108,7 +108,7 @@ ABCMOZ/
 │   ├── ArcadePage.bas         Balloons, bubbles, fruit and mouse
 │   ├── MusicPage.bas          Timbila, piano, drums and repeat the music
 │   ├── TalkPage.bas, PaintPage.bas, FireworksPage.bas
-│   ├── TrophiesPage.bas       Stickers and certificates
+│   ├── TrophiesPage.bas       Medals and certificates
 │   ├── SettingsPage.bas, AboutPage.bas
 │   ├── LearnItems.bas         Names and riddles
 │   ├── Progress.bas           Stars, and the import from 2.3.0

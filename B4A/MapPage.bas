@@ -5,7 +5,7 @@ Type=Class
 Version=14.2
 @EndOfDesignText@
 'Provinces: first guess the name of the one in red, then find each one on the map.
-' provinces.txt has their borders, simplified from Natural Earth.
+' provinces.txt has their borders and, first, the land and the lakes around them, simplified from Natural Earth.
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
@@ -28,7 +28,8 @@ Sub Class_Globals
 	Private NamesPanel As B4XView
 	Private Const CITY As String = "maputocidade"
 	Private RoundNumber As Int
-	Private Const MAP_W As Float = 615
+	Private Const MAP_W As Float = 612
+	Private CityLabel As B4XRect 'place of the name of the city, over the sea
 	Private Const MAP_H As Float = 1000
 End Sub
 
@@ -100,6 +101,7 @@ Public Sub Start_Level
 	Dim body As B4XView = Shell.Body
 	Dim top As Int = Shell.ShowPrompt("", "")
 	Stage = xui.CreatePanel("Stage")
+	Stage.Color = AroundColor("sea")
 	Dim namesH As Int = 0
 	If AsksName Then
 		namesH = 132dip
@@ -107,11 +109,11 @@ Public Sub Start_Level
 		NamesPanel = Kit.CreatePanel(Theme.CLEAR)
 		body.AddView(NamesPanel, 16dip, body.Height - namesH - 8dip, body.Width - 32dip, namesH)
 	End If
-	body.AddView(Stage, 0, top, body.Width, body.Height - top - namesH - 16dip)
+	body.AddView(Stage, 0, top, body.Width, body.Height - top - namesH - IIf(namesH > 0, 16dip, 0))
 	FreeCanvas
 	cvs.Initialize(Stage)
 	CanvasReady = True
-	Zoom = Min((Stage.Width - 32dip) / MAP_W, (Stage.Height - 16dip) / MAP_H)
+	Zoom = Min((Stage.Width - 32dip) / MAP_W, (Stage.Height - 24dip) / MAP_H)
 	MapLeft = (Stage.Width - MAP_W * Zoom) / 2
 	MapTop = (Stage.Height - MAP_H * Zoom) / 2
 	Ask
@@ -176,38 +178,69 @@ End Sub
 Private Sub DrawMap (Wrong As String)
 	If CanvasReady = False Then Return
 	cvs.ClearRect(cvs.TargetRect)
-	Dim border As Int = Theme.Background
-	Dim ids As List = LearnItems.IdsOf("provinces")
-	DrawCityFrame
+	Dim border As Int = 0xFF4A4F57
+	If Theme.Dark Then border = 0xFF111417
 	For Each part As MapPart In Parts
 		Dim shape As B4XPath = PathOf(part)
-		Dim color As Int = SoftColor(ids.IndexOf(part.Id))
-		If AsksName Then color = Theme.Line
+		If part.Id = "land" Or part.Id = "water" Then
+			cvs.DrawPath(shape, AroundColor(part.Id), True, 0)
+			Continue
+		End If
+		Dim color As Int = SoftColor(part.Id)
 		If Found.IndexOf(part.Id) >= 0 Then color = Theme.GOOD
 		If AsksName And part.Id = Wanted And Found.IndexOf(part.Id) < 0 Then color = Theme.PRIMARY
 		If part.Id = Wrong Then color = Theme.PRIMARY
 		cvs.DrawPath(shape, color, True, 0)
-		cvs.DrawPath(shape, border, False, 2dip)
+		cvs.DrawPath(shape, border, False, 1.3dip)
 	Next
+	DrawCityLabel
 	Dim font As B4XFont = Kit.FontOf(True, 12)
 	Dim last As String = ""
 	For Each part As MapPart In Parts
-		If part.Id = last Then Continue 'islands and the enlarged city come after the main part
+		If part.Id = last Or part.Id = CITY Then Continue 'islands come after the main part
 		last = part.Id
 		If Found.IndexOf(part.Id) >= 0 Or part.Id = Wrong Then DrawName(part, font)
 	Next
 	cvs.Invalidate
 End Sub
 
-'The city of Maputo is the smallest province. It is drawn in its place and again, larger, in a frame over the sea.
-Private Sub DrawCityFrame
-	Dim frame As B4XRect
-	frame.Initialize(MapLeft + 320 * Zoom, MapTop + 825 * Zoom, MapLeft + 560 * Zoom, MapTop + 995 * Zoom)
-	cvs.DrawLine(MapLeft + 128 * Zoom, MapTop + 936 * Zoom, MapLeft + 320 * Zoom, MapTop + 910 * Zoom, Theme.TextMuted, 1.5dip)
+'The city of Maputo is too small to touch, so a line takes it to a label over the sea.
+Private Sub DrawCityLabel
+	Dim font As B4XFont = Kit.FontOf(True, 12)
+	Dim text As String = "?"
+	Dim back As Int = Theme.WHITE
+	Dim front As Int = 0xFF26262B
+	If Found.IndexOf(CITY) >= 0 Then
+		text = LearnItems.NameOf(CITY)
+		back = Theme.GOOD
+		front = Theme.WHITE
+	Else If AsksName And Wanted = CITY Then
+		back = Theme.PRIMARY
+		front = Theme.WHITE
+	End If
+	Dim x As Float = MapLeft + 138 * Zoom
+	Dim y As Float = MapTop + 938 * Zoom
+	Dim size As B4XRect = cvs.MeasureText(text, font)
+	Dim left As Float = MapLeft + 215 * Zoom
+	CityLabel.Initialize(left, y - 12dip, left + Max(34dip, size.Width + 18dip), y + 12dip)
+	cvs.DrawLine(x, y, left, y, 0xFF26262B, 1.5dip)
+	cvs.DrawCircle(x, y, 3.5dip, back, True, 0)
+	cvs.DrawCircle(x, y, 3.5dip, 0xFF26262B, False, 1.2dip)
 	Dim round1 As B4XPath
-	round1.InitializeRoundedRect(frame, 12dip)
-	cvs.DrawPath(round1, Theme.Surface, True, 0)
-	cvs.DrawPath(round1, Theme.TextMuted, False, 1.5dip)
+	round1.InitializeRoundedRect(CityLabel, 12dip)
+	cvs.DrawPath(round1, back, True, 0)
+	cvs.DrawPath(round1, 0xFF4A4F57, False, 1.2dip)
+	cvs.DrawText(text, CityLabel.CenterX, y + 4.5dip, font, front, "CENTER")
+End Sub
+
+'Sea, lakes and the countries around.
+Private Sub AroundColor (Kind As String) As Int
+	If Kind = "land" Then
+		If Theme.Dark Then Return 0xFF2B2F33
+		Return 0xFFEFE8DA
+	End If
+	If Theme.Dark Then Return 0xFF1E3A4F
+	Return 0xFFC4E3F4
 End Sub
 
 Private Sub PathOf (Part As MapPart) As B4XPath
@@ -219,15 +252,19 @@ Private Sub PathOf (Part As MapPart) As B4XPath
 	Return shape
 End Sub
 
-Private Sub SoftColor (Index As Int) As Int
-	Dim light() As Int = Array As Int(0xFFFFB74D, 0xFF81C784, 0xFF64B5F6, 0xFFF06292, 0xFFBA68C8, 0xFFFFD54F, 0xFF4DB6AC, 0xFFFF8A65, 0xFF7986CB, 0xFFAED581, 0xFFE57373)
-	Return light(Index Mod light.Length)
+'Four soft colours, never the same in two provinces that touch. Red and green are kept for the answers.
+Private Sub SoftColor (Id As String) As Int
+	Dim groups As Map = CreateMap("tete": 0, "cabodelgado": 0, "inhambane": 0, "niassa": 1, "sofala": 1, "maputo": 1, "zambezia": 2, "gaza": 2)
+	Dim colors1() As Int = Array As Int(0xFFBFD0F2, 0xFFFFEFA8, 0xFFDCC8EE, 0xFFFFD0AE)
+	If Theme.Dark Then colors1 = Array As Int(0xFF8FA6D6, 0xFFD9C46F, 0xFFB096CC, 0xFFE0A67C)
+	Dim index As Int = groups.GetDefault(Id, 3)
+	Return colors1(index)
 End Sub
 
 Private Sub DrawName (Part As MapPart, Font As B4XFont)
 	'place of each name on the map, in its own units
-	Dim places As Map = CreateMap("maputo": "90,972", CITY: "440,972", "gaza": "95,760", "inhambane": "205,745", "sofala": "215,520", "manica": "130,520", _
-		"tete": "110,320", "zambezia": "350,385", "nampula": "480,265", "cabodelgado": "500,115", "niassa": "345,130")
+	Dim places As Map = CreateMap("maputo": "118,880", "gaza": "142,792", "inhambane": "248,740", "sofala": "264,480", "manica": "182,540", _
+		"tete": "130,300", "zambezia": "395,370", "nampula": "515,275", "cabodelgado": "522,120", "niassa": "350,165")
 	Dim xy() As String = Regex.Split(",", places.Get(Part.Id))
 	Dim x As Float = MapLeft + xy(0) * Zoom
 	Dim y As Float = MapTop + xy(1) * Zoom
@@ -260,7 +297,7 @@ Private Sub Stage_Touch (Action As Int, X As Float, Y As Float)
 	If Action <> Stage.TOUCH_ACTION_DOWN Or Locked Or AsksName Then Return
 	Dim mapX As Float = (X - MapLeft) / Zoom
 	Dim mapY As Float = (Y - MapTop) / Zoom
-	If mapX > 320 And mapX < 560 And mapY > 825 Then
+	If X > CityLabel.Left - 40dip And X < CityLabel.Right + 16dip And Y > CityLabel.Top - 12dip And Y < CityLabel.Bottom + 12dip Then
 		Choose_Province(CITY)
 		Return
 	End If

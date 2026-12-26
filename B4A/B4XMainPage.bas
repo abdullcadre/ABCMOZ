@@ -18,6 +18,8 @@ Sub Class_Globals
 	Private SideOpen As Boolean
 	Private PlacesOfScroll(3) As Int
 	Private MainScroll As ScrollView
+	Private Visits As Int 'times this page was shown since the app opened
+	Private Reminded As Boolean
 
 	Private Const TITLE_H As Int = 56dip
 	Private Const TABS_H As Int = 64dip
@@ -148,11 +150,15 @@ Private Sub BuildPage
 	BuildSide
 End Sub
 
-'The first time, asks for the name. After some levels, asks for a review in the store, at most twice.
+'Asks for the name the first time and, while it is empty, once each time the app is used, on the way back from a page.
+'After some levels, asks for a review in the store, at most twice.
 Private Sub AskSomething
-	If Prefs.GetValue("name_asked", "") = "" Then
-		Prefs.PutValue("name_asked", "yes")
-		If Prefs.GetValue("name", "") = "" Then
+	Visits = Visits + 1
+	If Prefs.GetValue("name", "") = "" Then
+		Dim first As Boolean = Prefs.GetValue("name_asked", "") = ""
+		If first Or (Visits > 1 And Reminded = False) Then
+			Prefs.PutValue("name_asked", "yes")
+			If first = False Then Reminded = True
 			Kit.AskName(Me, "Name_Done", "")
 			Return
 		End If

@@ -9,7 +9,7 @@ Sub Process_Globals
 	Private Const PROGRESS_FILE As String = "progress.map"
 	Private Const OLD_DB As String = "oaaaa.db"
 	Private Const OLD_SETTINGS As String = "settings.db"
-	Public Const STARS_PER_STICKER As Int = 8
+	Public Const MEDALS As Int = 5
 	Private Values As Map
 End Sub
 
@@ -83,6 +83,26 @@ Public Sub LevelsWithStars As Int
 		If stars > 0 Then total = total + 1
 	Next
 	Return total
+End Sub
+
+'Stars needed for each medal: bronze, silver, gold, platinum and diamond.
+Public Sub MedalStars (Medal As Int) As Int
+	Dim needed() As Int = Array As Int(15, 60, 150, 350, 700)
+	Return needed(Medal - 1)
+End Sub
+
+Public Sub MedalName (Medal As Int) As String
+	Dim names() As String = Array As String("Bronze", "Silver", "Gold", "Platinum", "Diamond")
+	Return names(Medal - 1)
+End Sub
+
+Public Sub MedalsWon As Int
+	Dim total As Int = TotalStars
+	Dim won As Int = 0
+	For i = 1 To MEDALS
+		If total >= MedalStars(i) Then won = i
+	Next
+	Return won
 End Sub
 
 Public Sub Reset

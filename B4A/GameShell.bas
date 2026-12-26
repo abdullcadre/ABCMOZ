@@ -118,40 +118,37 @@ End Sub
 'Only the last level of a game opens a dialog.
 Public Sub Finish (Stars As Int)
 	Dim g As GameInfo = Main1.CurrentGame
-	Dim stickersBefore As Int = Floor(Progress.TotalStars / Progress.STARS_PER_STICKER)
+	Dim medalsBefore As Int = Progress.MedalsWon
 	Progress.SetStars(g.Id, Main1.CurrentLevel, Stars)
-	Dim newSticker As Boolean = Floor(Progress.TotalStars / Progress.STARS_PER_STICKER) > stickersBefore And stickersBefore < TrophyCount
+	Dim medal As Int = Progress.MedalsWon
+	If medal = medalsBefore Then medal = 0 'no new medal
 	Sounds.Play("win")
 	Dim praise As String = Lang.T("Well done!")
 	If Stars = 3 Then praise = Lang.T("Perfect!")
 	If Stars = 1 Then praise = Lang.T("You did it!")
 	If Main1.CurrentLevel < g.Levels Then
 		Main1.CurrentLevel = Main1.CurrentLevel + 1
-		If newSticker Then praise = Lang.T("New sticker!")
+		If medal > 0 Then praise = Lang.F("Medal: {1}", Lang.T(Progress.MedalName(medal)))
 		'delayed, so that the game ends what it is doing before it starts again
 		NextStars = Stars
 		NextPraise = praise
 		CallSubDelayed(Target, "Start_Level")
 	Else
-		ShowEnd(Stars, praise, newSticker)
+		ShowEnd(Stars, praise, medal)
 	End If
 End Sub
 
-Private Sub ShowEnd (Stars As Int, Praise As String, NewSticker As Boolean)
+Private Sub ShowEnd (Stars As Int, Praise As String, Medal As Int)
 	Dim w As Int = Min(360dip, Root.Width - 40dip)
 	Dim y As Int = 156dip
-	If NewSticker Then y = 200dip
+	If Medal > 0 Then y = 200dip
 	Dim box As B4XView = Kit.OpenDialog(w, y + 142dip)
 	Kit.AddStars(box, Stars, (w - 200dip) / 2, 28dip, 60dip, 10dip)
 	box.AddView(Kit.CreateLabel(Praise, 24, Theme.TextMain, True, "CENTER", "CENTER"), 16dip, 100dip, w - 32dip, 44dip)
-	If NewSticker Then box.AddView(Kit.CreateLabel(Lang.T("You have a new sticker in Trophies."), 15, Theme.TextMuted, False, "CENTER", "CENTER"), 16dip, 144dip, w - 32dip, 32dip)
+	If Medal > 0 Then box.AddView(Kit.CreateLabel(Lang.F("New medal: {1}", Lang.T(Progress.MedalName(Medal))), 17, Theme.Accent, True, "CENTER", "CENTER"), 16dip, 144dip, w - 32dip, 32dip)
 	box.AddView(Kit.CreateButton(Me, "Go_Back", "", Lang.T("Continue"), -1, "primary", w - 40dip, 56dip), 20dip, y, w - 40dip, 56dip)
 	box.AddView(Kit.CreateButton(Me, "Play_Again", "", Lang.T("Again"), Theme.IC_AGAIN, "soft", w - 40dip, 52dip), 20dip, y + 70dip, w - 40dip, 52dip)
 	Sounds.Speak(Praise)
-End Sub
-
-Private Sub TrophyCount As Int
-	Return LearnItems.IdsOf("animals").Size + LearnItems.IdsOf("fruits").Size
 End Sub
 
 Private Sub Play_Again (Value As Object)
