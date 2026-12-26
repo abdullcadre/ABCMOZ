@@ -2,256 +2,161 @@
 Group=Default Group
 ModulesStructureVersion=1
 Type=Class
-Version=13.4
+Version=14.2
 @EndOfDesignText@
-' ############################################################
-' Author: @Abdullcadre (https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-' Date: 05/12/2026
-' Version: 1.0.0
-' Description: Reusable screen frame for code-built mini-games.
-'              Builds the header (back button, title, question), the progress
-'              bar and the content area, and provides shared feedback
-'              (success, mistake) and the completion overlay.
-'              Games only draw their own content inside "Content".
-' ############################################################
-
-#Event: BackClicked
-#Event: ReplayClicked
-#Event: CertificateClicked
-
+'Frame shared by all the games: title, progress, spoken question and the result with stars.
+'The page only draws the game inside Body and calls GoodAnswer, BadAnswer and Finish.
 Sub Class_Globals
-	Private xui As XUI
-	Private mCallBack As Object
-	Private mEventName As String
-	Private mRoot As B4XView
-	Private mAccentColor As Int
-
-	Public Content As B4XView
-
-	Private lblTitle As B4XView
-	Private lblQuestion As B4XView
-	Private lblProgress As B4XView
-	Private pnlProgressTrack As B4XView
-	Private pnlProgressFill As B4XView
-	Private pnlCompletion As B4XView
-	Private effects As AC_VisualEffects
-	Private mIsBuilt As Boolean
-
-	Public Const COLOR_BACKGROUND As Int = 0xFFFFFFFF
-	Public Const COLOR_CARD As Int = 0xFFF4F6F8
-	Public Const COLOR_CARD_BORDER As Int = 0xFFDADFE5
-	Public Const COLOR_TEXT As Int = 0xFF2B356E
-	Public Const COLOR_MUTED As Int = 0xFF6B7280
-	Public Const COLOR_CORRECT As Int = 0xFFC8E6C9
-	Public Const COLOR_WRONG As Int = 0xFFFFCDD2
-
-	Private Const FONT_TITLE As String = "Fredoka.ttf"
-	Private Const FONT_BODY As String = "Livvic-SemiBold.ttf"
-	Private Const SUCCESS_EFFECT_MS As Int = 1500
-	' SetLayoutAnimated scales from the current size, so a view must never be
-	' animated from a width of 0 (it would divide by zero and crash with NaN).
-	Private Const MIN_ANIMATED_SIZE As Int = 2
+	Private Target As Object
+	Private Main1 As B4XMainPage
+	Private Kit As UIKit
+	Private Root As B4XView
+	Public Body As B4XView
+	Private Dots As List
+	Private Spoken As String
+	Private lblPrompt As B4XView
+	Public Mistakes As Int
+	Private DoneSteps As Int
+	Public Const PROMPT_H As Int = 64dip
 End Sub
 
-Public Sub Initialize (Callback As Object, EventName As String)
-	mCallBack = Callback
-	mEventName = EventName
+Public Sub Initialize (TargetPage As Object)
+	Target = TargetPage
+	Main1 = B4XPages.MainPage
+	Kit = Main1.Kit
 End Sub
 
-Public Sub getIsBuilt As Boolean
-	Return mIsBuilt
+'Clears the page and draws the frame. StepCount is the number of dots; with 0 there are none.
+Public Sub Start (RootView As B4XView, StepCount As Int)
+	Root = RootView
+	Mistakes = 0
+	DoneSteps = 0
+	Spoken = ""
+	Kit.SetRoot(Root)
+	Kit.PaintBars
+	Dim act As Activity = B4XPages.GetNativeParent(Target)
+	act.Color = Theme.SideBack
+	Dim g As GameInfo = Main1.CurrentGame
+	Dim host As B4XView = Kit.CreatePage(Me, Lang.T(g.Title))
+	Dim top As Int = 0
+	If g.Levels > 0 Then
+		Dim tag As B4XView = Kit.CreateCard(Theme.AccentSoft, Theme.AccentSoft, 14dip)
+		Root.AddView(tag, Root.Width - 116dip, 14dip, 100dip, 28dip)
+		tag.AddView(Kit.CreateLabel(Lang.F("Level {1}", Main1.CurrentLevel), 14, Theme.Accent, True, "CENTER", "CENTER"), 4dip, 0, 92dip, 28dip)
+	End If
+	Dots.Initialize
+	If StepCount > 0 Then
+		Dim gap As Int = 6dip
+		Dim dw As Int = (Root.Width - 32dip - gap * (StepCount - 1)) / StepCount
+		For i = 0 To StepCount - 1
+			Dim dot As B4XView = Kit.CreateCard(Theme.Line, Theme.Line, 4dip)
+			host.AddView(dot, 16dip + i * (dw + gap), 12dip, dw, 8dip)
+			Dots.Add(dot)
+		Next
+		top = 28dip
+	End If
+	Body = Kit.CreatePanel(Theme.CLEAR)
+	host.AddView(Body, 0, top, host.Width, host.Height - top)
 End Sub
 
-' Builds the frame inside Root. Call it once, when Root already has its final size.
-Public Sub Build (Root As B4XView, AccentColor As Int)
-	mRoot = Root
-	mAccentColor = AccentColor
-	mRoot.Color = COLOR_BACKGROUND
-
-	Dim margin As Int = 16dip
-	Dim width As Int = mRoot.Width
-
-	Dim btnBack As ImageView
-	btnBack.Initialize("Back")
-	Dim backView As B4XView = btnBack
-	mRoot.AddView(backView, margin, margin, 40dip, 40dip)
-	backView.SetBitmap(xui.LoadBitmapResize(File.DirAssets, "icons8_back_arrow_96px.png", 40dip, 40dip, True))
-
-	lblTitle = CreateLabel("", FONT_TITLE, 22, mAccentColor)
-	mRoot.AddView(lblTitle, 64dip, margin, width - 128dip, 40dip)
-
-	lblQuestion = CreateLabel("", FONT_BODY, 15, COLOR_MUTED)
-	mRoot.AddView(lblQuestion, margin, 60dip, width - 2 * margin, 44dip)
-
-	pnlProgressTrack = xui.CreatePanel("")
-	mRoot.AddView(pnlProgressTrack, margin, 112dip, width - 2 * margin - 56dip, 10dip)
-	pnlProgressTrack.SetColorAndBorder(COLOR_CARD, 0, 0, 5dip)
-	pnlProgressFill = xui.CreatePanel("")
-	pnlProgressTrack.AddView(pnlProgressFill, 0, 0, MIN_ANIMATED_SIZE, 10dip)
-	pnlProgressFill.SetColorAndBorder(mAccentColor, 0, 0, 5dip)
-
-	lblProgress = CreateLabel("", FONT_BODY, 13, COLOR_MUTED)
-	mRoot.AddView(lblProgress, width - margin - 52dip, 104dip, 52dip, 26dip)
-
-	Dim contentTop As Int = 140dip
-	Content = xui.CreatePanel("")
-	mRoot.AddView(Content, margin, contentTop, width - 2 * margin, mRoot.Height - contentTop - margin)
-
-	effects.Initialize(mRoot)
-	mIsBuilt = True
+'Question at the top of Body, with a button that says it again. Returns the height it takes.
+Public Sub ShowPrompt (Text As String, ToSpeak As String) As Int
+	Spoken = ToSpeak
+	Dim w As Int = Body.Width - 32dip
+	Dim box As B4XView = Kit.CreateClickable(Me, "Say_Again", "", Theme.Surface, Theme.SurfaceHover, Theme.Line, 14dip)
+	Body.AddView(box, 16dip, 4dip, w, PROMPT_H - 8dip)
+	box.AddView(Kit.CreateIcon(Theme.IC_VOICE, Theme.RowAccent, 24dip), 16dip, 16dip, 24dip, 24dip)
+	lblPrompt = Kit.CreateLabel(Text, 19, Theme.TextMain, True, "CENTER", "LEFT")
+	box.AddView(lblPrompt, 54dip, 2dip, w - 66dip, PROMPT_H - 12dip)
+	Sounds.Speak(ToSpeak)
+	Return PROMPT_H + 4dip
 End Sub
 
-' ------------------------------------------------------------
-' Header
-' ------------------------------------------------------------
-
-Public Sub SetTexts (Title As String, Question As String)
-	lblTitle.Text = Title
-	lblQuestion.Text = Question
+Public Sub ChangePrompt (Text As String, ToSpeak As String)
+	Spoken = ToSpeak
+	lblPrompt.Text = Text
+	Sounds.Speak(ToSpeak)
 End Sub
 
-Public Sub SetQuestion (Question As String)
-	lblQuestion.Text = Question
+Private Sub Say_Again (Value As Object)
+	Sounds.Speak(Spoken)
 End Sub
 
-Public Sub SetProgress (Done As Int, Total As Int)
-	lblProgress.Text = Done & "/" & Total
-	Dim ratio As Float = 0
-	If Total > 0 Then ratio = Min(1, Done / Total)
-	Dim fillWidth As Int = Max(MIN_ANIMATED_SIZE, pnlProgressTrack.Width * ratio)
-	pnlProgressFill.SetLayoutAnimated(250, 0, 0, fillWidth, pnlProgressTrack.Height)
-	pnlProgressFill.Visible = Done > 0
+'One more step done: paints a dot.
+Public Sub StepDone
+	If DoneSteps < Dots.Size Then
+		Dim dot As B4XView = Dots.Get(DoneSteps)
+		dot.SetColorAndBorder(Theme.GOOD, 0, Theme.GOOD, 4dip)
+	End If
+	DoneSteps = DoneSteps + 1
 End Sub
 
-Public Sub ApplySystemBars
-	Utils.ApplySystemBarsAuto(COLOR_BACKGROUND, COLOR_BACKGROUND)
+Public Sub GoodAnswer
+	Sounds.Play("good")
+	StepDone
 End Sub
 
-' ------------------------------------------------------------
-' Building blocks for game content
-' ------------------------------------------------------------
-
-' Label without click events (the game owns the clickable parent panel).
-Public Sub CreateLabel (Text As String, FontFile As String, Size As Float, TextColor As Int) As B4XView
-	Dim lbl As Label
-	lbl.Initialize("")
-	Dim labelView As B4XView = lbl
-	labelView.Font = xui.CreateFont(Typeface.LoadFromAssets(FontFile), Size)
-	labelView.TextColor = TextColor
-	labelView.SetTextAlignment("CENTER", "CENTER")
-	labelView.Text = Text
-	Return labelView
+Public Sub BadAnswer
+	Mistakes = Mistakes + 1
+	Sounds.Play("bad")
 End Sub
 
-' Styles a panel created by the game (so its events go to the game) as an answer card.
-Public Sub DecorateOption (Card As B4XView, Text As String, TextSize As Float)
-	Card.SetColorAndBorder(COLOR_CARD, 2dip, COLOR_CARD_BORDER, 14dip)
-	Dim lbl As B4XView = CreateLabel(Text, FONT_TITLE, TextSize, COLOR_TEXT)
-	Card.AddView(lbl, 0, 0, Card.Width, Card.Height)
+Public Sub StarsFromMistakes As Int
+	If Mistakes = 0 Then Return 3
+	If Mistakes <= 2 Then Return 2
+	Return 1
 End Sub
 
-Public Sub MarkCorrect (Card As B4XView)
-	Card.SetColorAndBorder(COLOR_CORRECT, 2dip, 0xFF43A047, 14dip)
+'Keeps the result and shows it over the game.
+Public Sub Finish (Stars As Int)
+	Dim g As GameInfo = Main1.CurrentGame
+	Dim stickersBefore As Int = Floor(Progress.TotalStars / Progress.STARS_PER_STICKER)
+	Progress.SetStars(g.Id, Main1.CurrentLevel, Stars)
+	Dim newSticker As Boolean = Floor(Progress.TotalStars / Progress.STARS_PER_STICKER) > stickersBefore And stickersBefore < TrophyCount
+	Sounds.Play("win")
+	Dim w As Int = Min(360dip, Root.Width - 40dip)
+	Dim h As Int = 312dip
+	If newSticker Then h = 356dip
+	Dim box As B4XView = Kit.OpenDialog(w, h)
+	Kit.AddStars(box, Stars, (w - 200dip) / 2, 28dip, 60dip, 10dip)
+	Dim praise As String = Lang.T("Well done!")
+	If Stars = 3 Then praise = Lang.T("Perfect!")
+	If Stars = 1 Then praise = Lang.T("You did it!")
+	Dim kid As String = Prefs.GetValue("name", "")
+	If kid <> "" Then praise = praise.Replace("!", ", " & kid & "!")
+	box.AddView(Kit.CreateLabel(praise, 24, Theme.TextMain, True, "CENTER", "CENTER"), 16dip, 100dip, w - 32dip, 44dip)
+	Dim y As Int = 156dip
+	If newSticker Then
+		box.AddView(Kit.CreateLabel(Lang.T("You have a new sticker in Trophies."), 15, Theme.TextMuted, False, "CENTER", "CENTER"), 16dip, 144dip, w - 32dip, 32dip)
+		y = 200dip
+	End If
+	If Main1.CurrentLevel < g.Levels Then
+		box.AddView(Kit.CreateButton(Me, "Next_Level", "", Lang.T("Next level"), -1, "primary", w - 40dip, 56dip), 20dip, y, w - 40dip, 56dip)
+	Else
+		box.AddView(Kit.CreateButton(Me, "Go_Back", "", Lang.T("Continue"), -1, "primary", w - 40dip, 56dip), 20dip, y, w - 40dip, 56dip)
+	End If
+	Dim half As Int = (w - 52dip) / 2
+	box.AddView(Kit.CreateButton(Me, "Play_Again", "", Lang.T("Again"), Theme.IC_AGAIN, "soft", half, 52dip), 20dip, y + 70dip, half, 52dip)
+	box.AddView(Kit.CreateButton(Me, "Go_Back", "", Lang.T("Levels"), Theme.IC_LEVELS, "soft", half, 52dip), 32dip + half, y + 70dip, half, 52dip)
+	Sounds.Speak(praise)
 End Sub
 
-Public Sub MarkWrong (Card As B4XView)
-	Card.SetColorAndBorder(COLOR_WRONG, 2dip, 0xFFE53935, 14dip)
+Private Sub TrophyCount As Int
+	Return Items.IdsOf("animals").Size + Items.IdsOf("fruits").Size
 End Sub
 
-' ------------------------------------------------------------
-' Feedback
-' ------------------------------------------------------------
-
-Public Sub CelebrateSuccess (SpokenText As String)
-	Utils.PlayFeedback(Me, "win.wav")
-	effects.DurationMs = SUCCESS_EFFECT_MS
-	effects.Celebrate(effects.MODE_EXPLOSION)
-	Starter.Speak(SpokenText)
+Private Sub Next_Level (Value As Object)
+	Kit.CloseDialog
+	Main1.CurrentLevel = Main1.CurrentLevel + 1
+	CallSub(Target, "Start_Level")
 End Sub
 
-Public Sub SignalMistake (Target As B4XView)
-	Utils.PlayFeedback(Me, "loser.wav")
-	Shake(Target)
+Private Sub Play_Again (Value As Object)
+	Kit.CloseDialog
+	CallSub(Target, "Start_Level")
 End Sub
 
-Private Sub Shake (Target As B4XView)
-	Dim originalLeft As Int = Target.Left
-	Dim offsets() As Int = Array As Int(10dip, -10dip, 6dip, -6dip, 0)
-	For Each offset As Int In offsets
-		Target.SetLayoutAnimated(60, originalLeft + offset, Target.Top, Target.Width, Target.Height)
-		Sleep(60)
-	Next
-End Sub
-
-' ------------------------------------------------------------
-' Completion overlay
-' ------------------------------------------------------------
-
-' Shows the "well done" overlay and saves the certificate for the category.
-Public Sub ShowCompletion (Category As String)
-	HideCompletion
-	Starter.AwardCertificateIfComplete(Category)
-
-	pnlCompletion = xui.CreatePanel("Overlay") ' consumes clicks so the game below is blocked
-	mRoot.AddView(pnlCompletion, 0, 0, mRoot.Width, mRoot.Height)
-	pnlCompletion.Color = 0xF2FFFFFF
-
-	Dim width As Int = mRoot.Width
-	Dim imageName As String = IIf(Starter.kvs.GetDefault("lang", "pt") = "pt", "parabens.png", "parabens2.png")
-	Dim imageSize As Int = Min(width * 0.6, 220dip)
-	Dim congratsImage As ImageView
-	congratsImage.Initialize("")
-	Dim completionImage As B4XView = congratsImage
-	pnlCompletion.AddView(completionImage, (width - imageSize) / 2, 60dip, imageSize, imageSize * 0.8)
-	completionImage.SetBitmap(xui.LoadBitmapResize(File.DirAssets, imageName, imageSize, imageSize * 0.8, True))
-
-	Dim message As Label
-	message.Initialize("")
-	message.Gravity = Gravity.CENTER
-	message.Text = Utils.parabens(Utils.GetTextoCategoria(Category))
-	pnlCompletion.AddView(message, 24dip, 60dip + imageSize * 0.8 + 16dip, width - 48dip, 180dip)
-
-	Dim buttonTop As Int = mRoot.Height - 160dip
-	AddCompletionButton("Replay", Starter.loc.Localize("btn_play_again"), mAccentColor, buttonTop)
-	AddCompletionButton("Certificate", Starter.loc.Localize("btn_view_certificate"), 0xFF43A047, buttonTop + 64dip)
-	Starter.Speak(Starter.loc.Localize("congrats_user").Replace("{NAME}", Starter.kvs.GetDefault("name", "")))
-End Sub
-
-Public Sub HideCompletion
-	If pnlCompletion.IsInitialized Then pnlCompletion.RemoveViewFromParent
-End Sub
-
-Private Sub AddCompletionButton (EventName As String, Text As String, Color As Int, Top As Int)
-	Dim buttonPanel As B4XView = xui.CreatePanel(EventName)
-	pnlCompletion.AddView(buttonPanel, 32dip, Top, mRoot.Width - 64dip, 52dip)
-	buttonPanel.SetColorAndBorder(Color, 0, 0, 26dip)
-	Dim lbl As B4XView = CreateLabel(Text, FONT_TITLE, 17, xui.Color_White)
-	buttonPanel.AddView(lbl, 0, 0, buttonPanel.Width, buttonPanel.Height)
-End Sub
-
-' ------------------------------------------------------------
-' Events
-' ------------------------------------------------------------
-
-Private Sub Back_Click
-	Utils.PlayFeedback(Me, "click.wav")
-	FireEvent("BackClicked")
-End Sub
-
-Private Sub Replay_Click
-	Utils.PlayFeedback(Me, "click.wav")
-	FireEvent("ReplayClicked")
-End Sub
-
-Private Sub Certificate_Click
-	FireEvent("CertificateClicked")
-End Sub
-
-Private Sub Overlay_Click
-	' Intentionally empty: blocks touches on the game while the overlay is visible.
-End Sub
-
-Private Sub FireEvent (Name As String)
-	Dim subName As String = mEventName & "_" & Name
-	If xui.SubExists(mCallBack, subName, 0) Then CallSub(mCallBack, subName)
+Private Sub Go_Back (Value As Object)
+	Sounds.Hush
+	B4XPages.ClosePage(Target)
 End Sub

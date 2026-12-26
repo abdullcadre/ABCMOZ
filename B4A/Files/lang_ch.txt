@@ -1,0 +1,15 @@
+Animals=Swiharhi
+Fruits=Mihandzu
+Letters=Maletere
+Numbers=Tinomboro
+Shapes=Sivumbeko
+Provinces=Sifundza
+Sums=Tinhlayo
+Back=Tlhela
+Continue=Yana mahlweni
+Colours=Mivala
+CERTIFICATE=XITIFIKETI
+This certificate is awarded to=Xitifiketi lexi xi nyikiwa ka
+Well done!=Matshalatshala!
+Again=Tlanga kambe
+Hello!=Xewani!

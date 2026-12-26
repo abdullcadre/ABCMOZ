@@ -1,83 +1,152 @@
-# Dyondza u Tlanga (Learn and Play)
+<p align="center">
+  <a href="https://abdullcadre.github.io/"><img src="docs/images/banner.png" alt="ABCMOZ: learn and play, from Mozambique. Android app made with B4A. By Abdul Cadre." width="100%"></a>
+</p>
 
-![Status](https://img.shields.io/badge/Status-In--Development-orange?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Platform-Android-green?style=for-the-badge)
-![Languages](https://img.shields.io/badge/Languages-PT%20%7C%20EN%20%7C%20FR%20%7C%20Changana-blue?style=for-the-badge)
+<p align="center">
+  Created by <a href="https://abdullcadre.github.io/"><strong>Abdul Cadre</strong></a>, software developer, lecturer and ICT trainer in Mozambique<br>
+  <a href="https://abdullcadre.github.io/">Portfolio</a> &middot; <a href="https://www.linkedin.com/in/abdullcadre">LinkedIn</a> &middot; <a href="mailto:abdullcadre@gmail.com">Email</a>
+</p>
 
-**Dyondza u Tlanga** ("Learn and Play" in Changana) is an educational Android app for early childhood learning in the Mozambican context. Built with **B4X (B4A)**, it combines short games with local cultural content to support literacy, numeracy and national identity.
+# ABCMOZ
 
-## 🌟 Features
+ABCMOZ is an Android app for young children to learn by playing: letters, numbers, animals, fruits, and the culture and provinces of Mozambique. It has 31 activities, works offline, has no ads, and speaks Portuguese, English and French, with item names in Changana.
 
-| Module | Game type | What the child does |
-| :--- | :--- | :--- |
-| **Letters** (A–Z) | Trace | Traces each letter on screen; letters unlock one by one. |
-| **Numbers** (1–20) | Trace | Traces each number; same unlock grid as letters. |
-| **Shapes** | Multiple choice | Recognises circle, square, triangle, hexagon, pentagon, trapezoid… |
-| **Fruits** | Multiple choice | Recognises common and local fruits (mafura, malambe…). |
-| **Animals** | Spelling | Spells the animal's name with an on-screen keyboard. |
-| **Culture** | Multiple choice | Flag, emblem, capulana and traditional instruments (timbila, chigovia…). |
-| **Provinces** | Map | Finds each province of Mozambique on the map. |
-| **Math** | Number keyboard | Solves addition, subtraction, multiplication and division (new random sums every time). |
-| **Colors** | Multiple choice | Names the colour shown in a big swatch. |
-| **Counting** | Number cards | Counts 1–9 fruits (tapping each fruit says the running count) and picks the number. |
-| **Memory** | Pairs | Finds matching animal pairs across 4 levels (2, 3, 4 and 6 pairs). |
+**[ABCMOZ on Google Play](https://play.google.com/store/apps/details?id=com.abdullcadre.abcmoz)**
 
-Also included:
+It is written in [B4A](https://www.b4x.com/b4a.html) and uses only the libraries that come with it.
 
-* **4 languages:** Portuguese (pt-PT), English, French and Changana, switched from the flag button.
-* **Voice:** the app reads letters, words and hints aloud (Android Text-to-Speech; Changana falls back to Portuguese).
-* **Hints and riddles** for every item.
-* **Certificates:** generated automatically when a category is completed, and can be shared.
-* **Grown-ups check:** a simple maths question before anything leaves the app (sharing), as required for family apps on Google Play.
-* Child profile (name and gender), music/effects/volume settings.
+![Home, letters, animals and dark theme](docs/images/app.png)
 
-## 🛠 Tech Stack
+![Puzzle, maze, talking parrot and timbila](docs/images/games.png)
 
-* **Language:** B4X (B4A), using **B4XPages**.
-* **Data:** SQLite. Content and progress in `oaaaa.db` (versioned with `PRAGMA user_version`), settings in `settings.db` (KeyValueStore), translations in `Files/loca1.db`.
-* **Audio:** `SoundPool` for short effects, one `MediaPlayer` for music, `TTS` for voice.
-* **Target:** Android 5.0+ (minSdk 21), targetSdk 35.
+## Contents
 
-## 📁 Project Structure
+- [Activities](#activities)
+- [Levels, stars and trophies](#levels-stars-and-trophies)
+- [For parents](#for-parents)
+- [Colours](#colours)
+- [Building](#building)
+- [Repository structure](#repository-structure)
+- [Adding content](#adding-content)
+- [Updating from 2.3.0](#updating-from-230)
+- [Roadmap](#roadmap)
+- [Privacy](#privacy)
+- [Author and credits](#author-and-credits)
 
-```text
+## Activities
+
+| Learn | Play | Have fun |
+|---|---|---|
+| Letters (26 to trace) | Memory | Pop the balloons |
+| Numbers (0 to 20 to trace) | Puzzle | Talking parrot |
+| First letter | Maze | Bubbles |
+| Make words | Catch the fruit | Timbila |
+| Counting | Letter balloons | Drums |
+| Sums | Catch the mouse | Paint |
+| Animals | Shadows | Fireworks |
+| Fruits | Odd one out | |
+| Shapes | What comes next? | |
+| Colours | More or less | |
+| Clock | Repeat the music | |
+| Culture | | |
+| Provinces | | |
+
+## Levels, stars and trophies
+
+- Letters and numbers have one level for each sign, always open. The other 22 games have ten levels, and each one opens when the level before has a star.
+- Each level gives one to three stars. A mistake never ends the game.
+- Every eight stars give a sticker, up to 44.
+- Finishing every level of a game gives a certificate with the name of the child, ready to share.
+
+## For parents
+
+- A multiplication question protects everything that leaves the app: links, sharing, and deleting the progress.
+- The voice, the sounds, the language and the theme are changed in Settings.
+- The talking parrot asks for the microphone only when its button is tapped. The voice is repeated from memory and is never saved or sent.
+
+## Colours
+
+The app uses the palette of [LoteDoc](https://github.com/abdullcadre/LoteDoc).
+
+| Use | Light | Dark |
+|---|---|---|
+| Primary | `#DE3A1F` | `#DE3A1F` |
+| Accent text | `#CF3318` | `#FF7A45` |
+| Background | `#F5F5FA` | `#16191D` |
+| Cards | `#FFFFFF` | `#282D33` |
+| Text | `#26262B` | `#F5F6F7` |
+| Right answer | `#1FA855` | `#1FA855` |
+| Stars | `#F4B400` | `#F4B400` |
+
+## Building
+
+You need B4A 13.7 or later. The app runs on Android 7 (API 24) or later and targets Android 16 (API 36).
+
+1. Clone the repository.
+2. Open `B4A/ABCMOZ.b4a`.
+3. Connect a phone with B4A-Bridge or USB, and press **F5**.
+
+Libraries, all included with B4A: Core, XUI, B4XPages, JavaObject, Phone, RuntimePermissions, FileProvider, SQL and KeyValueStore2. The last two are only used to read the progress of version 2.3.0. There are no layout files: the screens are built in code.
+
+## Repository structure
+
+```
 ABCMOZ/
-├── B4XMainPage.bas      # Splash + first-run profile
-├── Utils.bas            # UI helpers, system bars, audio, certificate, generators
-├── Localizator.bas      # Translations (loca1.db) with Portuguese fallback
-├── ASDraw.bas           # Drawing canvas (trace games)
-├── mTextRecognizer.bas  # Compares the child's drawing with the model
-├── RippleButton.bas
-└── B4A/
-    ├── ABCMOZ.b4a       # B4A project
-    ├── Starter.bas      # Database, migrations, settings, audio, voice
-    ├── AC_Home.bas      # Home (games, profile, about)
-    ├── AC_LetterGrid.bas# Letters/numbers unlock grid
-    ├── GameEngine.bas   # Universal engine: TRACE, CHOICE, MAP, SPELLING, MATH
-    ├── GameShell.bas    # Shared frame for code-built games (header, progress, feedback, completion)
-    ├── ColorGame.bas, CountingGame.bas, MemoryGame.bas  # Games built entirely in code
-    ├── AC_ChoiceInput.bas, AC_WordGameView.bas, AC_ImageProcessor.bas, AC_VisualEffects.bas, as_drag.bas
-    └── Files/           # Layouts (.bal), images, sounds, fonts, loca1.db
+├── B4A/
+│   ├── ABCMOZ.b4a             Project, manifest and main activity
+│   ├── B4XMainPage.bas        Home, tabs and side menu
+│   ├── LevelsPage.bas         Levels and stars of a game
+│   ├── GameShell.bas          Frame of every game: title, progress, question and result
+│   ├── Games.bas              List of the activities
+│   ├── QuizPage.bas, QuizMaker.bas    The twelve question games
+│   ├── TracePage.bas          Letters and numbers
+│   ├── WordPage.bas           Make words
+│   ├── MapPage.bas            Provinces
+│   ├── MemoryPage.bas, PuzzlePage.bas, MazePage.bas
+│   ├── ArcadePage.bas         Balloons, bubbles, fruit and mouse
+│   ├── MusicPage.bas          Timbila, drums and repeat the music
+│   ├── TalkPage.bas, PaintPage.bas, FireworksPage.bas
+│   ├── TrophiesPage.bas       Stickers and certificates
+│   ├── SettingsPage.bas, AboutPage.bas
+│   ├── Items.bas              Names and riddles
+│   ├── Progress.bas           Stars, and the import from 2.3.0
+│   ├── Sounds.bas             Short sounds and voice
+│   ├── UIKit.bas, Theme.bas, Lang.bas, Prefs.bas
+│   └── Files/                 Pictures, sounds, fonts and texts
+├── docs/                      Pictures of this page, texts and images for Google Play
+├── licenses/                  Licences of the fonts, icons and pictures
+└── PRIVACY.md
 ```
 
-## 🎮 Adding a code-built game
+## Adding content
 
-1. Create a class with `B4XPage_Created`, `B4XPage_Appear` and a public `StartSession`, and draw the game inside `Shell.Content` (see `ColorGame.bas`).
-2. Seed its items in a new `Starter.MigrateDatabase` step (one item = one point of progress).
-3. Register the page in `B4XMainPage.InitializeNavigationPages` as `"<category>_game"`, add the card in `Utils.FillGameList` and the category to `AC_Home.HandleGameSelection`.
-4. Add the `game_`, `title_`, `quest_` and `achieve_` translation keys to `loca1.db`.
+- **An item** (animal, fruit, thing...): add a line to `Files/content.txt` and its picture, `id.png`, 288 x 288. For the shadows game, add `sh_id.png` too.
+- **A question game**: add a line in `Games.bas`, its picture `g_id.png`, and its questions in `QuizMaker.bas`.
+- **A language**: copy `lang_pt.txt`, translate the right side of each line, add the names to `content.txt`, and the language to `Items.bas` and `SettingsPage.bas`.
 
-## ➕ Adding content
+`content.txt` has one item in each line: `id|category|extra|name pt|en|fr|ch|riddle pt|en|fr|ch`. An empty text falls back to Portuguese.
 
-1. Add the item in `Starter.MigrateDatabase` inside a new `If v < N` step, and raise `DB_VERSION`.
-2. Add the translations to `Files/loca1.db` (table `data`: `key`, `lang`, `value`): the item name (lower-case key) and `hint_<name>`.
-3. Put the image in `Files/` named after the item without accents (e.g. `hexagono.png`).
+## Updating from 2.3.0
 
-## 👨‍💻 Author
+The package name is the same, so the app updates the one already installed. In the first start, `Progress.bas` reads the old database: letters and numbers that were complete get three stars, and the other games open the same share of levels. The name and the language are kept.
 
-**Abdul Cadre**
-* B4X Forum: [@Abdullcadre](https://www.b4x.com/android/forum/members/abdull-cadre.115614/)
-* GitHub: [abdullcadre](https://github.com/abdullcadre)
+## Roadmap
 
----
-*Developed with ❤️ for the children of Mozambique.*
+- [x] Rebuilt from the start, with 31 activities (3.0.0)
+- [ ] Interface in Changana, reviewed by a native speaker
+- [ ] Recorded voices, starting with Changana
+- [ ] More than one child on the same phone
+
+## Privacy
+
+ABCMOZ has no account, no ads and no internet permission. The full text is in the [privacy policy](PRIVACY.md).
+
+## Author and credits
+
+Developed by **Abdul Cadre Hassamo**: [abdullcadre.github.io](https://abdullcadre.github.io/).
+
+- Pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), [MIT License](licenses/FluentEmoji-MIT.txt). The pictures of the culture game, mafura and malambe come from the earlier versions of the app
+- Icons: [Lucide](https://lucide.dev), [ISC License](licenses/Lucide-ISC.txt)
+- Fredoka: [SIL Open Font License 1.1](licenses/Fredoka-OFL.txt)
+- Map: [Natural Earth](https://www.naturalearthdata.com), public domain
+- Sounds: made for this app

@@ -1,0 +1,224 @@
+﻿B4A=true
+Group=Default Group
+ModulesStructureVersion=1
+Type=Class
+Version=14.2
+@EndOfDesignText@
+'Provinces: find each one on the map. provinces.txt has their borders, simplified from Natural Earth.
+Sub Class_Globals
+	Private Root As B4XView
+	Private xui As XUI
+	Private Main1 As B4XMainPage
+	Private Kit As UIKit
+	Private Shell As GameShell
+	Type MapPart (Id As String, X() As Float, Y() As Float)
+	Private Parts As List
+	Private Stage As B4XView
+	Private cvs As B4XCanvas
+	Private CanvasReady As Boolean
+	Private Queue As List
+	Private Wanted As String
+	Private Found As List
+	Private Zoom As Float
+	Private MapLeft As Float
+	Private MapTop As Float
+	Private StepNumber As Int
+	Private Locked As Boolean
+	Private RoundNumber As Int
+	Private Const MAP_W As Float = 615
+	Private Const MAP_H As Float = 1000
+End Sub
+
+Public Sub Initialize As Object
+	Return Me
+End Sub
+
+Private Sub B4XPage_Created (Root1 As B4XView)
+	Root = Root1
+	Main1 = B4XPages.MainPage
+	Kit = Main1.Kit
+	Shell.Initialize(Me)
+	Parts.Initialize
+	For Each row As String In File.ReadList(File.DirAssets, "provinces.txt")
+		Dim p As Int = row.IndexOf("|")
+		If p < 0 Then Continue
+		Dim pairs() As String = Regex.Split(" ", row.SubString(p + 1))
+		Dim xs(pairs.Length) As Float
+		Dim ys(pairs.Length) As Float
+		For i = 0 To pairs.Length - 1
+			Dim xy() As String = Regex.Split(",", pairs(i))
+			xs(i) = xy(0)
+			ys(i) = xy(1)
+		Next
+		Dim part As MapPart
+		part.Initialize
+		part.Id = row.SubString2(0, p)
+		part.X = xs
+		part.Y = ys
+		Parts.Add(part)
+	Next
+End Sub
+
+Private Sub B4XPage_Appear
+	Start_Level
+End Sub
+
+Private Sub B4XPage_Disappear
+	RoundNumber = RoundNumber + 1
+	Sounds.Hush
+	FreeCanvas
+End Sub
+
+Private Sub FreeCanvas
+	If CanvasReady Then
+		CanvasReady = False
+		cvs.Release
+	End If
+End Sub
+
+'Levels 1 to 4 write the names on the map. 5 to 7 do not. 8 to 10 ask for the capital.
+Private Sub ShowsNames As Boolean
+	Return Main1.CurrentLevel <= 4
+End Sub
+
+Private Sub StepsOf (Level As Int) As Int
+	Dim counts() As Int = Array As Int(4, 6, 8, 10, 5, 8, 10, 5, 8, 10)
+	Return counts(Level - 1)
+End Sub
+
+Public Sub Start_Level
+	RoundNumber = RoundNumber + 1
+	StepNumber = 0
+	Found.Initialize
+	Dim count As Int = StepsOf(Main1.CurrentLevel)
+	Shell.Start(Root, count)
+	Queue = Items.PickSome(Items.IdsOf("provinces"), count, "")
+	Dim body As B4XView = Shell.Body
+	Dim top As Int = Shell.ShowPrompt("", "")
+	Stage = xui.CreatePanel("Stage")
+	body.AddView(Stage, 0, top, body.Width, body.Height - top - 8dip)
+	FreeCanvas
+	cvs.Initialize(Stage)
+	CanvasReady = True
+	Zoom = Min((Stage.Width - 32dip) / MAP_W, (Stage.Height - 16dip) / MAP_H)
+	MapLeft = (Stage.Width - MAP_W * Zoom) / 2
+	MapTop = (Stage.Height - MAP_H * Zoom) / 2
+	Ask
+End Sub
+
+Private Sub Ask
+	Wanted = Queue.Get(StepNumber)
+	Locked = False
+	Dim name As String = Items.NameOf(Wanted)
+	If Main1.CurrentLevel >= 8 Then
+		Dim capital As String = Items.CapitalOf(Wanted)
+		Shell.ChangePrompt(Lang.F("Which province has the capital {1}?", capital), Lang.F("Which province has the capital {1}?", capital))
+	Else
+		Shell.ChangePrompt(Lang.F("Find: {1}", name), name)
+	End If
+	DrawMap("")
+End Sub
+
+Private Sub DrawMap (Wrong As String)
+	If CanvasReady = False Then Return
+	cvs.ClearRect(cvs.TargetRect)
+	Dim border As Int = Theme.Background
+	Dim ids As List = Items.IdsOf("provinces")
+	For Each part As MapPart In Parts
+		Dim shape As B4XPath = PathOf(part)
+		Dim color As Int = SoftColor(ids.IndexOf(part.Id))
+		If Found.IndexOf(part.Id) >= 0 Then color = Theme.GOOD
+		If part.Id = Wrong Then color = Theme.PRIMARY
+		cvs.DrawPath(shape, color, True, 0)
+		cvs.DrawPath(shape, border, False, 2dip)
+	Next
+	Dim font As B4XFont = Kit.FontOf(True, 12)
+	Dim last As String = ""
+	For Each part As MapPart In Parts
+		If part.Id = last Then Continue 'islands come after the main part
+		last = part.Id
+		If ShowsNames Or Found.IndexOf(part.Id) >= 0 Or part.Id = Wrong Then DrawName(part, font)
+	Next
+	cvs.Invalidate
+End Sub
+
+Private Sub PathOf (Part As MapPart) As B4XPath
+	Dim shape As B4XPath
+	shape.Initialize(MapLeft + Part.X(0) * Zoom, MapTop + Part.Y(0) * Zoom)
+	For i = 1 To Part.X.Length - 1
+		shape.LineTo(MapLeft + Part.X(i) * Zoom, MapTop + Part.Y(i) * Zoom)
+	Next
+	Return shape
+End Sub
+
+Private Sub SoftColor (Index As Int) As Int
+	Dim light() As Int = Array As Int(0xFFFFB74D, 0xFF81C784, 0xFF64B5F6, 0xFFF06292, 0xFFBA68C8, 0xFFFFD54F, 0xFF4DB6AC, 0xFFFF8A65, 0xFF7986CB, 0xFFAED581)
+	Return light(Index Mod light.Length)
+End Sub
+
+Private Sub DrawName (Part As MapPart, Font As B4XFont)
+	'place of each name on the map, in its own units
+	Dim places As Map = CreateMap("maputo": "75,905", "gaza": "95,760", "inhambane": "205,745", "sofala": "215,520", "manica": "130,520", _
+		"tete": "110,320", "zambezia": "350,385", "nampula": "480,265", "cabodelgado": "500,115", "niassa": "345,130")
+	Dim xy() As String = Regex.Split(",", places.Get(Part.Id))
+	Dim x As Float = MapLeft + xy(0) * Zoom
+	Dim y As Float = MapTop + xy(1) * Zoom
+	Dim name As String = Items.NameOf(Part.Id)
+	Dim size As B4XRect = cvs.MeasureText(name, Font)
+	Dim back As B4XRect
+	back.Initialize(x - size.Width / 2 - 5dip, y - 9dip, x + size.Width / 2 + 5dip, y + 9dip)
+	Dim round1 As B4XPath
+	round1.InitializeRoundedRect(back, 7dip)
+	cvs.DrawPath(round1, 0xE6FFFFFF, True, 0)
+	cvs.DrawText(name, x, y + 4.5dip, Font, 0xFF26262B, "CENTER")
+End Sub
+
+'Is the point inside the border? Counts how many sides are at its right.
+Private Sub IsInside (Part As MapPart, X As Float, Y As Float) As Boolean
+	Dim inside As Boolean = False
+	Dim j As Int = Part.X.Length - 1
+	For i = 0 To Part.X.Length - 1
+		If (Part.Y(i) > Y) <> (Part.Y(j) > Y) Then
+			Dim cross As Float = Part.X(i) + (Y - Part.Y(i)) * (Part.X(j) - Part.X(i)) / (Part.Y(j) - Part.Y(i))
+			If X < cross Then inside = Not(inside)
+		End If
+		j = i
+	Next
+	Return inside
+End Sub
+
+Private Sub Stage_Touch (Action As Int, X As Float, Y As Float)
+	If Action <> Stage.TOUCH_ACTION_DOWN Or Locked Then Return
+	Dim mapX As Float = (X - MapLeft) / Zoom
+	Dim mapY As Float = (Y - MapTop) / Zoom
+	For Each part As MapPart In Parts
+		If IsInside(part, mapX, mapY) Then
+			Choose_Province(part.Id)
+			Return
+		End If
+	Next
+End Sub
+
+Private Sub Choose_Province (Value As Object)
+	Dim id As String = Value
+	If Found.IndexOf(id) >= 0 Then Return
+	Dim mine As Int = RoundNumber
+	Locked = True
+	If id <> Wanted Then
+		Shell.BadAnswer
+		DrawMap(id)
+		Sleep(900)
+		If mine <> RoundNumber Then Return
+		Locked = False
+		DrawMap("")
+		Return
+	End If
+	Found.Add(id)
+	Shell.GoodAnswer
+	DrawMap("")
+	Sounds.Speak(Items.NameOf(id))
+	StepNumber = StepNumber + 1
+	Sleep(1100)
+	If mine <> RoundNumber Then Return
+	If StepNumber < Queue.Size Then Ask Else Shell.Finish(Shell.StarsFromMistakes)
+End Sub
