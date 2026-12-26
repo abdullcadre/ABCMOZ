@@ -29,8 +29,8 @@ Private Sub B4XPage_Appear
 	Kit.PaintBars
 	Dim host As B4XView = Kit.CreatePage(Me, Lang.T("Trophies"))
 	Dim w As Int = Root.Width - 32dip
-	Dim stickers As List = Items.IdsOf("animals")
-	stickers.AddAll(Items.IdsOf("fruits"))
+	Dim stickers As List = LearnItems.IdsOf("animals")
+	stickers.AddAll(LearnItems.IdsOf("fruits"))
 	Dim total As Int = Progress.TotalStars
 	Dim owned As Int = Min(stickers.Size, Floor(total / Progress.STARS_PER_STICKER))
 	Dim columns As Int = Max(5, Floor(w / 72dip))

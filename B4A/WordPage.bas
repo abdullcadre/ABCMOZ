@@ -50,28 +50,28 @@ Public Sub Start_Level
 	Dim shortest As Int = 3 + Floor((level - 1) / 3)
 	Dim longest As Int = 3 + Floor(level / 2)
 	If level >= 9 Then longest = 9
-	Dim all As List = Items.IdsOf("animals")
-	all.AddAll(Items.IdsOf("fruits"))
-	all.AddAll(Items.IdsOf("things"))
+	Dim all As List = LearnItems.IdsOf("animals")
+	all.AddAll(LearnItems.IdsOf("fruits"))
+	all.AddAll(LearnItems.IdsOf("things"))
 	Queue.Initialize
 	'if the language has few words of this size, shorter ones are used too
 	Do While Queue.Size < WORDS_TO_DO
 		Queue.Clear
 		For Each id As String In all
-			Dim name As String = Items.NameOf(id)
+			Dim name As String = LearnItems.NameOf(id)
 			If name.Length >= shortest And name.Length <= longest And name.Contains(" ") = False And name.Contains("-") = False Then Queue.Add(id)
 		Next
 		shortest = shortest - 1
 		If shortest < 2 Then longest = longest + 1
 	Loop
-	Items.Shuffle(Queue)
+	LearnItems.Shuffle(Queue)
 	ShowWord
 End Sub
 
 Private Sub ShowWord
 	ItemId = Queue.Get(0)
 	Queue.RemoveAt(0)
-	Word = Items.NameOf(ItemId).ToUpperCase
+	Word = LearnItems.NameOf(ItemId).ToUpperCase
 	NextLetter = 0
 	Locked = False
 	Dim body As B4XView = Shell.Body
@@ -106,7 +106,7 @@ Private Sub ShowWord
 	For i = 1 To extra
 		letters.Add(Chr(Rnd(65, 91)))
 	Next
-	Items.Shuffle(letters)
+	LearnItems.Shuffle(letters)
 	Dim columns As Int = Min(5, Max(3, Ceil(letters.Size / 2)))
 	Dim rows As Int = Ceil(letters.Size / columns)
 	Dim tilesTop As Int = slotTop + 58dip + 20dip

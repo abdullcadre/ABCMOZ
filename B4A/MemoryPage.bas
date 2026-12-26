@@ -52,18 +52,18 @@ Public Sub Start_Level
 	Dim groups() As String = Array As String("animals", "fruits", "things")
 	Dim pool As List
 	pool.Initialize
-	For Each item As String In Items.IdsOf(groups(level Mod 3))
+	For Each item As String In LearnItems.IdsOf(groups(level Mod 3))
 		'long names do not fit in the small cards
-		If withNames = False Or Items.NameOf(item).Length <= 10 Then pool.Add(item)
+		If withNames = False Or LearnItems.NameOf(item).Length <= 10 Then pool.Add(item)
 	Next
-	Dim chosen As List = Items.PickSome(pool, PairsLeft, "")
+	Dim chosen As List = LearnItems.PickSome(pool, PairsLeft, "")
 	Dim codes As List
 	codes.Initialize
 	For Each id As String In chosen
 		codes.Add(id & "|0")
 		codes.Add(id & IIf(withNames, "|1", "|0"))
 	Next
-	Items.Shuffle(codes)
+	LearnItems.Shuffle(codes)
 	Dim body As B4XView = Shell.Body
 	Dim columns As Int = 2
 	If codes.Size > 6 Then columns = 3
@@ -88,7 +88,7 @@ Public Sub Start_Level
 		card.Face = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
 		body.AddView(card.Face, x, y, w, h)
 		If card.IsName Then
-			card.Face.AddView(Kit.CreateLabel(Items.NameOf(card.Id), 19, Theme.TextMain, True, "CENTER", "CENTER"), 4dip, 0, w - 8dip, h)
+			card.Face.AddView(Kit.CreateLabel(LearnItems.NameOf(card.Id), 19, Theme.TextMain, True, "CENTER", "CENTER"), 4dip, 0, w - 8dip, h)
 		Else
 			Kit.AddPicture(card.Face, card.Id, Min(w, h) - 16dip)
 		End If
@@ -112,7 +112,7 @@ Private Sub Turn_Card (Value As Object)
 	If card.Done Or index = FirstOne Then Return
 	Sounds.Play("flip")
 	ShowCard(card, True)
-	Sounds.Speak(Items.NameOf(card.Id))
+	Sounds.Speak(LearnItems.NameOf(card.Id))
 	If FirstOne < 0 Then
 		FirstOne = index
 		Return

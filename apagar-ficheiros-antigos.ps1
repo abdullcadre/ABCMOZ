@@ -2,6 +2,7 @@
 # Right click > Run with PowerShell. It deletes itself at the end.
 Set-Location -LiteralPath $PSScriptRoot
 $old = @(
+    "B4A\Items.bas",
     "ASDraw.bas",
     "ASPinLocker.bas",
     "B4A\AC_ChoiceInput.bas",

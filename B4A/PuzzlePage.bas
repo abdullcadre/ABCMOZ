@@ -64,7 +64,7 @@ Public Sub Start_Level
 	Next
 	'at least half of the pieces must be out of place
 	Do While PlacesWrong < Order.Size / 2 + 1
-		Items.Shuffle(Order)
+		LearnItems.Shuffle(Order)
 	Loop
 	Needed = SwapsToSolve
 	Pieces.Initialize

@@ -92,7 +92,7 @@ Public Sub Start_Level
 	Found.Initialize
 	Dim count As Int = StepsOf(Main1.CurrentLevel)
 	Shell.Start(Root, count)
-	Queue = Items.PickSome(Items.IdsOf("provinces"), count, "")
+	Queue = LearnItems.PickSome(LearnItems.IdsOf("provinces"), count, "")
 	Dim body As B4XView = Shell.Body
 	Dim top As Int = Shell.ShowPrompt("", "")
 	Stage = xui.CreatePanel("Stage")
@@ -109,9 +109,9 @@ End Sub
 Private Sub Ask
 	Wanted = Queue.Get(StepNumber)
 	Locked = False
-	Dim name As String = Items.NameOf(Wanted)
+	Dim name As String = LearnItems.NameOf(Wanted)
 	If Main1.CurrentLevel >= 8 Then
-		Dim capital As String = Items.CapitalOf(Wanted)
+		Dim capital As String = LearnItems.CapitalOf(Wanted)
 		Shell.ChangePrompt(Lang.F("Which province has the capital {1}?", capital), Lang.F("Which province has the capital {1}?", capital))
 	Else
 		Shell.ChangePrompt(Lang.F("Find: {1}", name), name)
@@ -123,7 +123,7 @@ Private Sub DrawMap (Wrong As String)
 	If CanvasReady = False Then Return
 	cvs.ClearRect(cvs.TargetRect)
 	Dim border As Int = Theme.Background
-	Dim ids As List = Items.IdsOf("provinces")
+	Dim ids As List = LearnItems.IdsOf("provinces")
 	For Each part As MapPart In Parts
 		Dim shape As B4XPath = PathOf(part)
 		Dim color As Int = SoftColor(ids.IndexOf(part.Id))
@@ -163,7 +163,7 @@ Private Sub DrawName (Part As MapPart, Font As B4XFont)
 	Dim xy() As String = Regex.Split(",", places.Get(Part.Id))
 	Dim x As Float = MapLeft + xy(0) * Zoom
 	Dim y As Float = MapTop + xy(1) * Zoom
-	Dim name As String = Items.NameOf(Part.Id)
+	Dim name As String = LearnItems.NameOf(Part.Id)
 	Dim size As B4XRect = cvs.MeasureText(name, Font)
 	Dim back As B4XRect
 	back.Initialize(x - size.Width / 2 - 5dip, y - 9dip, x + size.Width / 2 + 5dip, y + 9dip)
@@ -216,7 +216,7 @@ Private Sub Choose_Province (Value As Object)
 	Found.Add(id)
 	Shell.GoodAnswer
 	DrawMap("")
-	Sounds.Speak(Items.NameOf(id))
+	Sounds.Speak(LearnItems.NameOf(id))
 	StepNumber = StepNumber + 1
 	Sleep(1100)
 	If mine <> RoundNumber Then Return

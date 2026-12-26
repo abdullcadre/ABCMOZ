@@ -134,8 +134,8 @@ End Sub
 Private Sub NewFruit
 	Wanted = ""
 	If Level > 3 Then
-		Wanted = Items.PickSome(Items.IdsOf("fruits"), 8, "mafura").Get(0)
-		Shell.ChangePrompt(Lang.F("Catch only: {1}", Items.NameOf(Wanted)), Items.NameOf(Wanted))
+		Wanted = LearnItems.PickSome(LearnItems.IdsOf("fruits"), 8, "mafura").Get(0)
+		Shell.ChangePrompt(Lang.F("Catch only: {1}", LearnItems.NameOf(Wanted)), LearnItems.NameOf(Wanted))
 	Else
 		Shell.ChangePrompt(Lang.T("Move the basket and catch the fruit"), Lang.T("Move the basket and catch the fruit"))
 	End If
@@ -238,8 +238,8 @@ End Sub
 'Soap bubbles with an animal or a fruit inside, which says its name.
 Private Sub AddBubble
 	Dim size As Int = Rnd(92dip, 132dip)
-	Dim group As List = Items.IdsOf("animals")
-	If Rnd(0, 3) = 0 Then group = Items.IdsOf("things")
+	Dim group As List = LearnItems.IdsOf("animals")
+	If Rnd(0, 3) = 0 Then group = LearnItems.IdsOf("things")
 	Dim id As String = group.Get(Rnd(0, group.Size))
 	Dim s As Sprite = NewSprite(size, size, Rnd(4dip, Max(5dip, Stage.Width - size - 4dip)), Stage.Height, id)
 	Kit.AddPicture(s.Face, id, size * 0.5)
@@ -249,7 +249,7 @@ Private Sub AddBubble
 End Sub
 
 Private Sub AddFruit
-	Dim fruits As List = Items.IdsOf("fruits")
+	Dim fruits As List = LearnItems.IdsOf("fruits")
 	Dim id As String = fruits.Get(Rnd(0, 12))
 	If Wanted <> "" And Rnd(0, 100) < 45 Then id = Wanted
 	If id = "mafura" Then id = "mango"
@@ -334,7 +334,7 @@ Private Sub Face_Touch (Action As Int, X As Float, Y As Float)
 			End If
 		Case "bubbles"
 			PopSprite(s)
-			Sounds.Speak(Items.NameOf(s.Value))
+			Sounds.Speak(LearnItems.NameOf(s.Value))
 			CountFree
 		Case "balloons"
 			PopSprite(s)

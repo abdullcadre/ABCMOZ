@@ -76,7 +76,7 @@ Private Sub DrawShow (Stage As B4XView)
 		Case "shadow"
 			AddShadow(Stage, Question.Subject, side)
 		Case "swatch"
-			Dim dot As B4XView = Kit.CreateCard(Items.ColorOf(Question.Subject), Theme.Line, side / 2)
+			Dim dot As B4XView = Kit.CreateCard(LearnItems.ColorOf(Question.Subject), Theme.Line, side / 2)
 			Stage.AddView(dot, (Stage.Width - side) / 2, (Stage.Height - side) / 2, side, side)
 		Case "count"
 			AddMany(Stage, Question.Subject, Question.Amount, 12dip)
@@ -187,13 +187,13 @@ Private Sub DrawAnswers (Body As B4XView, Top As Int, Height As Int)
 		Select Question.AnswerKind
 			Case "picture"
 				Kit.AddPicture(b, answer, side)
-				Kit.Describe(b, Items.NameOf(answer))
+				Kit.Describe(b, LearnItems.NameOf(answer))
 			Case "shadow"
 				AddShadow(b, answer, side)
 			Case "swatch"
-				Dim dot As B4XView = Kit.CreateCard(Items.ColorOf(answer), Theme.Line, side / 2)
+				Dim dot As B4XView = Kit.CreateCard(LearnItems.ColorOf(answer), Theme.Line, side / 2)
 				b.AddView(dot, (w - side) / 2, (h - side) / 2, side, side)
-				Kit.Describe(b, Items.NameOf(answer))
+				Kit.Describe(b, LearnItems.NameOf(answer))
 			Case "count"
 				Dim p As Int = answer.IndexOf(":")
 				AddMany(b, answer.SubString2(0, p), answer.SubString(p + 1), 10dip)
@@ -229,7 +229,7 @@ Private Sub Choose_Answer (Value As Object)
 	Shell.GoodAnswer
 	StepNumber = StepNumber + 1
 	Dim g As GameInfo = Main1.CurrentGame
-	If Question.AnswerKind = "picture" And g.Id <> "sequence" Then Sounds.Speak(Items.NameOf(answer))
+	If Question.AnswerKind = "picture" And g.Id <> "sequence" Then Sounds.Speak(LearnItems.NameOf(answer))
 	If Question.AnswerKind = "text" Then Sounds.Speak(answer)
 	Dim mine As Int = RoundNumber
 	Sleep(1000)

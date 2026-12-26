@@ -142,7 +142,7 @@ Public Sub Finish (Stars As Int)
 End Sub
 
 Private Sub TrophyCount As Int
-	Return Items.IdsOf("animals").Size + Items.IdsOf("fruits").Size
+	Return LearnItems.IdsOf("animals").Size + LearnItems.IdsOf("fruits").Size
 End Sub
 
 Private Sub Next_Level (Value As Object)

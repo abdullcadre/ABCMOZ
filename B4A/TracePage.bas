@@ -97,9 +97,9 @@ End Sub
 'A word that starts with the letter, in the current language.
 Private Sub ShowWord (Body As B4XView, Letter As String, Top As Int, Height As Int)
 	For Each category As String In Array As String("animals", "fruits", "things")
-		For Each id As String In Items.IdsOf(category)
-			Dim name As String = Items.NameOf(id)
-			If Items.PlainLetter(name.SubString2(0, 1)) = Letter Then
+		For Each id As String In LearnItems.IdsOf(category)
+			Dim name As String = LearnItems.NameOf(id)
+			If LearnItems.PlainLetter(name.SubString2(0, 1)) = Letter Then
 				Dim card As B4XView = Kit.CreateClickable(Me, "Say_Word", name, Theme.Surface, Theme.SurfaceHover, Theme.Line, 16dip)
 				Body.AddView(card, 16dip, Top, Body.Width - 32dip, Height)
 				card.AddView(Kit.CreatePicture(id, Height - 20dip), 16dip, 10dip, Height - 20dip, Height - 20dip)

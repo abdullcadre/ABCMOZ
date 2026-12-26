@@ -47,7 +47,7 @@ End Sub
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
 	Prefs.Load
-	Items.Load
+	LearnItems.Load
 	Games.Load
 	Progress.Load
 	Sounds.Load

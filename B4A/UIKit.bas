@@ -384,7 +384,7 @@ Public Sub AskAdult (Target As Object, Action As String, Value As Object)
 	Dim answers As List
 	answers.Initialize
 	answers.AddAll(Array As Int(GateAnswer, GateAnswer + a, GateAnswer - b, GateAnswer + 10, GateAnswer - 9, GateAnswer + 2))
-	Items.Shuffle(answers)
+	LearnItems.Shuffle(answers)
 	Dim bw As Int = (w - 72dip) / 3
 	For i = 0 To answers.Size - 1
 		Dim m As Map

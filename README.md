@@ -108,7 +108,7 @@ ABCMOZ/
 │   ├── TalkPage.bas, PaintPage.bas, FireworksPage.bas
 │   ├── TrophiesPage.bas       Stickers and certificates
 │   ├── SettingsPage.bas, AboutPage.bas
-│   ├── Items.bas              Names and riddles
+│   ├── LearnItems.bas         Names and riddles
 │   ├── Progress.bas           Stars, and the import from 2.3.0
 │   ├── Sounds.bas             Short sounds and voice
 │   ├── UIKit.bas, Theme.bas, Lang.bas, Prefs.bas
@@ -122,7 +122,7 @@ ABCMOZ/
 
 - **An item** (animal, fruit, thing...): add a line to `Files/content.txt` and its picture, `id.png`, 288 x 288. For the shadows game, add `sh_id.png` too.
 - **A question game**: add a line in `Games.bas`, its picture `g_id.png`, and its questions in `QuizMaker.bas`.
-- **A language**: copy `lang_pt.txt`, translate the right side of each line, add the names to `content.txt`, and the language to `Items.bas` and `SettingsPage.bas`.
+- **A language**: copy `lang_pt.txt`, translate the right side of each line, add the names to `content.txt`, and the language to `LearnItems.bas` and `SettingsPage.bas`.
 
 `content.txt` has one item in each line: `id|category|extra|name pt|en|fr|ch|riddle pt|en|fr|ch`. An empty text falls back to Portuguese.
 
