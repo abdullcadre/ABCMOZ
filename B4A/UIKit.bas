@@ -479,6 +479,20 @@ Private Sub Gate_Answer (Choice As Object)
 	End If
 End Sub
 
+'Stars and praise over the title bar for two seconds, while the next level is already being played.
+Public Sub ShowPraise (Stars As Int, Text As String)
+	Dim w As Int = Min(340dip, mRoot.Width - 72dip)
+	Dim h As Int = TITLE_HEIGHT - 8dip
+	Dim box As B4XView = CreateCard(Theme.GoodSoft, Theme.GOOD, h / 2)
+	mRoot.AddView(box, mRoot.Width - w - 12dip, 4dip, w, h)
+	AddStars(box, Stars, 16dip, (h - 24dip) / 2, 24dip, 3dip)
+	box.AddView(CreateLabel(Text, 17, Theme.TextMain, True, "CENTER", "LEFT"), 104dip, 0, w - 116dip, h)
+	SlideIn(box, 0, -h, 0)
+	Sleep(2200)
+	'the page may have been drawn again meanwhile, which already removed it
+	If box.Parent.IsInitialized Then box.RemoveViewFromParent
+End Sub
+
 'Short message at the bottom, which goes away by itself.
 Public Sub ShowToast (Text As String)
 	If ToastBox.IsInitialized Then

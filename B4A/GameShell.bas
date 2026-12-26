@@ -17,6 +17,8 @@ Sub Class_Globals
 	Private lblPrompt As B4XView
 	Public Mistakes As Int
 	Private DoneSteps As Int
+	Private NextStars As Int
+	Private NextPraise As String 'message of the level that has just ended
 	Public Const PROMPT_H As Int = 64dip
 End Sub
 
@@ -58,6 +60,10 @@ Public Sub Start (RootView As B4XView, StepCount As Int)
 	Body = Kit.CreatePanel(Theme.CLEAR)
 	host.AddView(Body, 0, top, host.Width, host.Height - top)
 	Kit.SlideIn(Body, 56dip, 0, 0)
+	If NextPraise <> "" Then
+		Kit.ShowPraise(NextStars, NextPraise)
+		NextPraise = ""
+	End If
 End Sub
 
 'Question at the top of Body, with a button that says it again. Returns the height it takes.
@@ -108,46 +114,44 @@ Public Sub StarsFromMistakes As Int
 	Return 1
 End Sub
 
-'Keeps the result and shows it over the game.
+'Keeps the result and goes on. The next level starts at once, with a short message that does not stop the game.
+'Only the last level of a game opens a dialog.
 Public Sub Finish (Stars As Int)
 	Dim g As GameInfo = Main1.CurrentGame
 	Dim stickersBefore As Int = Floor(Progress.TotalStars / Progress.STARS_PER_STICKER)
 	Progress.SetStars(g.Id, Main1.CurrentLevel, Stars)
 	Dim newSticker As Boolean = Floor(Progress.TotalStars / Progress.STARS_PER_STICKER) > stickersBefore And stickersBefore < TrophyCount
 	Sounds.Play("win")
-	Dim w As Int = Min(360dip, Root.Width - 40dip)
-	Dim h As Int = 312dip
-	If newSticker Then h = 356dip
-	Dim box As B4XView = Kit.OpenDialog(w, h)
-	Kit.AddStars(box, Stars, (w - 200dip) / 2, 28dip, 60dip, 10dip)
 	Dim praise As String = Lang.T("Well done!")
 	If Stars = 3 Then praise = Lang.T("Perfect!")
 	If Stars = 1 Then praise = Lang.T("You did it!")
-	box.AddView(Kit.CreateLabel(praise, 24, Theme.TextMain, True, "CENTER", "CENTER"), 16dip, 100dip, w - 32dip, 44dip)
-	Dim y As Int = 156dip
-	If newSticker Then
-		box.AddView(Kit.CreateLabel(Lang.T("You have a new sticker in Trophies."), 15, Theme.TextMuted, False, "CENTER", "CENTER"), 16dip, 144dip, w - 32dip, 32dip)
-		y = 200dip
-	End If
 	If Main1.CurrentLevel < g.Levels Then
-		box.AddView(Kit.CreateButton(Me, "Next_Level", "", Lang.T("Next level"), -1, "primary", w - 40dip, 56dip), 20dip, y, w - 40dip, 56dip)
+		Main1.CurrentLevel = Main1.CurrentLevel + 1
+		If newSticker Then praise = Lang.T("New sticker!")
+		'delayed, so that the game ends what it is doing before it starts again
+		NextStars = Stars
+		NextPraise = praise
+		CallSubDelayed(Target, "Start_Level")
 	Else
-		box.AddView(Kit.CreateButton(Me, "Go_Back", "", Lang.T("Continue"), -1, "primary", w - 40dip, 56dip), 20dip, y, w - 40dip, 56dip)
+		ShowEnd(Stars, praise, newSticker)
 	End If
-	Dim half As Int = (w - 52dip) / 2
-	box.AddView(Kit.CreateButton(Me, "Play_Again", "", Lang.T("Again"), Theme.IC_AGAIN, "soft", half, 52dip), 20dip, y + 70dip, half, 52dip)
-	box.AddView(Kit.CreateButton(Me, "Go_Back", "", Lang.T("Levels"), Theme.IC_LEVELS, "soft", half, 52dip), 32dip + half, y + 70dip, half, 52dip)
-	Sounds.Speak(praise)
+End Sub
+
+Private Sub ShowEnd (Stars As Int, Praise As String, NewSticker As Boolean)
+	Dim w As Int = Min(360dip, Root.Width - 40dip)
+	Dim y As Int = 156dip
+	If NewSticker Then y = 200dip
+	Dim box As B4XView = Kit.OpenDialog(w, y + 142dip)
+	Kit.AddStars(box, Stars, (w - 200dip) / 2, 28dip, 60dip, 10dip)
+	box.AddView(Kit.CreateLabel(Praise, 24, Theme.TextMain, True, "CENTER", "CENTER"), 16dip, 100dip, w - 32dip, 44dip)
+	If NewSticker Then box.AddView(Kit.CreateLabel(Lang.T("You have a new sticker in Trophies."), 15, Theme.TextMuted, False, "CENTER", "CENTER"), 16dip, 144dip, w - 32dip, 32dip)
+	box.AddView(Kit.CreateButton(Me, "Go_Back", "", Lang.T("Continue"), -1, "primary", w - 40dip, 56dip), 20dip, y, w - 40dip, 56dip)
+	box.AddView(Kit.CreateButton(Me, "Play_Again", "", Lang.T("Again"), Theme.IC_AGAIN, "soft", w - 40dip, 52dip), 20dip, y + 70dip, w - 40dip, 52dip)
+	Sounds.Speak(Praise)
 End Sub
 
 Private Sub TrophyCount As Int
 	Return LearnItems.IdsOf("animals").Size + LearnItems.IdsOf("fruits").Size
-End Sub
-
-Private Sub Next_Level (Value As Object)
-	Kit.CloseDialog
-	Main1.CurrentLevel = Main1.CurrentLevel + 1
-	CallSub(Target, "Start_Level")
 End Sub
 
 Private Sub Play_Again (Value As Object)
