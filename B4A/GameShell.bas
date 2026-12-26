@@ -57,6 +57,7 @@ Public Sub Start (RootView As B4XView, StepCount As Int)
 	End If
 	Body = Kit.CreatePanel(Theme.CLEAR)
 	host.AddView(Body, 0, top, host.Width, host.Height - top)
+	Kit.SlideIn(Body, 56dip, 0, 0)
 End Sub
 
 'Question at the top of Body, with a button that says it again. Returns the height it takes.

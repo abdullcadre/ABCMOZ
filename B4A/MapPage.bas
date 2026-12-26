@@ -4,7 +4,8 @@ ModulesStructureVersion=1
 Type=Class
 Version=14.2
 @EndOfDesignText@
-'Provinces: find each one on the map. provinces.txt has their borders, simplified from Natural Earth.
+'Provinces: first guess the name of the one in red, then find each one on the map.
+' provinces.txt has their borders, simplified from Natural Earth.
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
@@ -24,6 +25,7 @@ Sub Class_Globals
 	Private MapTop As Float
 	Private StepNumber As Int
 	Private Locked As Boolean
+	Private NamesPanel As B4XView
 	Private RoundNumber As Int
 	Private Const MAP_W As Float = 615
 	Private Const MAP_H As Float = 1000
@@ -76,8 +78,9 @@ Private Sub FreeCanvas
 	End If
 End Sub
 
-'Levels 1 to 4 write the names on the map. 5 to 7 do not. 8 to 10 ask for the capital.
-Private Sub ShowsNames As Boolean
+'Levels 1 to 4: one province is red, choose its name. 5 to 7: find it by the name. 8 to 10: find it by the capital.
+'The names are only written on the map after they are guessed.
+Private Sub AsksName As Boolean
 	Return Main1.CurrentLevel <= 4
 End Sub
 
@@ -96,7 +99,14 @@ Public Sub Start_Level
 	Dim body As B4XView = Shell.Body
 	Dim top As Int = Shell.ShowPrompt("", "")
 	Stage = xui.CreatePanel("Stage")
-	body.AddView(Stage, 0, top, body.Width, body.Height - top - 8dip)
+	Dim namesH As Int = 0
+	If AsksName Then
+		namesH = 132dip
+		If Main1.CurrentLevel = 1 Then namesH = 72dip
+		NamesPanel = Kit.CreatePanel(Theme.CLEAR)
+		body.AddView(NamesPanel, 16dip, body.Height - namesH - 8dip, body.Width - 32dip, namesH)
+	End If
+	body.AddView(Stage, 0, top, body.Width, body.Height - top - namesH - 16dip)
 	FreeCanvas
 	cvs.Initialize(Stage)
 	CanvasReady = True
@@ -110,13 +120,54 @@ Private Sub Ask
 	Wanted = Queue.Get(StepNumber)
 	Locked = False
 	Dim name As String = LearnItems.NameOf(Wanted)
-	If Main1.CurrentLevel >= 8 Then
+	If AsksName Then
+		Shell.ChangePrompt(Lang.T("Which province is this?"), Lang.T("Which province is this?"))
+		DrawNames
+	Else If Main1.CurrentLevel >= 8 Then
 		Dim capital As String = LearnItems.CapitalOf(Wanted)
 		Shell.ChangePrompt(Lang.F("Which province has the capital {1}?", capital), Lang.F("Which province has the capital {1}?", capital))
 	Else
 		Shell.ChangePrompt(Lang.F("Find: {1}", name), name)
 	End If
 	DrawMap("")
+End Sub
+
+'Names to choose from: two in the first level, then four, and six in level 4.
+Private Sub DrawNames
+	NamesPanel.RemoveAllViews
+	Dim counts() As Int = Array As Int(2, 4, 4, 6)
+	Dim count As Int = counts(Main1.CurrentLevel - 1)
+	Dim ids As List = LearnItems.PickSome(LearnItems.IdsOf("provinces"), count - 1, Wanted)
+	ids.Add(Wanted)
+	LearnItems.Shuffle(ids)
+	Dim columns As Int = 2
+	If count = 6 Then columns = 3
+	Dim gap As Int = 10dip
+	Dim w As Int = (NamesPanel.Width - gap * (columns - 1)) / columns
+	Dim h As Int = 60dip
+	For i = 0 To count - 1
+		Dim b As B4XView = Kit.CreateClickable(Me, "Choose_Name", "", Theme.Surface, Theme.SurfaceHover, Theme.Line, 14dip)
+		NamesPanel.AddView(b, (i Mod columns) * (w + gap), 4dip + Floor(i / columns) * (h + 6dip), w, h)
+		b.AddView(Kit.CreateLabel(LearnItems.NameOf(ids.Get(i)), 19, Theme.TextMain, True, "CENTER", "CENTER"), 4dip, 0, w - 8dip, h)
+		Dim m As Map = b.Tag
+		m.Put("value", Array(ids.Get(i), b))
+		Kit.PopIn(b, i * 40)
+	Next
+End Sub
+
+Private Sub Choose_Name (Value As Object)
+	If Locked Then Return
+	Dim parts1() As Object = Value
+	Dim id As String = parts1(0)
+	Dim b As B4XView = parts1(1)
+	If b.Alpha < 0.5 Then Return
+	If id <> Wanted Then
+		Shell.BadAnswer
+		b.Alpha = 0.3
+		Return
+	End If
+	Kit.SetColors(b, Theme.GoodSoft, Theme.GoodSoft, Theme.GOOD)
+	RightProvince(id)
 End Sub
 
 Private Sub DrawMap (Wrong As String)
@@ -127,7 +178,9 @@ Private Sub DrawMap (Wrong As String)
 	For Each part As MapPart In Parts
 		Dim shape As B4XPath = PathOf(part)
 		Dim color As Int = SoftColor(ids.IndexOf(part.Id))
+		If AsksName Then color = Theme.Line
 		If Found.IndexOf(part.Id) >= 0 Then color = Theme.GOOD
+		If AsksName And part.Id = Wanted And Found.IndexOf(part.Id) < 0 Then color = Theme.PRIMARY
 		If part.Id = Wrong Then color = Theme.PRIMARY
 		cvs.DrawPath(shape, color, True, 0)
 		cvs.DrawPath(shape, border, False, 2dip)
@@ -137,7 +190,7 @@ Private Sub DrawMap (Wrong As String)
 	For Each part As MapPart In Parts
 		If part.Id = last Then Continue 'islands come after the main part
 		last = part.Id
-		If ShowsNames Or Found.IndexOf(part.Id) >= 0 Or part.Id = Wrong Then DrawName(part, font)
+		If Found.IndexOf(part.Id) >= 0 Or part.Id = Wrong Then DrawName(part, font)
 	Next
 	cvs.Invalidate
 End Sub
@@ -188,7 +241,7 @@ Private Sub IsInside (Part As MapPart, X As Float, Y As Float) As Boolean
 End Sub
 
 Private Sub Stage_Touch (Action As Int, X As Float, Y As Float)
-	If Action <> Stage.TOUCH_ACTION_DOWN Or Locked Then Return
+	If Action <> Stage.TOUCH_ACTION_DOWN Or Locked Or AsksName Then Return
 	Dim mapX As Float = (X - MapLeft) / Zoom
 	Dim mapY As Float = (Y - MapTop) / Zoom
 	For Each part As MapPart In Parts
@@ -213,6 +266,13 @@ Private Sub Choose_Province (Value As Object)
 		DrawMap("")
 		Return
 	End If
+	RightProvince(id)
+End Sub
+
+'From here on, the province is green and has its name on the map.
+Private Sub RightProvince (id As String)
+	Locked = True
+	Dim mine As Int = RoundNumber
 	Found.Add(id)
 	Shell.GoodAnswer
 	DrawMap("")

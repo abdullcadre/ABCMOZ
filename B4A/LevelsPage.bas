@@ -36,6 +36,7 @@ Private Sub B4XPage_Appear
 
 	Dim head As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
 	content.AddView(head, 16dip, 16dip, Root.Width - 32dip, 124dip)
+	Kit.SlideIn(head, 56dip, 0, 0)
 	head.AddView(Kit.CreatePicture("g_" & g.Id, 92dip), 16dip, 16dip, 92dip, 92dip)
 	head.AddView(Kit.CreateLabel(Lang.T("Choose a level"), 19, Theme.TextMain, True, "CENTER", "LEFT"), 124dip, 26dip, head.Width - 136dip, 30dip)
 	head.AddView(Kit.CreateIcon(Theme.IC_STAR_FULL, Theme.ROW_GOLD, 22dip), 124dip, 66dip, 22dip, 22dip)
@@ -52,6 +53,7 @@ Private Sub B4XPage_Appear
 		If isOpen And stars = 0 Then border = Theme.PRIMARY
 		Dim card As B4XView = Kit.CreateClickable(Me, "Open_Level", level, back, Theme.SurfaceHover, border, 16dip)
 		content.AddView(card, x, y, cw, ch)
+		If level <= 18 Then Kit.PopIn(card, 60 + level * 22)
 		If isOpen Then
 			card.AddView(Kit.CreateLabel(LevelName(g.Id, level), 34, Theme.TextMain, True, "CENTER", "CENTER"), 4dip, 8dip, cw - 8dip, 54dip)
 			Kit.AddStars(card, stars, (cw - 68dip) / 2, 70dip, 20dip, 4dip)

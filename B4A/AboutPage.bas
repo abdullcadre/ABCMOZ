@@ -26,6 +26,7 @@ Private Sub B4XPage_Appear
 	Kit.PaintBars
 	Dim host As B4XView = Kit.CreatePage(Me, Lang.T("About"))
 	Dim content As B4XView = Kit.AddScroll(host, 720dip)
+	Kit.SlideIn(content, 56dip, 0, 0)
 	Dim w As Int = Root.Width - 32dip
 
 	Dim c As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 14dip)

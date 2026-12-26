@@ -25,6 +25,7 @@ End Sub
 
 Private Sub B4XPage_Appear
 	Build
+	Kit.SlideIn(Content, 56dip, 0, 0)
 End Sub
 
 Private Sub B4XPage_Disappear

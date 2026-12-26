@@ -42,6 +42,8 @@ Sub Class_Globals
 End Sub
 
 Public Sub Initialize
+	'the pages have their own opening effects, see UIKit
+	B4XPages.GetManager.TransitionAnimationDuration = 0
 End Sub
 
 Private Sub B4XPage_Created (Root1 As B4XView)
@@ -180,9 +182,11 @@ Private Sub Choose_Area (Value As Object)
 		Return
 	End If
 	Sounds.Play("tap")
+	Dim fromX As Int = IIf(area > CurrentArea, 56dip, -56dip)
 	CurrentArea = area
 	MainScroll.ScrollPosition = PlacesOfScroll(area)
 	BuildPage
+	Kit.SlideIn(Content, fromX, 0, 0)
 End Sub
 
 Private Sub BuildGames
@@ -202,6 +206,7 @@ Private Sub BuildGames
 		Dim g As GameInfo = list1.Get(i)
 		Dim card As B4XView = Kit.CreateClickable(Me, "Open_Game", g, Theme.Surface, Theme.SurfaceHover, Theme.Line, 16dip)
 		Content.AddView(card, 16dip + (i Mod columns) * (cw + gap), 84dip + Floor(i / columns) * (ch + gap), cw, ch)
+		If i < 10 Then Kit.PopIn(card, i * 35)
 		card.AddView(Kit.CreatePicture("g_" & g.Id, 92dip), (cw - 92dip) / 2, 14dip, 92dip, 92dip)
 		card.AddView(Kit.CreateLabel(Lang.T(g.Title), 17, Theme.TextMain, True, "CENTER", "CENTER"), 8dip, 110dip, cw - 16dip, 28dip)
 		If g.Levels > 0 Then
@@ -270,6 +275,8 @@ Private Sub Open_Side (Value As Object)
 	Side.BringToFront
 	Side.Visible = True
 	Shade.Visible = True
+	Kit.SlideIn(Shade, 0, 0, 0)
+	Kit.SlideIn(Side, -SIDE_WIDTH, 0, 0)
 End Sub
 
 Private Sub Close_Side (Value As Object)

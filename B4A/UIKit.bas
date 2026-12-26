@@ -49,6 +49,18 @@ Public Sub PaintBars
 	jo.RunMethod("setBars", Array(Theme.SideBack, Theme.Dark))
 End Sub
 
+'Opening effect: Part comes in from FromX, FromY (distances) while it appears. Delay is in milliseconds.
+Public Sub SlideIn (Part As B4XView, FromX As Int, FromY As Int, Delay As Int)
+	Dim jo As JavaObject = Me
+	jo.RunMethod("slideIn", Array(Part, FromX, FromY, Delay))
+End Sub
+
+'Opening effect of cards and dialogs: Part grows to its size with a small bounce.
+Public Sub PopIn (Part As B4XView, Delay As Int)
+	Dim jo As JavaObject = Me
+	jo.RunMethod("popIn", Array(Part, Delay))
+End Sub
+
 Public Sub FontOf (Bold As Boolean, Size As Float) As B4XFont
 	If Bold Then Return xui.CreateFont(StrongFont, Size)
 	Return xui.CreateFont(NormalFont, Size)
@@ -294,6 +306,8 @@ Public Sub OpenDialog (Width As Int, Height As Int) As B4XView
 	Dim left As Int = (mRoot.Width - Width) / 2
 	Dim top As Int = (mRoot.Height - Height) / 2
 	mRoot.AddView(DialogBox, left, top, Width, Height)
+	SlideIn(DialogShade, 0, 0, 0)
+	PopIn(DialogBox, 0)
 	DialogOpen = True
 	Return DialogBox
 End Sub
@@ -436,6 +450,23 @@ End Sub
 #End Region
 
 #If JAVA
+//Android moves and fades the views by itself, without drawing them again, so the effects are smooth.
+public void slideIn(android.view.View v, int fromX, int fromY, int delay) {
+	v.setAlpha(0f);
+	v.setTranslationX(fromX);
+	v.setTranslationY(fromY);
+	v.animate().alpha(1f).translationX(0f).translationY(0f).setStartDelay(delay).setDuration(280)
+		.setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+}
+
+public void popIn(android.view.View v, int delay) {
+	v.setAlpha(0f);
+	v.setScaleX(0.8f);
+	v.setScaleY(0.8f);
+	v.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(delay).setDuration(320)
+		.setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start();
+}
+
 public void setBars(int color, boolean dark) {
 	android.view.Window w = getActivityBA().activity.getWindow();
 	w.getDecorView().setBackgroundColor(color);

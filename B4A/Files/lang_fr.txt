@@ -123,6 +123,7 @@ Which number is bigger?=Quel nombre est le plus grand ?
 Which number is smaller?=Quel nombre est le plus petit ?
 Which one does not belong?=Quel est l'intrus ?
 Which province has the capital {1}?=Quelle province a pour capitale {1} ?
+Which province is this?=Quelle est cette province ?
 Whose shadow is this?=À qui est cette ombre ?
 Works without internet, with no ads. The name, the progress and the voice stay on this device.=Fonctionne sans internet et sans publicité. Le prénom, les progrès et la voix restent sur cet appareil.
 Wrong answer. Ask a grown-up for help.=Mauvaise réponse. Demande à un adulte.

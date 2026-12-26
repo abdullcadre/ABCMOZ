@@ -44,6 +44,7 @@ Private Sub B4XPage_Appear
 	Next
 	Dim listH As Int = 60dip + Max(1, complete.Size) * 68dip + 8dip
 	Dim content As B4XView = Kit.AddScroll(host, 16dip + listH + 16dip + stickersH + 16dip)
+	Kit.SlideIn(content, 56dip, 0, 0)
 
 	Dim c As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
 	content.AddView(c, 16dip, 16dip, w, listH)
@@ -76,6 +77,7 @@ Private Sub B4XPage_Appear
 		s.AddView(cell, 12dip + (i Mod columns) * side, 92dip + Floor(i / columns) * side, side, side)
 		If i < owned Then
 			Kit.AddPicture(cell, id, side - 14dip)
+			Kit.PopIn(cell, 120 + i * 18)
 		Else
 			Dim hidden As B4XView = Kit.CreateCard(Theme.SurfaceSoft, Theme.Line, side / 2)
 			cell.AddView(hidden, 8dip, 8dip, side - 16dip, side - 16dip)
