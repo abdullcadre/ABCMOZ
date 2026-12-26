@@ -6,7 +6,7 @@ Version=14.2
 @EndOfDesignText@
 'Colours, icon positions and links. The palette is the one of LoteDoc.
 Sub Process_Globals
-	Public Const APP_VERSION As String = "3.0.0"
+	Public Const APP_VERSION As String = "3.1.0"
 
 	'Set by Apply; different in the light and dark themes
 	Public Dark As Boolean
@@ -90,6 +90,7 @@ Sub Process_Globals
 	Public Const ROW_GREY As Int = 4
 	Public Const ROW_GOLD As Int = 5
 
+	Public Const STORE_PAGE As String = "https://play.google.com/store/apps/details?id=com.abdullcadre.abcmoz"
 	Public Const AUTHOR_NAME As String = "Abdul Cadre"
 	Public Const AUTHOR_SITE As String = "https://abdullcadre.github.io/"
 	Public Const AUTHOR_LINKEDIN As String = "https://www.linkedin.com/in/abdullcadre"

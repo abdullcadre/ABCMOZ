@@ -20,6 +20,7 @@ Sub Class_Globals
 	Private DialogShade As B4XView
 	Private DialogBox As B4XView
 	Private DialogOpen As Boolean
+	Private NameField As B4XView
 	Private ToastBox As B4XView
 	Private ToastNumber As Int
 	Public Const TITLE_HEIGHT As Int = 56dip
@@ -383,7 +384,59 @@ Private Sub SendAnswer (Choice As Object, Yes As Boolean)
 	CallSub2(m.Get("target"), m.Get("action"), Choice)
 End Sub
 
-'Question that only a grown-up answers, before anything leaves the app or is deleted.
+'Asks for the name of the child, which is only written on the certificates. It can stay empty.
+'Calls Action of Target with Value when the dialog closes, with or without a name.
+Public Sub AskName (Target As Object, Action As String, Value As Object)
+	Dim w As Int = Min(400dip, mRoot.Width - 32dip)
+	Dim box As B4XView = OpenDialog(w, 262dip)
+	box.Top = Min(box.Top, 72dip) 'above the keyboard
+	box.AddView(CreateIcon(Theme.IC_AWARD, Theme.RowAccent, 26dip), 24dip, 24dip, 26dip, 26dip)
+	box.AddView(CreateLabel(Lang.T("What is your name?"), 19, Theme.TextMain, True, "CENTER", "LEFT"), 62dip, 14dip, w - 84dip, 46dip)
+	box.AddView(CreateLabel(Lang.T("It is optional. The name is only used in the certificates and stays on this device."), 14, Theme.TextMuted, False, "TOP", "LEFT"), 24dip, 66dip, w - 48dip, 56dip)
+	NameField = CreateNameField
+	box.AddView(NameField, 24dip, 126dip, w - 48dip, 50dip)
+	NameField.SetColorAndBorder(Theme.SurfaceSoft, 1dip, Theme.Line, 10dip)
+	Dim choice As Map
+	choice.Initialize
+	choice.Put("target", Target)
+	choice.Put("action", Action)
+	choice.Put("value", Value)
+	Dim half As Int = (w - 58dip) / 2
+	box.AddView(CreateButton(Me, "Name_Skip", choice, Lang.T("Not now"), -1, "outline", half, 48dip), 24dip, 194dip, half, 48dip)
+	box.AddView(CreateButton(Me, "Name_Save", choice, Lang.T("Save"), -1, "primary", half, 48dip), 34dip + half, 194dip, half, 48dip)
+End Sub
+
+'Text box with the name that is already saved. The colours are set after it is added.
+Public Sub CreateNameField As B4XView
+	Dim edit As EditText
+	edit.Initialize("")
+	edit.SingleLine = True
+	edit.Padding = Array As Int(14dip, 0, 14dip, 0)
+	Dim x As B4XView = edit
+	x.Text = Prefs.GetValue("name", "")
+	x.TextColor = Theme.TextMain
+	x.Font = FontOf(False, 17)
+	Return Describe(x, Lang.T("Name"))
+End Sub
+
+Private Sub Name_Save (Choice As Object)
+	Prefs.PutValue("name", NameField.Text.Trim)
+	CloseName(Choice)
+End Sub
+
+Private Sub Name_Skip (Choice As Object)
+	CloseName(Choice)
+End Sub
+
+Private Sub CloseName (Choice As Object)
+	Dim jo As JavaObject = Me
+	jo.RunMethod("hideKeyboard", Null)
+	CloseDialog
+	Dim m As Map = Choice
+	CallSub2(m.Get("target"), m.Get("action"), m.Get("value"))
+End Sub
+
+'Question that only a grown-up answers, before a certificate is shared or the stars are deleted.
 'Calls Action of Target with Value when the answer is right.
 Public Sub AskAdult (Target As Object, Action As String, Value As Object)
 	Dim a As Int = Rnd(6, 10)
@@ -465,6 +518,12 @@ public void popIn(android.view.View v, int delay) {
 	v.setScaleY(0.8f);
 	v.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(delay).setDuration(320)
 		.setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start();
+}
+
+public void hideKeyboard() {
+	android.app.Activity a = getActivityBA().activity;
+	android.view.inputmethod.InputMethodManager m = (android.view.inputmethod.InputMethodManager) a.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+	m.hideSoftInputFromWindow(a.getWindow().getDecorView().getWindowToken(), 0);
 }
 
 public void setBars(int color, boolean dark) {

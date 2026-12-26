@@ -9,7 +9,7 @@
 
 # ABCMOZ
 
-ABCMOZ is an Android app for young children to learn by playing: letters, numbers, animals, fruits, and the culture and provinces of Mozambique. It has 31 activities, works offline, has no ads, and speaks Portuguese, English and French, with item names in Changana.
+ABCMOZ is an Android app for young children to learn by playing: letters, numbers, animals, fruits, and the culture and provinces of Mozambique. It has 32 activities, works offline, has no ads, and speaks Portuguese, English and French, with item names in Changana.
 
 **[ABCMOZ on Google Play](https://play.google.com/store/apps/details?id=com.abdullcadre.abcmoz)**
 
@@ -44,7 +44,7 @@ It is written in [B4A](https://www.b4x.com/b4a.html) and uses only the libraries
 | Counting | Letter balloons | Drums |
 | Sums | Catch the mouse | Paint |
 | Animals | Shadows | Fireworks |
-| Fruits | Odd one out | |
+| Fruits | Odd one out | Piano |
 | Shapes | What comes next? | |
 | Colours | More or less | |
 | Clock | Repeat the music | |
@@ -55,12 +55,14 @@ It is written in [B4A](https://www.b4x.com/b4a.html) and uses only the libraries
 
 - Letters and numbers have one level for each sign, always open. The other 22 games have ten levels, and each one opens when the level before has a star.
 - Each level gives one to three stars. A mistake never ends the game.
-- Every eight stars give a sticker, up to 44.
+- Every eight stars give a sticker, up to 43.
 - Finishing every level of a game gives a certificate with the name of the child, ready to share.
 
 ## For parents
 
-- A multiplication question protects everything that leaves the app: links, sharing, and deleting the progress.
+- A multiplication question protects the sharing of certificates and the deleting of the progress. The links in About open directly.
+- The first start asks for the name of the child. It is optional and only used in the certificates.
+- After some levels, the app asks for a review on Google Play, at most twice. It can be refused.
 - The voice, the sounds, the language and the theme are changed in Settings.
 - The talking parrot asks for the microphone only when its button is tapped. The voice is repeated from memory and is never saved or sent.
 
@@ -104,7 +106,7 @@ ABCMOZ/
 │   ├── MapPage.bas            Provinces
 │   ├── MemoryPage.bas, PuzzlePage.bas, MazePage.bas
 │   ├── ArcadePage.bas         Balloons, bubbles, fruit and mouse
-│   ├── MusicPage.bas          Timbila, drums and repeat the music
+│   ├── MusicPage.bas          Timbila, piano, drums and repeat the music
 │   ├── TalkPage.bas, PaintPage.bas, FireworksPage.bas
 │   ├── TrophiesPage.bas       Stickers and certificates
 │   ├── SettingsPage.bas, AboutPage.bas
@@ -112,9 +114,10 @@ ABCMOZ/
 │   ├── Progress.bas           Stars, and the import from 2.3.0
 │   ├── Sounds.bas             Short sounds and voice
 │   ├── UIKit.bas, Theme.bas, Lang.bas, Prefs.bas
+│   ├── icon/                  Layers of the launcher icon
 │   └── Files/                 Pictures, sounds, fonts and texts
 ├── docs/                      Pictures of this page, texts and images for Google Play
-├── licenses/                  Licences of the fonts, icons and pictures
+├── licenses/                  Licences of the fonts and icons
 └── PRIVACY.md
 ```
 
@@ -133,6 +136,7 @@ The package name is the same, so the app updates the one already installed. In t
 ## Roadmap
 
 - [x] Rebuilt from the start, with 31 activities (3.0.0)
+- [x] Realistic pictures, piano, timbila like the real one, the 11 provinces (3.1.0)
 - [ ] Interface in Changana, reviewed by a native speaker
 - [ ] Recorded voices, starting with Changana
 - [ ] More than one child on the same phone
@@ -145,7 +149,8 @@ ABCMOZ has no account, no ads and no internet permission. The full text is in th
 
 Developed by **Abdul Cadre Hassamo**: [abdullcadre.github.io](https://abdullcadre.github.io/).
 
-- Pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), [MIT License](licenses/FluentEmoji-MIT.txt). The pictures of the culture game, mafura and malambe come from the earlier versions of the app
+- Pictures: made for this app with [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) (Apache 2.0). The pictures of the culture game (except the timbila), mafura and malambe come from the earlier versions of the app
+- Map: [Natural Earth](https://www.naturalearthdata.com/) (public domain). City of Maputo: INE and OCHA, by [geoBoundaries](https://www.geoboundaries.org/) (CC BY 3.0 IGO)
 - Icons: [Lucide](https://lucide.dev), [ISC License](licenses/Lucide-ISC.txt)
 - Fredoka: [SIL Open Font License 1.1](licenses/Fredoka-OFL.txt)
 - Map: [Natural Earth](https://www.naturalearthdata.com), public domain

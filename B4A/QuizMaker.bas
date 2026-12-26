@@ -127,7 +127,7 @@ Private Sub MakeColor (Level As Int) As QuizQuestion
 	Else If Level <= 6 Then
 		q = NewQuestion(Lang.T("What colour is this?"), "swatch", id, "text", LearnItems.NameOf(id))
 	Else
-		Dim things As Map = CreateMap("banana": "yellow", "strawberry": "red", "frog": "green", "pig": "pink", _
+		Dim things As Map = CreateMap("banana": "yellow", "strawberry": "red", "frog": "green", _
 			"elephant": "grey", "grapes": "purple", "sheep": "white", "coconut": "brown", "lemon": "yellow", _
 			"cherry": "red", "avocado": "green", "apple": "red", "crocodile": "green", "turtle": "green", "egg": "brown")
 		Dim names As List
@@ -306,7 +306,7 @@ Private Sub MakeOdd (Level As Int) As QuizQuestion
 	Dim id As String = AnyOf(LearnItems.IdsOf(groups(b)))
 	If Level > 7 And Rnd(0, 2) = 1 Then
 		'animals that fly or live in the water, among the ones that walk
-		same = LearnItems.PickSome(Array("dog", "lion", "zebra", "goat", "horse", "pig", "cow", "rabbit"), count, "")
+		same = LearnItems.PickSome(Array("dog", "lion", "zebra", "goat", "horse", "sheep", "cow", "rabbit"), count, "")
 		id = AnyOf(Array("fish", "butterfly", "bee", "parrot"))
 	End If
 	Dim q As QuizQuestion = NewQuestion(Lang.T("Which one does not belong?"), "none", id, "picture", id)

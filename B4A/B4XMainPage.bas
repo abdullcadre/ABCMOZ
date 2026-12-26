@@ -94,6 +94,7 @@ Private Sub B4XPage_Appear
 	If Ready = False Then Return
 	Showing = True
 	BuildPage
+	AskSomething
 End Sub
 
 Private Sub B4XPage_Disappear
@@ -147,6 +148,32 @@ Private Sub BuildPage
 	BuildSide
 End Sub
 
+'The first time, asks for the name. After some levels, asks for a review in the store, at most twice.
+Private Sub AskSomething
+	If Prefs.GetValue("name_asked", "") = "" Then
+		Prefs.PutValue("name_asked", "yes")
+		If Prefs.GetValue("name", "") = "" Then
+			Kit.AskName(Me, "Name_Done", "")
+			Return
+		End If
+	End If
+	If Prefs.GetValue("review", "") = "done" Then Return
+	Dim nextTime As Int = Prefs.GetValue("review_at", 8)
+	If Progress.LevelsWithStars < nextTime Then Return
+	Kit.Ask(Theme.IC_STAR, Lang.T("Rate ABCMOZ"), Lang.T("Your opinion on Google Play helps other families to find the app."), Lang.T("Rate"), Lang.T("Not now"), "", Me, "Review_Answer", "")
+End Sub
+
+Private Sub Name_Done (Value As Object)
+End Sub
+
+Private Sub Review_Answer (Choice As Object)
+	Dim m As Map = Choice
+	Dim yes As Boolean = m.Get("yes")
+	If yes Or Prefs.GetValue("review_at", "") <> "" Then Prefs.PutValue("review", "done")
+	Prefs.PutValue("review_at", Progress.LevelsWithStars + 30)
+	If yes Then Kit.OpenLink(Theme.STORE_PAGE)
+End Sub
+
 Private Sub KeepPlace
 	If MainScroll.IsInitialized Then PlacesOfScroll(CurrentArea) = MainScroll.ScrollPosition
 End Sub
@@ -190,11 +217,8 @@ Private Sub Choose_Area (Value As Object)
 End Sub
 
 Private Sub BuildGames
-	Dim greeting As String = Lang.T("Hello!")
-	Dim kid As String = Prefs.GetValue("name", "")
-	If kid <> "" Then greeting = greeting.Replace("!", ", " & kid & "!")
 	Dim questions() As String = Array As String("What do you want to learn?", "Which game do you want?", "Time to have fun")
-	Content.AddView(Kit.CreateLabel(greeting, 15, Theme.TextMuted, False, "CENTER", "LEFT"), 20dip, 14dip, Root.Width - 40dip, 22dip)
+	Content.AddView(Kit.CreateLabel(Lang.T("Hello!"), 15, Theme.TextMuted, False, "CENTER", "LEFT"), 20dip, 14dip, Root.Width - 40dip, 22dip)
 	Content.AddView(Kit.CreateLabel(Lang.T(questions(CurrentArea)), 23, Theme.TextMain, True, "CENTER", "LEFT"), 20dip, 36dip, Root.Width - 40dip, 34dip)
 
 	Dim columns As Int = Max(2, Floor(Root.Width / 180dip))

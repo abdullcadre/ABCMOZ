@@ -8,7 +8,7 @@ Version=14.2
 Sub Process_Globals
 	Private Native As JavaObject
 	Private Ready As Boolean
-	Private Const SOUND_FILES As String = "tap,good,bad,win,pop,star,flip,whistle,boom,wood,drum1,drum2,drum3,drum4"
+	Private Const SOUND_FILES As String = "tap,good,bad,win,pop,star,flip,whistle,boom,wood,timbila,piano,drum1,drum2,drum3,drum4"
 End Sub
 
 Public Sub Load

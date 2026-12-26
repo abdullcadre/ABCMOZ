@@ -31,14 +31,14 @@ Letras, números, jogos e a cultura de Moçambique. Sem internet e sem anúncios
 **Full description**
 
 ```text
-O ABCMOZ ajuda as crianças a aprender a brincar. Tem 31 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
+O ABCMOZ ajuda as crianças a aprender a brincar. Tem 32 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
 
 APRENDER
 • Letras e números para traçar com o dedo.
 • Primeira letra, formar palavras, contar, contas e horas.
 • Animais, frutas, formas e cores, com adivinhas.
 • Cultura de Moçambique: timbila, chigovia, capulana, batuque e outros.
-• O mapa das dez províncias, com os nomes e as capitais.
+• O mapa das onze províncias, com os nomes e as capitais.
 
 JOGAR
 • Memória, puzzle, labirinto, sombras, o intruso, sequências e mais ou menos.
@@ -80,14 +80,14 @@ Letters, numbers, games and the culture of Mozambique. Offline, with no ads.
 **Full description**
 
 ```text
-ABCMOZ helps children learn by playing. It has 31 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
+ABCMOZ helps children learn by playing. It has 32 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
 
 LEARN
 • Letters and numbers to trace with a finger.
 • First letter, make words, counting, sums and the clock.
 • Animals, fruits, shapes and colours, with riddles.
 • Culture of Mozambique: timbila, chigovia, capulana, batuque and more.
-• The map of the ten provinces, with their names and capitals.
+• The map of the eleven provinces, with their names and capitals.
 
 PLAY
 • Memory, puzzle, maze, shadows, odd one out, sequences, and more or less.
@@ -116,10 +116,10 @@ Questions or problems: abdullcadre@gmail.com
 
 ```text
 <pt-PT>
-O ABCMOZ foi refeito de raiz: 31 actividades, novos jogos com dez fases, um papagaio que repete a voz, autocolantes, tema escuro e novo visual. O teu progresso continua.
+Imagens realistas em toda a app e novo ícone. Novo piano e timbila como a verdadeira, com músicas para seguir. O mapa tem agora as 11 províncias, com a cidade de Maputo.
 </pt-PT>
 <en-US>
-ABCMOZ was rebuilt from the start: 31 activities, new games with ten levels, a parrot that repeats your voice, stickers, a dark theme and a new look. Your progress is kept.
+Realistic pictures in the whole app and a new icon. New piano, and a timbila like the real one, with songs to follow. The map now has the 11 provinces, with the city of Maputo.
 </en-US>
 ```
 
@@ -136,7 +136,7 @@ Publish the site first: the privacy link must work when Google reviews the app.
 
 ## App content
 
-These answers describe the code of version 3.0.0. Check them again if the app changes.
+These answers describe the code of version 3.1.0. Check them again if the app changes.
 
 | Form | Answer |
 |---|---|

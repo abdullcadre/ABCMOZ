@@ -76,6 +76,15 @@ Public Sub TotalStars As Int
 	Return total
 End Sub
 
+Public Sub LevelsWithStars As Int
+	Dim total As Int = 0
+	For Each v As Object In Values.Values
+		Dim stars As Int = v
+		If stars > 0 Then total = total + 1
+	Next
+	Return total
+End Sub
+
 Public Sub Reset
 	Values.Clear
 	SaveAll

@@ -51,17 +51,10 @@ Private Sub Build
 	Content = Kit.AddScroll(host, 862dip)
 	Dim w As Int = Root.Width - 32dip
 
-	Dim c As B4XView = NewCard(16dip, 140dip, Lang.T("Name"), Lang.T("Appears in the greeting and in the certificates."))
-	Dim edit As EditText
-	edit.Initialize("Name")
-	edit.SingleLine = True
-	txtName = edit
-	txtName.Text = Prefs.GetValue("name", "")
-	txtName.TextColor = Theme.TextMain
-	txtName.Font = Kit.FontOf(False, 17)
-	c.AddView(Kit.Describe(txtName, Lang.T("Name")), 20dip, 78dip, w - 40dip, 48dip)
+	Dim c As B4XView = NewCard(16dip, 140dip, Lang.T("Name"), Lang.T("Optional. It is only used in the certificates."))
+	txtName = Kit.CreateNameField
+	c.AddView(txtName, 20dip, 78dip, w - 40dip, 48dip)
 	txtName.SetColorAndBorder(Theme.SurfaceSoft, 1dip, Theme.Line, 10dip)
-	edit.Padding = Array As Int(14dip, 0, 14dip, 0)
 
 	Dim languages As List
 	languages.Initialize

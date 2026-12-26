@@ -18,7 +18,6 @@ sheep|animals||ovelha|sheep|mouton||O meu pêlo é fofo e dele se faz a lã.|My 
 horse|animals||cavalo|horse|cheval||Corro muito depressa e podes montar nas minhas costas.|I run very fast and you can ride on my back.|Je cours très vite et tu peux monter sur mon dos.|
 snake|animals||cobra|snake|serpent||Não tenho pernas e ando a rastejar pelo chão.|I have no legs and I slide along the ground.|Je n'ai pas de pattes et je rampe sur le sol.|
 mouse|animals||rato|mouse|souris||Sou pequenino, tenho uma cauda comprida e fujo do gato.|I am tiny, I have a long tail and I run away from the cat.|Je suis tout petit, j'ai une longue queue et je fuis le chat.|
-pig|animals||porco|pig|cochon||Tenho um focinho redondo e adoro rebolar na lama.|I have a round snout and I love to roll in the mud.|J'ai un museau rond et j'adore me rouler dans la boue.|
 frog|animals||sapo|frog|grenouille||Vivo perto da água, dou grandes saltos e canto à noite.|I live near water, I take big jumps and I sing at night.|Je vis près de l'eau, je fais de grands bonds et je chante la nuit.|
 crocodile|animals||crocodilo|crocodile|crocodile||Vivo nos rios, tenho a pele dura e muitos dentes.|I live in rivers, I have hard skin and many teeth.|Je vis dans les rivières, j'ai la peau dure et beaucoup de dents.|
 hippo|animals||hipopótamo|hippo|hippopotame||Sou enorme, tenho uma boca muito grande e passo o dia na água.|I am huge, I have a very big mouth and I spend the day in the water.|Je suis énorme, j'ai une très grande bouche et je passe la journée dans l'eau.|
@@ -91,7 +90,8 @@ chiquitsi|culture||chiquitsi|chiquitsi|chiquitsi|xiquitsi|Sou feito de caniço e
 timbila|culture||timbila|timbila|timbila|timbila|Sou feita de placas de madeira e cabaças. Sou a alma do povo Chope.|I'm made of wooden slats and gourds. I am the soul of the Chope people.|Je suis faite de lattes de bois et de calebasses. Je suis l'âme du peuple Chope.|Ndzi endliwa hi timhandzi ni magula. Ndzi mbilu ya va-Chope.
 batuque|culture||batuque|batuque drum|tambour batuque|ngoma|Sou o tambor de Cabo Delgado, feito de tronco e pele de animal, usado no Mapiko.|I'm the drum of Cabo Delgado, made of a trunk and animal skin, used in Mapiko.|Je suis le tambour de Cabo Delgado, fait de tronc et de peau d'animal.|Ndzi ngoma ya Cabo Delgado, leyi endliwaka hi nsinya ni xikhumba xa xiharhi, leyi tirhisiwaka eMapiko.
 capulana|culture||capulana|capulana|capulana|nkhuvu|Sou o tecido colorido e muito versátil, usado com muito brio pelas mulheres moçambicanas.|I'm a colorful and very versatile fabric, proudly worn by Mozambican women.|Je suis le tissu coloré et très polyvalent, porté par os femmes mozambicaines.|Ndzi nguvu ya mivala-vala, leyi ambaliwaka hi ku tinyungubyisa hi vavasati va Mozambique.
-maputo|provinces|Matola|Maputo|Maputo|Maputo|||||
+maputo|provinces|Matola|Maputo Província|Maputo Province|Province de Maputo|||||
+maputocidade|provinces|Maputo|Maputo Cidade|Maputo City|Ville de Maputo|||||
 gaza|provinces|Xai-Xai|Gaza|Gaza|Gaza|||||
 inhambane|provinces|Inhambane|Inhambane|Inhambane|Inhambane|||||
 sofala|provinces|Beira|Sofala|Sofala|Sofala|||||

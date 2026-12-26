@@ -88,6 +88,14 @@ End Sub
 
 'The certificate leaves the app, so a grown-up answers first.
 Private Sub Ask_Share (Value As Object)
+	If Prefs.GetValue("name", "") = "" Then
+		Kit.AskName(Me, "Share_Named", Value)
+	Else
+		Share_Named(Value)
+	End If
+End Sub
+
+Private Sub Share_Named (Value As Object)
 	Kit.AskAdult(Me, "Share_Certificate", Value)
 End Sub
 

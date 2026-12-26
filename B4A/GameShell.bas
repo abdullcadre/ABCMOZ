@@ -123,8 +123,6 @@ Public Sub Finish (Stars As Int)
 	Dim praise As String = Lang.T("Well done!")
 	If Stars = 3 Then praise = Lang.T("Perfect!")
 	If Stars = 1 Then praise = Lang.T("You did it!")
-	Dim kid As String = Prefs.GetValue("name", "")
-	If kid <> "" Then praise = praise.Replace("!", ", " & kid & "!")
 	box.AddView(Kit.CreateLabel(praise, 24, Theme.TextMain, True, "CENTER", "CENTER"), 16dip, 100dip, w - 32dip, 44dip)
 	Dim y As Int = 156dip
 	If newSticker Then

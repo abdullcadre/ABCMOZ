@@ -45,6 +45,7 @@ Public Sub Load
 	Add("talk", AREA_FUN, "Talking parrot", 0, "talk")
 	Add("bubbles", AREA_FUN, "Bubbles", 0, "arcade")
 	Add("marimba", AREA_FUN, "Timbila", 0, "music")
+	Add("piano", AREA_FUN, "Piano", 0, "music")
 	Add("drums", AREA_FUN, "Drums", 0, "music")
 	Add("paint", AREA_FUN, "Paint", 0, "paint")
 	Add("fireworks", AREA_FUN, "Fireworks", 0, "fireworks")
