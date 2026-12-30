@@ -4,7 +4,7 @@ ModulesStructureVersion=1
 Type=StaticCode
 Version=14.2
 @EndOfDesignText@
-'Makes the video of a challenge on the phone, without internet: 720 x 1280, 30 frames per second, 12 seconds that repeat.
+'Makes the video of a challenge on the phone, without internet: 1080 x 1920, or 720 x 1280 in phones that cannot make more, 30 frames per second, 12 seconds that repeat.
 'The work is done in another thread. The page asks for the progress with its own timer.
 Sub Process_Globals
 	Private Native As JavaObject
@@ -14,12 +14,12 @@ Sub Process_Globals
 	Public Const STATE_STOPPED As Int = 3
 End Sub
 
-'What the video shows. Title can be empty. With ShowAnswer it has a circle in the answer.
-Public Sub CreatePoster (Scene As Object, Title As String, Text As String, StoreText As String, Logo As B4XBitmap, ShowAnswer As Boolean) As Object
+'What the video shows. Text is the question; Extra goes under it and can be empty. With ShowAnswer it has a circle in the answer.
+Public Sub CreatePoster (Scene As Object, Text As String, Extra As String, StoreText As String, Logo As B4XBitmap, ShowAnswer As Boolean) As Object
 	If Native.IsInitialized = False Then Native.InitializeStatic(Application.PackageName & ".challengevideo")
 	Dim strong As Typeface = Typeface.LoadFromAssets("fredoka-semibold.ttf")
 	Dim normal As Typeface = Typeface.LoadFromAssets("fredoka-regular.ttf")
-	Return Native.RunMethod("createPoster", Array(Scene, Title, Text, StoreText, Logo, strong, normal, ShowAnswer))
+	Return Native.RunMethod("createPoster", Array(Scene, Text, Extra, StoreText, Logo, strong, normal, ShowAnswer))
 End Sub
 
 Public Sub ShowIn (Part As B4XView, Poster As Object)
@@ -78,8 +78,8 @@ private static final int HEIGHT = 1280;
 private static final int FPS = 30;
 private static volatile Job job;
 
-public static Poster createPoster(challengescene.Scene scene, String title, String question, String store, Bitmap logo, Typeface strong, Typeface normal, boolean showAnswer) {
-	return new Poster(scene, title, question, store, logo, strong, normal, showAnswer);
+public static Poster createPoster(challengescene.Scene scene, String question, String extra, String store, Bitmap logo, Typeface strong, Typeface normal, boolean showAnswer) {
+	return new Poster(scene, question, extra, store, logo, strong, normal, showAnswer);
 }
 
 public static void showPoster(View part, Poster poster) {
@@ -116,11 +116,11 @@ public static void copyText(String text) {
 	m.setPrimaryClip(android.content.ClipData.newPlainText("ABCMOZ", text));
 }
 
-//One frame of 720 x 1280. The top and the bottom stay free, because Instagram puts its buttons there.
+//One frame, in units of 720 x 1280; larger videos draw it with a scale. The top and the bottom stay free, because Instagram puts its buttons there.
 public static class Poster {
 	int time;
 	private final challengescene.Scene scene;
-	private final String title, question, store;
+	private final String question, extra, store;
 	private final Bitmap logo;
 	private final Typeface strong, normal;
 	private final boolean showAnswer;
@@ -128,10 +128,10 @@ public static class Poster {
 	private final RectF area = new RectF(48, 310, 672, 958);
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
-	Poster(challengescene.Scene scene, String title, String question, String store, Bitmap logo, Typeface strong, Typeface normal, boolean showAnswer) {
+	Poster(challengescene.Scene scene, String question, String extra, String store, Bitmap logo, Typeface strong, Typeface normal, boolean showAnswer) {
 		this.scene = scene;
-		this.title = title;
 		this.question = question;
+		this.extra = extra;
 		this.store = store;
 		this.logo = logo;
 		this.strong = strong;
@@ -157,15 +157,15 @@ public static class Poster {
 		paint.setStyle(Paint.Style.FILL);
 		paint.setColor(0xFFDE3A1F);
 		c.drawRoundRect(new RectF(36, 140, 684, 280), 28, 28, paint);
-		if (title.length() == 0) {
+		if (extra.length() == 0) {
 			write(c, question, 360, 226, 46, strong, 0xFFFFFFFF, 600);
 		} else {
-			write(c, title, 360, 202, 44, strong, 0xFFFFFFFF, 600);
-			write(c, question, 360, 254, 33, normal, 0xFFFFFFFF, 600);
+			write(c, question, 360, 200, 42, strong, 0xFFFFFFFF, 600);
+			write(c, extra, 360, 253, 36, normal, 0xFFFFFFFF, 600);
 		}
 		paint.setColor(scene.ground);
 		c.drawRoundRect(card, 28, 28, paint);
-		//brand, in the middle
+		//brand: the icon and, at its side, two lines that start at the same place and have the same middle
 		paint.setTypeface(strong);
 		paint.setTextSize(42);
 		float name = paint.measureText("ABCMOZ");
@@ -174,9 +174,20 @@ public static class Poster {
 		float w = Math.min(520, Math.max(name, paint.measureText(store)));
 		float x = 360 - (84 + 18 + w) / 2;
 		c.drawBitmap(logo, null, new RectF(x, 984, x + 84, 1068), paint);
-		float center = x + 84 + 18 + w / 2;
-		write(c, "ABCMOZ", center, 1022, 42, strong, 0xFFCF3318, w);
-		write(c, store, center, 1057, 27, normal, 0xFF26262B, w);
+		float textLeft = x + 84 + 18;
+		//the capital letters are 0.7 of the size of the text
+		float block = 0.7f * 42 + 16 + 0.7f * 27;
+		float first = 1026 - block / 2 + 0.7f * 42;
+		paint.setTypeface(strong);
+		paint.setTextSize(42);
+		paint.setColor(0xFFCF3318);
+		c.drawText("ABCMOZ", textLeft, first, paint);
+		paint.setTypeface(normal);
+		paint.setTextSize(27);
+		if (paint.measureText(store) > w) paint.setTextSize(27 * w / paint.measureText(store));
+		paint.setColor(0xFF26262B);
+		c.drawText(store, textLeft, first + 16 + 0.7f * 27, paint);
+		paint.setColor(0xFFFFFFFF);
 	}
 
 	//Centred text, smaller when it does not fit in max.
@@ -231,6 +242,7 @@ private static class Job implements Runnable {
 	private final Poster poster;
 	private final String path;
 	private int track = -1;
+	private int width, height;
 	private boolean muxing;
 
 	Job(Poster poster, String path) {
@@ -257,7 +269,7 @@ private static class Job implements Runnable {
 		try {
 			codec = openCodec();
 			muxer = new MediaMuxer(path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
-			FramePainter painter = new FramePainter(poster);
+			FramePainter painter = new FramePainter(poster, width, height);
 			MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
 			int total = FPS * challengescene.Scene.LOOP / 1000;
 			int frame = 0;
@@ -278,7 +290,7 @@ private static class Job implements Runnable {
 							painter.write(p[0].getBuffer(), p[0].getRowStride(), p[0].getPixelStride(),
 								p[1].getBuffer(), p[1].getRowStride(), p[1].getPixelStride(),
 								p[2].getBuffer(), p[2].getRowStride(), p[2].getPixelStride());
-							codec.queueInputBuffer(in, 0, WIDTH * HEIGHT * 3 / 2, at, 0);
+							codec.queueInputBuffer(in, 0, width * height * 3 / 2, at, 0);
 							percent = frame * 100 / total;
 						}
 						frame++;
@@ -326,27 +338,32 @@ private static class Job implements Runnable {
 		}
 	}
 
-	//Some phones refuse the description of the colours, so there is a second try without it.
+	//The large size first, then the small one. Some phones refuse the description of the colours, so each size has a second try without it.
 	private MediaCodec openCodec() throws Exception {
 		for (int attempt = 0; ; attempt++) {
-			MediaFormat f = MediaFormat.createVideoFormat("video/avc", WIDTH, HEIGHT);
+			boolean large = attempt < 2;
+			width = large ? 1080 : WIDTH;
+			height = large ? 1920 : HEIGHT;
+			MediaFormat f = MediaFormat.createVideoFormat("video/avc", width, height);
 			f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
-			f.setInteger(MediaFormat.KEY_BIT_RATE, 5000000);
+			f.setInteger(MediaFormat.KEY_BIT_RATE, large ? 10000000 : 6000000);
 			f.setInteger(MediaFormat.KEY_FRAME_RATE, FPS);
 			f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
-			if (attempt == 0) {
+			if (attempt % 2 == 0) {
 				f.setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709);
 				f.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED);
 				f.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO);
 			}
 			MediaCodec codec = MediaCodec.createEncoderByType("video/avc");
 			try {
+				MediaCodecInfo.VideoCapabilities can = codec.getCodecInfo().getCapabilitiesForType("video/avc").getVideoCapabilities();
+				if (large && !can.areSizeAndRateSupported(width, height, FPS)) throw new Exception("too large");
 				codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
 				codec.start();
 				return codec;
 			} catch (Exception e) {
 				codec.release();
-				if (attempt == 1) throw e;
+				if (attempt == 3) throw e;
 			}
 		}
 	}
@@ -357,43 +374,54 @@ static class FramePainter {
 	private final Poster poster;
 	private final Bitmap back, page;
 	private final Canvas canvas;
-	private final int[] pixels = new int[WIDTH * HEIGHT];
-	private final byte[] line = new byte[WIDTH];
+	private final int width, height;
+	private final int[] pixels;
+	private final byte[] line;
 
-	FramePainter(Poster poster) {
+	FramePainter(Poster poster, int width, int height) {
 		this.poster = poster;
-		poster.scene.fit(poster.area);
-		back = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
-		poster.drawBack(new Canvas(back));
-		page = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
+		this.width = width;
+		this.height = height;
+		pixels = new int[width * height];
+		line = new byte[width];
+		float scale = width / (float) WIDTH;
+		poster.scene.fit(poster.area, scale);
+		back = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(back);
+		c.scale(scale, scale);
+		poster.drawBack(c);
+		page = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
 		canvas = new Canvas(page);
 	}
 
 	void paint(int ms) {
 		canvas.drawBitmap(back, 0, 0, null);
+		canvas.save();
+		canvas.scale(width / (float) WIDTH, height / (float) HEIGHT);
 		poster.drawScene(canvas, ms);
-		page.getPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT);
+		canvas.restore();
+		page.getPixels(pixels, 0, width, 0, 0, width, height);
 	}
 
 	void write(ByteBuffer y, int yRow, int yStep, ByteBuffer u, int uRow, int uStep, ByteBuffer v, int vRow, int vStep) {
-		for (int j = 0; j < HEIGHT; j++) {
-			int at = j * WIDTH;
-			for (int i = 0; i < WIDTH; i++) {
+		for (int j = 0; j < height; j++) {
+			int at = j * width;
+			for (int i = 0; i < width; i++) {
 				int p = pixels[at + i];
 				line[i] = (byte) ((47 * ((p >> 16) & 255) + 157 * ((p >> 8) & 255) + 16 * (p & 255) + 4224) >> 8);
 			}
 			if (yStep == 1) {
 				y.position(j * yRow);
-				y.put(line, 0, WIDTH);
+				y.put(line, 0, width);
 			} else {
-				for (int i = 0; i < WIDTH; i++) y.put(j * yRow + i * yStep, line[i]);
+				for (int i = 0; i < width; i++) y.put(j * yRow + i * yStep, line[i]);
 			}
 		}
 		//one colour for each square of four pixels
-		for (int j = 0; j < HEIGHT / 2; j++) {
-			int at = j * 2 * WIDTH;
-			for (int i = 0; i < WIDTH / 2; i++) {
-				int a = pixels[at + 2 * i], b = pixels[at + 2 * i + 1], c = pixels[at + WIDTH + 2 * i], d = pixels[at + WIDTH + 2 * i + 1];
+		for (int j = 0; j < height / 2; j++) {
+			int at = j * 2 * width;
+			for (int i = 0; i < width / 2; i++) {
+				int a = pixels[at + 2 * i], b = pixels[at + 2 * i + 1], c = pixels[at + width + 2 * i], d = pixels[at + width + 2 * i + 1];
 				int red = ((a >> 16) & 255) + ((b >> 16) & 255) + ((c >> 16) & 255) + ((d >> 16) & 255);
 				int green = ((a >> 8) & 255) + ((b >> 8) & 255) + ((c >> 8) & 255) + ((d >> 8) & 255);
 				int blue = (a & 255) + (b & 255) + (c & 255) + (d & 255);

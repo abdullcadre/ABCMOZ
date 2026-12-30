@@ -118,21 +118,14 @@ End Sub
 Private Sub CreatePoster As Object
 	Dim scene As Object = ChallengeScene.Create(GameId, Level, Seed, False)
 	Dim text As String = ChallengeScene.QuestionOf(GameId, Level)
-	If Mode = "answer" Then text = Lang.F("It was number {1}!", ChallengeScene.LabelOf(scene, ChallengeScene.AnswerOf(scene)))
+	Dim extra As String = ""
+	If Mode = "answer" Then extra = Lang.F("It was number {1}!", ChallengeScene.LabelOf(scene, ChallengeScene.AnswerOf(scene)))
 	Dim logo As B4XBitmap = xui.LoadBitmapResize(File.DirAssets, "abcmoz.png", 192, 192, True)
-	Return ChallengeVideo.CreatePoster(scene, TitleOfVideo, text, Lang.T("Game available on Google Play"), logo, Mode = "answer")
-End Sub
-
-'Before the child finds it, the video only has the question.
-Private Sub TitleOfVideo As String
-	If Mode = "answer" Then Return Lang.T("Did you find it too?")
-	If Found Then Return Lang.T("I found it! Now it is your turn.")
-	Return ""
+	Return ChallengeVideo.CreatePoster(scene, text, extra, Lang.T("Game available on Google Play"), logo, Mode = "answer")
 End Sub
 
 Private Sub TextToShare As String
 	Dim s As String = ChallengeScene.QuestionOf(GameId, Level)
-	If TitleOfVideo <> "" Then s = TitleOfVideo & CRLF & s
 	Return s & CRLF & CRLF & "ABCMOZ. " & Lang.T("Game available on Google Play") & ":" & CRLF & Theme.STORE_PAGE
 End Sub
 

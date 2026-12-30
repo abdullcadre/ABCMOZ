@@ -53,7 +53,7 @@ It is written in [B4A](https://www.b4x.com/b4a.html) and uses only the libraries
 
 The challenges are games of attention. In six of them, 42 to 54 things move, and only one is different. The others are two pictures to compare, a ball hidden in one of up to five boxes, optical illusions and number patterns. The movement depends only on a number, the seed, and on the time, and repeats every 12 seconds.
 
-A challenge can be shared as a video, made on the phone and without internet (MP4, 720 x 1280, 30 frames per second, 12 seconds). The video of the answer only opens after the child finds it. The name of the child is never in the video.
+A challenge can be shared as a video, made on the phone and without internet (MP4, 1080 x 1920, or 720 x 1280 in weaker phones, 30 frames per second, 12 seconds). The video of the answer only opens after the child finds it. The name of the child is never in the video.
 
 ## Levels, stars and trophies
 

@@ -300,7 +300,7 @@ public static class Scene {
 		high = new float[count];
 		turns = new int[count];
 		phase = new float[count];
-		head = kind == FROGS ? 0.35f : 0.08f;
+		head = kind == FROGS ? 0.16f : 0.08f;
 		int[] lightColors = {0xFFDDF1FF, 0xFFCDE8B5, 0xFFE9E6FB, 0xFFE3F3D9, 0xFFCFEDF6, 0xFFFFF1E0, 0xFFE6F3DC, 0xFFFFF1E0, 0xFFF4F4F8, 0xFFE9E6FB};
 		int[] darkColors = {0xFF1B2A3A, 0xFF23331F, 0xFF28243F, 0xFF23331F, 0xFF12303A, 0xFF3A2F24, 0xFF23331F, 0xFF3A2F24, 0xFF282D33, 0xFF28243F};
 		ground = dark ? darkColors[kind] : lightColors[kind];
@@ -318,8 +318,8 @@ public static class Scene {
 			float first = r.nextFloat() * LOOP;
 			jumps[i] = new float[jumpCount];
 			for (int j = 0; j < jumpCount; j++) jumps[i][j] = (first + (j + r.nextFloat() * 0.35f) * period) % LOOP;
-			air[i] = 560 + r.nextInt(200);
-			high[i] = 0.26f + r.nextFloat() * 0.16f;
+			air[i] = 380 + r.nextInt(160);
+			high[i] = 0.1f + r.nextFloat() * 0.08f; //only a little, or the still one is easy to see
 			phase[i] = r.nextFloat();
 			boolean toLeft = r.nextBoolean();
 			if (kind == STARS) {
@@ -590,10 +590,10 @@ public static class Scene {
 	}
 
 	//Smaller copies of the pictures, with the size they have in area. The video is drawn much faster with them.
-	void fit(RectF area) {
+	void fit(RectF area, float scale) {
 		measure(area);
 		for (int i = 0; i < pictures.length; i++) {
-			int side = (int) Math.ceil(sideOf(i));
+			int side = (int) Math.ceil(sideOf(i) * scale);
 			if (side < pictures[i].getWidth()) pictures[i] = Bitmap.createScaledBitmap(pictures[i], side, side, true);
 		}
 	}
