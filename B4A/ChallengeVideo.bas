@@ -165,14 +165,9 @@ public static class Poster {
 		}
 		paint.setColor(scene.ground);
 		c.drawRoundRect(card, 28, 28, paint);
-		//brand: the icon and, at its side, two lines that start at the same place and have the same middle
-		paint.setTypeface(strong);
-		paint.setTextSize(42);
-		float name = paint.measureText("ABCMOZ");
-		paint.setTypeface(normal);
-		paint.setTextSize(27);
-		float w = Math.min(520, Math.max(name, paint.measureText(store)));
-		float x = 360 - (84 + 18 + w) / 2;
+		//brand: the icon starts where the card starts; at its side, two lines that start at the same place and have the same middle
+		float x = card.left;
+		float w = card.right - x - 84 - 18;
 		c.drawBitmap(logo, null, new RectF(x, 984, x + 84, 1068), paint);
 		float textLeft = x + 84 + 18;
 		//the capital letters are 0.7 of the size of the text
