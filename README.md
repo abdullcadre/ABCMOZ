@@ -144,6 +144,7 @@ The package name is the same, so the app updates the one already installed. In t
 
 - [x] Rebuilt from the start, with 31 activities (3.0.0)
 - [x] Realistic pictures, piano, timbila like the real one, the 11 provinces (3.1.0)
+- [x] Challenges, ten games of attention that can be shared as a video (3.2.0)
 - [ ] Interface in Changana, reviewed by a native speaker
 - [ ] Recorded voices, starting with Changana
 - [ ] More than one child on the same phone

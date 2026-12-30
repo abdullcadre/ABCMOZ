@@ -490,8 +490,8 @@ Version=14.2
 @EndOfDesignText@
 #Region  Project Attributes 
 	#ApplicationLabel: ABCMOZ
-	#VersionCode: 9
-	#VersionName: 3.1.0
+	#VersionCode: 10
+	#VersionName: 3.2.0
 	#SupportedOrientations: portrait
 	#EdgeToEdgeOldDevices: True
 	#CanInstallToExternalStorage: False

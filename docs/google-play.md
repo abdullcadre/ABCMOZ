@@ -130,10 +130,10 @@ Questions or problems: abdullcadre@gmail.com
 
 ```text
 <pt-PT>
-O ABCMOZ está todo novo: 32 actividades com imagens realistas, jogos com dez fases, um papagaio que repete a tua voz, piano e timbila com músicas, o mapa das 11 províncias, medalhas e certificados. Sem internet e sem anúncios.
+Nova aba Desafios, com 10 jogos de atenção: encontra o sapo que não salta, a bola que não gira, quem sumiu, a caixa com a bola, ilusões ópticas e padrões de números. Partilha o desafio em vídeo e vê quem encontra primeiro. Sem internet e sem anúncios.
 </pt-PT>
 <en-US>
-ABCMOZ is all new: 32 activities with realistic pictures, games with ten levels, a parrot that repeats your voice, piano and timbila with songs, the map of the 11 provinces, medals and certificates. Offline, with no ads.
+New Challenges tab, with 10 games of attention: find the frog that does not jump, the ball that does not spin, who vanished, the box with the ball, optical illusions and number patterns. Share the challenge as a video and see who finds it first. Offline, with no ads.
 </en-US>
 ```
 
@@ -150,7 +150,7 @@ Publish the site first: the privacy link must work when Google reviews the app.
 
 ## App content
 
-These answers describe the code of version 3.1.0. Check them again if the app changes.
+These answers describe the code of version 3.2.0. Check them again if the app changes.
 
 | Form | Answer |
 |---|---|
@@ -168,5 +168,5 @@ These answers describe the code of version 3.1.0. Check them again if the app ch
 
 1. In B4A, use *Tools > Private Sign Key* and load the **same upload key** of version 2.3.0.
 2. Select *Release* and use *Project > Build App Bundle*. The file is `B4A/Objects/ABCMOZ.aab`.
-3. The project has `VersionCode` 8. If Play Console already has 8 or higher, use the next number.
+3. The project has `VersionCode` 10. If Play Console already has 10 or higher, use the next number.
 4. Before sending it, install it over version 2.3.0 on a phone and confirm that the stars appear.
