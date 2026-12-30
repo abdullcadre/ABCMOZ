@@ -31,7 +31,7 @@ Letras, números, jogos e a cultura de Moçambique. Sem internet e sem anúncios
 **Full description**
 
 ```text
-O ABCMOZ ajuda as crianças a aprender a brincar. Tem 40 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
+O ABCMOZ ajuda as crianças a aprender a brincar. Tem 42 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
 
 APRENDER
 • Letras e números para traçar com o dedo.
@@ -46,8 +46,9 @@ JOGAR
 • Dez fases em cada jogo, que ficam mais difíceis aos poucos.
 
 DESAFIOS
-• Todos os sapos saltam, menos um. Consegues encontrar? São oito jogos de atenção, com movimento e ilusão óptica.
+• Todos os sapos saltam, menos um. Consegues encontrar? São dez jogos de atenção.
 • Quem sumiu entre o antes e o depois? Em que caixa ficou a bola?
+• Ilusões ópticas e padrões de números: 2, 4, 6, ?, 10.
 • Partilha o desafio em vídeo e vê quem encontra primeiro.
 
 DIVERTIR
@@ -86,7 +87,7 @@ Letters, numbers, games and the culture of Mozambique. Offline, with no ads.
 **Full description**
 
 ```text
-ABCMOZ helps children learn by playing. It has 40 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
+ABCMOZ helps children learn by playing. It has 42 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
 
 LEARN
 • Letters and numbers to trace with a finger.
@@ -101,8 +102,9 @@ PLAY
 • Ten levels in each game, harder little by little.
 
 CHALLENGES
-• Every frog jumps, except one. Can you find it? Eight games of attention, with movement and optical illusion.
+• Every frog jumps, except one. Can you find it? Ten games of attention.
 • Who vanished between before and after? Which box has the ball?
+• Optical illusions and number patterns: 2, 4, 6, ?, 10.
 • Share the challenge as a video and see who finds it first.
 
 HAVE FUN

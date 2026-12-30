@@ -9,7 +9,7 @@
 
 # ABCMOZ
 
-ABCMOZ is an Android app for young children to learn by playing: letters, numbers, animals, fruits, and the culture and provinces of Mozambique. It has 40 activities, works offline, has no ads, and speaks Portuguese, English and French, with item names in Changana.
+ABCMOZ is an Android app for young children to learn by playing: letters, numbers, animals, fruits, and the culture and provinces of Mozambique. It has 42 activities, works offline, has no ads, and speaks Portuguese, English and French, with item names in Changana.
 
 **[ABCMOZ on Google Play](https://play.google.com/store/apps/details?id=com.abdullcadre.abcmoz)**
 
@@ -45,20 +45,20 @@ It is written in [B4A](https://www.b4x.com/b4a.html) and uses only the libraries
 | Sums | Catch the mouse | Which is different? | Paint |
 | Animals | Shadows | Who vanished? | Fireworks |
 | Fruits | Odd one out | Where is the ball? | Piano |
-| Shapes | What comes next? | | |
-| Colours | More or less | | |
+| Shapes | What comes next? | Optical illusion | |
+| Colours | More or less | Which number is missing? | |
 | Clock | Repeat the music | | |
 | Culture | | | |
 | Provinces | | | |
 
-The challenges are games of attention: 42 to 54 things move, and only one is different. In the last game, a ball hides in one of up to five boxes. The movement depends only on a number, the seed, and on the time, and repeats every 12 seconds.
+The challenges are games of attention. In six of them, 42 to 54 things move, and only one is different. The others are two pictures to compare, a ball hidden in one of up to five boxes, optical illusions and number patterns. The movement depends only on a number, the seed, and on the time, and repeats every 12 seconds.
 
 A challenge can be shared as a video, made on the phone and without internet (MP4, 720 x 1280, 30 frames per second, 12 seconds). The video of the answer only opens after the child finds it. The name of the child is never in the video.
 
 ## Levels, stars and trophies
 
-- Letters and numbers have one level for each sign, always open. The other 30 games have ten levels, and each one opens when the level before has a star.
-- Each level gives one to three stars. A mistake never ends the game. In the challenges, the help costs one star, and the next level waits for a tap.
+- Letters and numbers have one level for each sign, always open. The other 32 games have ten levels, and each one opens when the level before has a star.
+- Each level gives one to three stars. A mistake never ends the game. In the challenges, the help costs one star, and the next level starts after a few seconds, so that the answer is seen.
 - Stars earn five medals: bronze (15), silver (60), gold (150), platinum (350) and diamond (700).
 - Finishing every level of a game gives a certificate with the name of the child, ready to share.
 

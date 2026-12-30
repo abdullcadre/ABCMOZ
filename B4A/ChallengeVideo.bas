@@ -14,7 +14,7 @@ Sub Process_Globals
 	Public Const STATE_STOPPED As Int = 3
 End Sub
 
-'What the video shows. With ShowAnswer it has a circle in the answer.
+'What the video shows. Title can be empty. With ShowAnswer it has a circle in the answer.
 Public Sub CreatePoster (Scene As Object, Title As String, Text As String, StoreText As String, Logo As B4XBitmap, ShowAnswer As Boolean) As Object
 	If Native.IsInitialized = False Then Native.InitializeStatic(Application.PackageName & ".challengevideo")
 	Dim strong As Typeface = Typeface.LoadFromAssets("fredoka-semibold.ttf")
@@ -157,16 +157,14 @@ public static class Poster {
 		paint.setStyle(Paint.Style.FILL);
 		paint.setColor(0xFFDE3A1F);
 		c.drawRoundRect(new RectF(36, 140, 684, 280), 28, 28, paint);
-		write(c, title, 360, 202, 44, strong, 0xFFFFFFFF, 600);
-		write(c, question, 360, 254, 33, normal, 0xFFFFFFFF, 600);
+		if (title.length() == 0) {
+			write(c, question, 360, 226, 46, strong, 0xFFFFFFFF, 600);
+		} else {
+			write(c, title, 360, 202, 44, strong, 0xFFFFFFFF, 600);
+			write(c, question, 360, 254, 33, normal, 0xFFFFFFFF, 600);
+		}
 		paint.setColor(scene.ground);
 		c.drawRoundRect(card, 28, 28, paint);
-		//watermark, behind the pictures, so that it cannot be cut out
-		c.save();
-		c.clipRect(card);
-		c.rotate(-24, 360, 634);
-		for (int row = -1; row <= 1; row++) write(c, "ABCMOZ", 360, 674 + row * 230, 130, strong, 0x11000000, 640);
-		c.restore();
 		//brand, in the middle
 		paint.setTypeface(strong);
 		paint.setTextSize(42);

@@ -50,6 +50,8 @@ Public Sub Load
 	Add("strange", AREA_CHALLENGE, "Which is different?", 10, "challenge")
 	Add("missing", AREA_CHALLENGE, "Who vanished?", 10, "challenge")
 	Add("gifts", AREA_CHALLENGE, "Where is the ball?", 10, "challenge")
+	Add("illusions", AREA_CHALLENGE, "Optical illusion", 10, "challenge")
+	Add("patterns", AREA_CHALLENGE, "Which number is missing?", 10, "challenge")
 	Add("balloons", AREA_FUN, "Pop the balloons", 0, "arcade")
 	Add("talk", AREA_FUN, "Talking parrot", 0, "talk")
 	Add("bubbles", AREA_FUN, "Bubbles", 0, "arcade")

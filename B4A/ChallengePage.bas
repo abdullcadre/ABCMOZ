@@ -27,6 +27,8 @@ Sub Class_Globals
 	Private Sharing As Boolean 'the share page is open over this one
 	Private Const BAR_H As Int = 72dip
 	Private Const AGAIN_H As Int = 58dip
+	Private WaitNumber As Int 'changes when the next level must not start by itself any more
+	Private Const NEXT_MS As Int = 3500
 End Sub
 
 Public Sub Initialize As Object
@@ -49,18 +51,21 @@ Private Sub B4XPage_Appear
 		LastTick = DateTime.Now
 		Running = True
 		Clock.Enabled = True
+		If Found Then WaitForNext
 		Return
 	End If
 	Start_Level
 End Sub
 
 Private Sub B4XPage_Disappear
+	WaitNumber = WaitNumber + 1
 	Running = False
 	Clock.Enabled = False
 	Sounds.Hush
 End Sub
 
 Private Sub B4XPage_Background
+	WaitNumber = WaitNumber + 1
 	Clock.Enabled = False
 	Sounds.Hush
 End Sub
@@ -69,17 +74,19 @@ Private Sub B4XPage_Foreground
 	If Running = False Then Return
 	LastTick = DateTime.Now
 	Clock.Enabled = True
+	If Found Then WaitForNext
 End Sub
 
 Public Sub Start_Level
 	Dim g As GameInfo = Main1.CurrentGame
 	Dim level As Int = Main1.CurrentLevel
+	WaitNumber = WaitNumber + 1
 	Found = False
 	HelpUsed = False
 	Elapsed = 0
 	Shell.Start(Root, 0)
 	Dim body As B4XView = Shell.Body
-	Dim question As String = ChallengeScene.QuestionOf(g.Id)
+	Dim question As String = ChallengeScene.QuestionOf(g.Id, level)
 	Dim top As Int = Shell.ShowPrompt(question, question)
 
 	Seed = Rnd(1, 1000000000)
@@ -126,7 +133,7 @@ Private Sub DrawHelp
 	HelpButton.AddView(Kit.CreateIcon(Theme.IC_STAR_FULL, Theme.ROW_GOLD, 18dip), w - 32dip, (h - 18dip) / 2, 18dip, 18dip)
 End Sub
 
-'After the answer: the next level only starts when the child wants.
+'After the answer: the next level starts by itself, or at once with the button.
 Private Sub DrawNext
 	Bar.RemoveAllViews
 	Dim h As Int = 52dip
@@ -157,13 +164,25 @@ End Sub
 'The video can only show the answer after it was found.
 Private Sub Open_Share (Value As Object)
 	Sounds.Play("tap")
+	WaitNumber = WaitNumber + 1
 	Dim g As GameInfo = Main1.CurrentGame
 	Sharing = True
 	Main1.PageShare.Prepare(g.Id, Main1.CurrentLevel, Seed, Found)
 	B4XPages.ShowPage("share")
 End Sub
 
+'Time to see the answer. In the last level the page waits for the child.
+Private Sub WaitForNext
+	Dim g As GameInfo = Main1.CurrentGame
+	If Main1.CurrentLevel = g.Levels Then Return
+	WaitNumber = WaitNumber + 1
+	Dim mine As Int = WaitNumber
+	Sleep(NEXT_MS)
+	If mine = WaitNumber Then Next_Challenge("")
+End Sub
+
 Private Sub Next_Challenge (Value As Object)
+	WaitNumber = WaitNumber + 1
 	Sounds.Play("tap")
 	Dim g As GameInfo = Main1.CurrentGame
 	If Main1.CurrentLevel < g.Levels Then
@@ -208,14 +227,15 @@ Private Sub ShowFound (Number As Int)
 	Shell.Body.AddView(box, 16dip, 4dip, w, h)
 	Kit.AddStars(box, stars, 14dip, (h - 26dip) / 2, 26dip, 3dip)
 	box.AddView(Kit.CreateLabel(Lang.T("You found it!"), 19, Theme.TextMain, True, "CENTER", "LEFT"), 112dip, 4dip, w - 124dip, 27dip)
-	box.AddView(Kit.CreateLabel(Lang.F("It was number {1}", Number), 15, Theme.TextMain, False, "CENTER", "LEFT"), 112dip, 30dip, w - 124dip, 21dip)
+	box.AddView(Kit.CreateLabel(Lang.F("It was number {1}", ChallengeScene.LabelOf(Scene, Number)), 15, Theme.TextMain, False, "CENTER", "LEFT"), 112dip, 30dip, w - 124dip, 21dip)
 	Kit.PopIn(box, 0)
 	If medal > 0 Then Kit.ShowPraise(stars, Lang.F("Medal: {1}", Lang.T(Progress.MedalName(medal))))
 	DrawNext
 	Say_Answer(Number)
+	WaitForNext
 End Sub
 
 Private Sub Say_Answer (Number As Object)
-	Sounds.Speak(Lang.T("You found it!") & " " & Lang.F("It was number {1}", Number))
+	Sounds.Speak(Lang.T("You found it!") & " " & Lang.F("It was number {1}", ChallengeScene.LabelOf(Scene, Number)))
 End Sub
 #End Region

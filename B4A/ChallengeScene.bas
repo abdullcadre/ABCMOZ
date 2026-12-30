@@ -4,7 +4,7 @@ ModulesStructureVersion=1
 Type=StaticCode
 Version=14.2
 @EndOfDesignText@
-'The challenges: many things that move, and only one that is different. This module has their levels, texts and drawing.
+'The challenges: many things together, and only one that is different. This module has their levels, texts and drawing.
 'Everything depends on the seed and on the time, and repeats every 12 seconds, so the video shows the same challenge again.
 Sub Process_Globals
 	Private xui As XUI
@@ -23,10 +23,13 @@ Public Sub Create (GameId As String, Level As Int, Seed As Int, Dark As Boolean)
 	Dim rows As Int = size(1)
 	Dim list1 As List
 	list1.Initialize
-	For Each name As String In Regex.Split(",", PicturesOf(GameId, Level, Seed))
-		Dim bmp As B4XBitmap = PictureOf(name)
-		list1.Add(bmp)
-	Next
+	Dim names As String = PicturesOf(GameId)
+	If names <> "" Then
+		For Each name As String In Regex.Split(",", names)
+			Dim bmp As B4XBitmap = PictureOf(name)
+			list1.Add(bmp)
+		Next
+	End If
 	Dim face As Typeface = Typeface.LoadFromAssets("fredoka-semibold.ttf")
 	Return Native.RunMethod("createScene", Array(GameId, columns, rows, Level, Seed, list1, face, Dark, Lang.T("BEFORE"), Lang.T("AFTER")))
 End Sub
@@ -37,22 +40,31 @@ Private Sub PictureOf (Name As String) As B4XBitmap
 	Return Pictures.Get(Name)
 End Sub
 
-'Columns x rows. From 42 to 54, so that it is hard to find and each one still has space for the finger of a child.
+'Columns x rows. The games that move have from 42 to 54, so that it is hard to find and each one still has space for the finger of a child.
 Private Sub GridOf (GameId As String, Level As Int) As String
-	If GameId = "gifts" Then
-		If Level <= 3 Then Return "3x1"
-		If Level <= 7 Then Return "4x1"
-		Return "5x1"
-	End If
-	'here some places are empty from the start
-	If GameId = "missing" And Level <= 5 Then Return "6x8"
-	If GameId = "missing" Then Return "6x9"
+	Select GameId
+		Case "gifts"
+			If Level <= 3 Then Return "3x1"
+			If Level <= 7 Then Return "4x1"
+			Return "5x1"
+		Case "missing"
+			'the same number again in the picture below, without one
+			If Level <= 3 Then Return "7x3"
+			If Level <= 7 Then Return "6x4"
+			Return "7x4"
+		Case "illusions"
+			Dim grids() As String = Array As String("2x3", "1x6", "4x5", "1x8", "3x3", "1x7", "5x6", "1x9", "3x4", "1x8")
+			Return grids(Level - 1)
+		Case "patterns"
+			Return "3x2"
+	End Select
 	If Level <= 3 Then Return "6x7"
 	If Level <= 6 Then Return "6x8"
 	Return "6x9"
 End Sub
 
-Private Sub PicturesOf (GameId As String, Level As Int, Seed As Int) As String
+'The other games draw their own figures.
+Private Sub PicturesOf (GameId As String) As String
 	Select GameId
 		Case "frogs"
 			Return "frog"
@@ -67,16 +79,12 @@ Private Sub PicturesOf (GameId As String, Level As Int, Seed As Int) As String
 		Case "gifts"
 			Return "gift,ball"
 		Case "missing"
-			Return "chicken,elephant,butterfly,turtle,parrot,duck,sheep,monkey,cat,zebra,lion,rabbit"
+			Return "chicken,elephant,butterfly,turtle,parrot,duck,sheep,monkey,cat,zebra,lion,rabbit,dog,cow,goat,horse,fish,bee,frog,mouse,tiger,giraffe,hippo,crocodile,buffalo,snake,turkey,car"
 	End Select
-	'the two pictures look more like each other in the last levels
-	Dim pairs() As String = Array As String("sheep,goat", "zebra,horse", "lemon,orange", "cow,buffalo", "apple,strawberry", "cat,tiger", "orange,mango", "apple,cherry", "lion,dog", "rabbit,dog")
-	Dim pair() As String = Regex.Split(",", pairs(Level - 1))
-	If Seed Mod 2 = 0 Then Return pair(1) & "," & pair(0)
-	Return pair(0) & "," & pair(1)
+	Return ""
 End Sub
 
-Public Sub QuestionOf (GameId As String) As String
+Public Sub QuestionOf (GameId As String, Level As Int) As String
 	Select GameId
 		Case "frogs"
 			Return Lang.T("Which frog is not jumping?")
@@ -89,9 +97,15 @@ Public Sub QuestionOf (GameId As String) As String
 		Case "fish"
 			Return Lang.T("Which fish goes the other way?")
 		Case "missing"
-			Return Lang.T("Who vanished between before and after?")
+			Return Lang.T("Who vanished in the picture below?")
 		Case "gifts"
 			Return Lang.T("Which box has the ball?")
+		Case "patterns"
+			Return Lang.T("Which number is missing?")
+		Case "illusions"
+			'the same order as in the Java code
+			Dim list1() As String = Array As String("Which ball in the middle is bigger?", "Which line is longer?", "Which grey square is lighter?", "Which line is crooked?")
+			Return Lang.T(list1((Level - 1) Mod 4))
 	End Select
 	Return Lang.T("Which one is different?")
 End Sub
@@ -109,9 +123,13 @@ Public Sub WrongTextOf (GameId As String) As String
 		Case "fish"
 			Return Lang.T("This one goes with the others. Try another!")
 		Case "missing"
-			Return Lang.T("Nobody vanished here. Try another place!")
+			Return Lang.T("This one is still below. Try another!")
 		Case "gifts"
 			Return Lang.T("It is not in this one. Try another!")
+		Case "patterns"
+			Return Lang.T("It is not this number. Try another!")
+		Case "illusions"
+			Return Lang.T("Your eyes were tricked. Try another!")
 	End Select
 	Return Lang.T("This one is like the others. Try another!")
 End Sub
@@ -135,6 +153,12 @@ End Sub
 Public Sub AnswerOf (Scene As Object) As Int
 	Dim number As Int = Native.RunMethod("answerOf", Array(Scene))
 	Return number
+End Sub
+
+'What is written in the place Number: the number itself or, in the number patterns, the value of the card.
+Public Sub LabelOf (Scene As Object, Number As Int) As String
+	Dim text As String = Native.RunMethod("labelOf", Array(Scene, Number))
+	Return text
 End Sub
 
 'Number of the place touched, on the ground, or 0.
@@ -161,9 +185,13 @@ End Sub
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.view.View;
@@ -192,6 +220,10 @@ public static int answerOf(Scene scene) {
 	return scene.answer + 1;
 }
 
+public static String labelOf(Scene scene, int number) {
+	return scene.labelOf(number - 1);
+}
+
 public static int numberAt(View part, Scene scene, float x, float y) {
 	return scene.indexAt(x, y, part.getWidth(), part.getHeight()) + 1;
 }
@@ -210,7 +242,7 @@ public static void removeHalf(Scene scene) {
 
 public static class Scene {
 	public static final int LOOP = 12000; //every movement fits a whole number of times in it
-	static final int FROGS = 0, BALLS = 1, STARS = 2, BUTTERFLIES = 3, FISH = 4, STRANGE = 5, MISSING = 6, GIFTS = 7;
+	static final int FROGS = 0, BALLS = 1, STARS = 2, BUTTERFLIES = 3, FISH = 4, STRANGE = 5, MISSING = 6, GIFTS = 7, ILLUSIONS = 8, PATTERNS = 9;
 	static final int SWAPS_FROM = 1900, SWAPS_TO = 9500, HOLD = 9800; //times of the boxes
 	private static final int GOOD = 0xFF1FA855;
 	private static final int WRONG = 0xFFDE3A1F;
@@ -223,7 +255,8 @@ public static class Scene {
 	private final int ink;
 	private final Bitmap[] pictures;
 	private final RectF[] parts; //the part of each picture that is not empty
-	private final int[] look; //picture of each item, or -1 in an empty place
+	private final int[] look; //picture of each item
+	private int[] below; //items of the second picture, in their new places
 	private final float[][] jumps; //when each jump starts
 	private final float[] air; //how long each jump takes
 	private final float[] high; //height of the jump, in rows
@@ -231,6 +264,10 @@ public static class Scene {
 	private final float[] phase; //from 0 to 1
 	private int[][] slots; //place of each box after each change
 	private int ballBox;
+	private int trick, hard; //kind of illusion and how hard it is, from 0 to 2
+	private boolean[] flag; //which of the two traps each figure of the illusion has
+	private int[] terms, options; //number pattern
+	private int gap; //place of the missing number
 	private final String before, after;
 	private final float head; //free space above the first row, in rows
 	private final Paint image = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -241,18 +278,20 @@ public static class Scene {
 	private float left, top, cellW, cellH, itemW, itemH, number;
 
 	Scene(String name, int columns, int rows, int level, int seed, java.util.List list, Typeface font, boolean dark, String before, String after) {
-		kind = java.util.Arrays.asList("frogs", "balls", "stars", "butterflies", "fish", "strange", "missing", "gifts").indexOf(name);
+		kind = java.util.Arrays.asList("frogs", "balls", "stars", "butterflies", "fish", "strange", "missing", "gifts", "illusions", "patterns").indexOf(name);
 		this.columns = columns;
 		this.rows = rows;
 		this.seed = seed;
 		this.before = before;
 		this.after = after;
 		count = columns * rows;
-		pictures = new Bitmap[list.size()];
+		boolean figures = kind == STRANGE;
+		pictures = new Bitmap[figures ? 2 : list.size()];
 		parts = new RectF[pictures.length];
 		for (int i = 0; i < pictures.length; i++) {
-			pictures[i] = (Bitmap) list.get(i);
-			parts[i] = visiblePart(pictures[i]);
+			pictures[i] = figures ? figure(level, seed, i == 1) : (Bitmap) list.get(i);
+			//the figures keep their margins, because one of them can be smaller
+			parts[i] = figures ? new RectF(0.04f, 0.04f, 0.96f, 0.96f) : visiblePart(pictures[i]);
 		}
 		marks = new int[count];
 		look = new int[count];
@@ -261,9 +300,9 @@ public static class Scene {
 		high = new float[count];
 		turns = new int[count];
 		phase = new float[count];
-		head = kind == FROGS ? 0.35f : kind == MISSING ? 0.6f : 0.08f;
-		int[] lightColors = {0xFFDDF1FF, 0xFFCDE8B5, 0xFFE9E6FB, 0xFFE3F3D9, 0xFFCFEDF6, 0xFFFFF1E0, 0xFFE6F3DC, 0xFFFFF1E0};
-		int[] darkColors = {0xFF1B2A3A, 0xFF23331F, 0xFF28243F, 0xFF23331F, 0xFF12303A, 0xFF3A2F24, 0xFF23331F, 0xFF3A2F24};
+		head = kind == FROGS ? 0.35f : 0.08f;
+		int[] lightColors = {0xFFDDF1FF, 0xFFCDE8B5, 0xFFE9E6FB, 0xFFE3F3D9, 0xFFCFEDF6, 0xFFFFF1E0, 0xFFE6F3DC, 0xFFFFF1E0, 0xFFF4F4F8, 0xFFE9E6FB};
+		int[] darkColors = {0xFF1B2A3A, 0xFF23331F, 0xFF28243F, 0xFF23331F, 0xFF12303A, 0xFF3A2F24, 0xFF23331F, 0xFF3A2F24, 0xFF282D33, 0xFF28243F};
 		ground = dark ? darkColors[kind] : lightColors[kind];
 		ink = dark ? 0xFFF5F6F7 : 0xFF26262B;
 		text.setTypeface(font);
@@ -291,17 +330,144 @@ public static class Scene {
 			} else {
 				turns[i] = ((level <= 3 ? 3 : 2) + r.nextInt(4)) * (toLeft ? -1 : 1);
 			}
-			if (kind == MISSING) look[i] = r.nextInt(pictures.length);
 			if (kind == STRANGE && i == answer) look[i] = 1;
 		}
-		if (kind == MISSING) {
-			ArrayList<Integer> places = new ArrayList<Integer>();
-			for (int i = 0; i < count; i++) if (i != answer) places.add(i);
-			Collections.shuffle(places, r);
-			int empty = count <= 48 ? 6 : 8;
-			for (int i = 0; i < empty; i++) look[places.get(i)] = -1;
+		if (kind == MISSING) chooseAnimals(r, level);
+		if (kind == GIFTS) mixBoxes(r, 8 + level * 12 / 10);
+		if (kind == ILLUSIONS) {
+			trick = (level - 1) % 4;
+			hard = (level - 1) / 4;
+			flag = new boolean[count];
+			for (int i = 0; i < count; i++) flag[i] = i % 2 == 0;
+			//the right one always has the trap that hides it
+			if (trick == 0) flag[answer] = true;
 		}
-		if (kind == GIFTS) mixBoxes(r, 3 + level * 7 / 10);
+		if (kind == PATTERNS) makePattern(r, level);
+	}
+
+	//All different above. Below they are the same, without one; from level 4 they also change places.
+	private void chooseAnimals(Random r, int level) {
+		ArrayList<Integer> all = new ArrayList<Integer>();
+		for (int i = 0; i < pictures.length; i++) all.add(i);
+		Collections.shuffle(all, r);
+		ArrayList<Integer> rest = new ArrayList<Integer>();
+		for (int i = 0; i < count; i++) {
+			look[i] = all.get(i);
+			if (i != answer) rest.add(i);
+		}
+		if (level > 3) Collections.shuffle(rest, r);
+		below = new int[count - 1];
+		for (int i = 0; i < below.length; i++) below[i] = rest.get(i);
+	}
+
+	private void makePattern(Random r, int level) {
+		int n = level == 7 || level == 10 ? 6 : 5;
+		terms = new int[n];
+		int step = 1;
+		int first = 1 + r.nextInt(5);
+		switch (level) {
+			case 1: step = 1 + r.nextInt(2); break;
+			case 2: step = new int[] {2, 5, 10}[r.nextInt(3)]; first = step; break;
+			case 3: step = 3 + r.nextInt(2); break;
+			case 4: step = -1 - r.nextInt(3); first = 16 + r.nextInt(10); break;
+			case 5: first = 1 + r.nextInt(3); break;
+			case 8: first = 1 + r.nextInt(3); break;
+			case 9: first = 1 + r.nextInt(3); break;
+			case 10: first = 1 + r.nextInt(3); break;
+		}
+		int stepB = 1 + r.nextInt(2), stepA = stepB + 1 + r.nextInt(2);
+		int second = first + r.nextInt(3);
+		for (int i = 0; i < n; i++) {
+			int last = i == 0 ? 0 : terms[i - 1];
+			if (i == 0) terms[i] = level == 9 ? first * first : first;
+			else if (level <= 4) terms[i] = last + step;
+			else if (level == 5) terms[i] = last * 2;
+			else if (level == 6) terms[i] = last + i;
+			else if (level == 7) terms[i] = last + (i % 2 == 1 ? stepA : stepB);
+			else if (level == 8) terms[i] = last * 2 + 1;
+			else if (level == 9) terms[i] = (first + i) * (first + i);
+			else terms[i] = i == 1 ? second : last + terms[i - 2];
+		}
+		gap = 2 + r.nextInt(n - 2);
+		int right = terms[gap];
+		ArrayList<Integer> near = new ArrayList<Integer>();
+		int apart = Math.max(1, Math.abs(terms[gap] - terms[gap - 1]));
+		for (int d : new int[] {1, -1, 2, -2, 3, apart, -3, 4, 5, 6, 7}) {
+			int v = right + d;
+			boolean seen = false;
+			for (int t : terms) if (t == v) seen = true;
+			if (v > 0 && !seen && !near.contains(v) && near.size() < count - 1) near.add(v);
+		}
+		for (int v = right + 8; near.size() < count - 1; v++) if (!near.contains(v)) near.add(v);
+		near.add(right);
+		Collections.shuffle(near, r);
+		options = new int[count];
+		for (int i = 0; i < count; i++) options[i] = near.get(i);
+		answer = near.indexOf(right);
+	}
+
+	String labelOf(int i) {
+		return String.valueOf(kind == PATTERNS ? options[i] : i + 1);
+	}
+
+	//Two figures of the same colour, almost equal. In each level they differ in another way.
+	private static Bitmap figure(int level, int seed, boolean odd) {
+		boolean second = odd == (seed % 2 == 0);
+		int[] colors = {0xFFE53935, 0xFF1E88E5, 0xFF43A047, 0xFF8E24AA, 0xFFFB8C00, 0xFF00897B};
+		int color = colors[(seed / 2) % colors.length];
+		Bitmap b = Bitmap.createBitmap(288, 288, Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(b);
+		Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+		if (level == 7 && second) color = mix(color, 0xFFFFFFFF, 0.22f);
+		p.setShader(new LinearGradient(60, 20, 220, 270, mix(color, 0xFFFFFFFF, 0.28f), mix(color, 0xFF000000, 0.16f), Shader.TileMode.CLAMP));
+		p.setStrokeJoin(Paint.Join.ROUND);
+		switch (level) {
+			case 1: c.drawPath(polygon(second ? 5 : 4, 1f), p); break;
+			case 2: c.drawPath(polygon(second ? 12 : 10, 0.5f), p); break;
+			case 3:
+				p.setStyle(Paint.Style.STROKE);
+				p.setStrokeWidth(46);
+				c.drawArc(new RectF(48, 48, 240, 240), second ? 300 : 30, 300, false, p);
+				break;
+			case 4: die(c, p, second ? 5 : 4); break;
+			case 5: c.drawOval(second ? new RectF(18, 42, 270, 246) : new RectF(18, 18, 270, 270), p); break;
+			case 6: c.drawPath(polygon(second ? 6 : 5, 1f), p); break;
+			case 7: c.drawRoundRect(new RectF(24, 24, 264, 264), 60, 60, p); break;
+			case 8: die(c, p, second ? 6 : 5); break;
+			case 9: c.drawPath(polygon(second ? 16 : 14, 0.62f), p); break;
+			default: c.drawCircle(144, 144, second ? 111 : 126, p);
+		}
+		return b;
+	}
+
+	private static int mix(int a, int b, float part) {
+		int red = Math.round(((a >> 16) & 255) * (1 - part) + ((b >> 16) & 255) * part);
+		int green = Math.round(((a >> 8) & 255) * (1 - part) + ((b >> 8) & 255) * part);
+		int blue = Math.round((a & 255) * (1 - part) + (b & 255) * part);
+		return 0xFF000000 | red << 16 | green << 8 | blue;
+	}
+
+	//With inner below 1, every other corner is nearer to the centre, which makes a star.
+	private static Path polygon(int corners, float inner) {
+		Path path = new Path();
+		for (int i = 0; i < corners; i++) {
+			double a = 2 * Math.PI * i / corners - Math.PI / 2 + (corners == 4 ? Math.PI / 4 : 0);
+			float r = 130 * (i % 2 == 1 ? inner : 1f);
+			float x = 144 + r * (float) Math.cos(a), y = 144 + r * (float) Math.sin(a);
+			if (i == 0) path.moveTo(x, y);
+			else path.lineTo(x, y);
+		}
+		path.close();
+		return path;
+	}
+
+	private static void die(Canvas c, Paint p, int dots) {
+		c.drawRoundRect(new RectF(22, 22, 266, 266), 46, 46, p);
+		Paint white = new Paint(Paint.ANTI_ALIAS_FLAG);
+		white.setColor(0xFFFFFFFF);
+		int[][] at = {{82, 82}, {206, 206}, {206, 82}, {82, 206}, {144, 144}};
+		if (dots == 6) at = new int[][] {{82, 78}, {82, 144}, {82, 210}, {206, 78}, {206, 144}, {206, 210}};
+		for (int i = 0; i < dots; i++) c.drawCircle(at[i][0], at[i][1], 25, white);
 	}
 
 	private void mixBoxes(Random r, int changes) {
@@ -367,6 +533,8 @@ public static class Scene {
 				return (phase[i] * 360f + 360f * turns[i] * (ms % LOOP) / LOOP) % 360f;
 			case FISH:
 				return 7f * wave(i, Math.abs(turns[i]) + 2, ms);
+			case MISSING:
+				return 4f * wave(i, Math.abs(turns[i]) + 1, ms);
 			case STRANGE:
 				return 8f * wave(i, Math.abs(turns[i]) + 1, ms);
 			default:
@@ -380,14 +548,6 @@ public static class Scene {
 		return 0.65f + 0.35f * wave(i, turns[i], ms);
 	}
 
-	//0 before, 1 after, -1 in the moment without pictures between them.
-	static int momentOf(int ms) {
-		int t = ms % 6000;
-		if (t < 2600) return 0;
-		if (t >= 3000 && t < 5600) return 1;
-		return -1;
-	}
-
 	private void measure(RectF area) {
 		left = area.left;
 		cellW = area.width() / columns;
@@ -399,16 +559,34 @@ public static class Scene {
 			top = area.centerY() - cellH * 0.55f;
 			return;
 		}
-		cellH = area.height() / (rows + head);
-		top = area.top + cellH * head;
+		if (kind == PATTERNS) {
+			top = area.top + area.height() * 0.44f;
+			cellH = Math.min((area.bottom - top) / rows, cellW * 0.95f);
+			itemH = cellH * 0.8f;
+			itemW = cellW * 0.86f;
+			number = itemH * 0.5f;
+			return;
+		}
+		if (kind == MISSING) {
+			//two pictures, each one with its title
+			cellH = (area.height() / 2f - labelH(area)) / rows;
+			top = area.top + labelH(area);
+		} else {
+			cellH = area.height() / (rows + head);
+			top = area.top + cellH * head;
+		}
 		number = Math.max(area.width() * 0.032f, Math.min(area.width() * 0.05f, cellH * 0.24f));
 		itemH = Math.min(cellH - number * 1.05f, cellW);
 		itemW = cellW * 0.92f;
-		if (kind != MISSING && kind != STRANGE) {
+		if (kind != MISSING && kind != STRANGE && kind != ILLUSIONS) {
 			float shapeOf = parts[0].width() / parts[0].height();
 			itemH = Math.min(itemH, itemW / shapeOf);
 			itemW = itemH * shapeOf;
 		}
+	}
+
+	private float labelH(RectF area) {
+		return area.width() * 0.085f;
 	}
 
 	//Smaller copies of the pictures, with the size they have in area. The video is drawn much faster with them.
@@ -443,20 +621,48 @@ public static class Scene {
 			drawBoxes(c, ms, withMarks, found);
 			return;
 		}
-		int moment = momentOf(ms);
-		if (kind != MISSING || moment >= 0) {
-			for (int i = 0; i < count; i++) if (isHere(i, moment)) drawShadow(c, i, ms, alphaOf(i, withMarks, found));
-			for (int i = 0; i < count; i++) if (isHere(i, moment)) drawItem(c, i, ms, alphaOf(i, withMarks, found));
+		if (kind == PATTERNS) {
+			drawPattern(c, area, ms, withMarks, found);
+			return;
 		}
+		if (kind == ILLUSIONS) {
+			drawIllusion(c, area, ms, withMarks, found);
+			return;
+		}
+		if (kind == MISSING) drawBelow(c, area, ms);
+		for (int i = 0; i < count; i++) drawShadow(c, i, i, 0f, ms, alphaOf(i, withMarks, found));
+		for (int i = 0; i < count; i++) drawItem(c, i, i, 0f, ms, alphaOf(i, withMarks, found));
 		for (int i = 0; i < count; i++) drawNumber(c, i, alphaOf(i, withMarks, found));
-		if (kind == MISSING && moment >= 0) drawMoment(c, area, moment);
 		if (!withMarks) return;
 		for (int i = 0; i < count; i++) if (marks[i] == 1) drawCross(c, i);
 		if (found) drawRing(c, area, answer, ms);
 	}
 
-	private boolean isHere(int i, int moment) {
-		return look[i] >= 0 && !(kind == MISSING && moment == 1 && i == answer);
+	//The second picture, without the answer and without numbers.
+	private void drawBelow(Canvas c, RectF area, int ms) {
+		float half = area.height() / 2f;
+		shape.setStyle(Paint.Style.FILL);
+		shape.setColor(ink);
+		shape.setAlpha(20);
+		box.set(area.left, area.top + half + labelH(area) * 0.02f, area.right, area.bottom);
+		c.drawRoundRect(box, area.width() * 0.03f, area.width() * 0.03f, shape);
+		drawTitle(c, area, area.top, before, GOOD);
+		drawTitle(c, area, area.top + half + labelH(area) * 0.12f, after, WRONG);
+		for (int i = 0; i < below.length; i++) drawShadow(c, below[i], i, half + number * 0.6f, ms, 255);
+		for (int i = 0; i < below.length; i++) drawItem(c, below[i], i, half + number * 0.6f, ms, 255);
+	}
+
+	private void drawTitle(Canvas c, RectF area, float y, String s, int color) {
+		float h = labelH(area) * 0.8f;
+		text.setTextSize(h * 0.66f);
+		text.setStyle(Paint.Style.FILL);
+		float w = text.measureText(s) / 2f + h * 0.5f;
+		shape.setStyle(Paint.Style.FILL);
+		shape.setColor(color);
+		box.set(area.centerX() - w, y, area.centerX() + w, y + h);
+		c.drawRoundRect(box, h / 2f, h / 2f, shape);
+		text.setColor(0xFFFFFFFF);
+		c.drawText(s, area.centerX(), y + h * 0.73f, text);
 	}
 
 	private int alphaOf(int i, boolean withMarks, boolean found) {
@@ -466,9 +672,10 @@ public static class Scene {
 		return 255;
 	}
 
-	private void drawShadow(Canvas c, int i, int ms, int alpha) {
-		if (kind == STARS || kind == BUTTERFLIES || kind == FISH) return;
-		oval(c, centerX(i), groundY(i) - itemH * 0.03f, 1f - lift(i, ms), alpha);
+	//Item i in the place cell, moved down by lower.
+	private void drawShadow(Canvas c, int i, int cell, float lower, int ms, int alpha) {
+		if (kind == STARS || kind == BUTTERFLIES || kind == FISH || kind == STRANGE) return;
+		oval(c, centerX(cell), groundY(cell) + lower - itemH * 0.03f, 1f - lift(i, ms), alpha);
 	}
 
 	private void oval(Canvas c, float x, float y, float near, int alpha) {
@@ -482,12 +689,12 @@ public static class Scene {
 		c.drawOval(box, shape);
 	}
 
-	private void drawItem(Canvas c, int i, int ms, int alpha) {
+	private void drawItem(Canvas c, int i, int cell, float lower, int ms, int alpha) {
 		int p = look[i];
 		RectF part = parts[p];
 		float side = sideOf(p);
-		float x = centerX(i);
-		float y = groundY(i);
+		float x = centerX(cell);
+		float y = groundY(cell) + lower;
 		if (kind == FROGS) y -= Math.min(high[i], i < columns ? head : 1f) * cellH * lift(i, ms);
 		if (kind == FISH) x += cellW * 0.07f * wave(i, Math.abs(turns[i]) + 1, ms);
 		if (kind == FISH || kind == BUTTERFLIES) y += cellH * 0.04f * wave(i, Math.abs(turns[i]) % 5 + 2, ms);
@@ -495,7 +702,7 @@ public static class Scene {
 		c.save();
 		//the origin is the middle of what is seen; a star turns around its own centre, which is a little below
 		float middle = kind == STARS ? 0.553f : 0.5f;
-		if (kind == STRANGE) middle = 1f;
+		if (kind == MISSING) middle = 1f;
 		c.translate(x, y - part.height() * side * (1f - middle));
 		c.rotate(angleOf(i, ms));
 		if (kind == BUTTERFLIES) c.scale(wingsOf(i, ms), 1f);
@@ -525,33 +732,191 @@ public static class Scene {
 		c.drawText(s, x, y, text);
 	}
 
-	private void drawMoment(Canvas c, RectF area, int moment) {
-		String s = moment == 0 ? before : after;
-		float h = cellH * 0.46f;
-		float y = area.top + cellH * 0.04f;
-		text.setTextSize(h * 0.62f);
-		text.setStyle(Paint.Style.FILL);
-		float w = text.measureText(s) / 2f + h * 0.5f;
+	//The row of numbers with one missing, and the cards to choose from.
+	private void drawPattern(Canvas c, RectF area, int ms, boolean withMarks, boolean found) {
+		int n = terms.length;
+		float w = area.width() / n;
+		float side = Math.min(w * 0.88f, area.height() * 0.26f);
+		float y = area.top + area.height() * 0.22f;
+		float beat = (float) Math.sin(ms % 1500 * Math.PI / 750);
+		for (int i = 0; i < n; i++) {
+			float x = area.left + (i + 0.5f) * w;
+			boolean hole = i == gap;
+			float size = side * (hole ? 1.02f + 0.05f * beat : 1f);
+			card(c, x, y, size, size, hole ? (found ? GOOD : WRONG) : 0xFF1E88E5, 255);
+			centred(c, hole && !found ? "?" : String.valueOf(terms[i]), x, y, size * 0.5f, size * 0.86f, 0xFFFFFFFF, 255);
+		}
+		for (int i = 0; i < count; i++) {
+			float x = centerX(i);
+			float cy = top + (i / columns + 0.5f) * cellH;
+			int alpha = alphaOf(i, withMarks, found);
+			boolean right = found && i == answer;
+			card(c, x, cy, itemW, itemH, right ? GOOD : 0xFFFFFFFF, alpha);
+			centred(c, labelOf(i), x, cy, number, itemW * 0.86f, right ? 0xFFFFFFFF : 0xFF26262B, alpha);
+			if (withMarks && marks[i] == 1) cross(c, x, cy, itemH * 0.3f);
+		}
+	}
+
+	private void card(Canvas c, float x, float y, float w, float h, int color, int alpha) {
+		float r = Math.min(w, h) * 0.2f;
 		shape.setStyle(Paint.Style.FILL);
-		shape.setColor(moment == 0 ? GOOD : WRONG);
-		box.set(area.centerX() - w, y, area.centerX() + w, y + h);
-		c.drawRoundRect(box, h / 2f, h / 2f, shape);
-		text.setColor(0xFFFFFFFF);
-		c.drawText(s, area.centerX(), y + h * 0.72f, text);
+		shape.setColor(0xFF000000);
+		shape.setAlpha(40 * alpha / 255);
+		box.set(x - w / 2f, y - h / 2f + h * 0.05f, x + w / 2f, y + h / 2f + h * 0.05f);
+		c.drawRoundRect(box, r, r, shape);
+		shape.setColor(color);
+		shape.setAlpha(alpha);
+		box.offset(0f, -h * 0.05f);
+		c.drawRoundRect(box, r, r, shape);
+	}
+
+	//Text in the middle of a card, smaller when it does not fit in max.
+	private void centred(Canvas c, String s, float x, float y, float size, float max, int color, int alpha) {
+		text.setStyle(Paint.Style.FILL);
+		text.setTextSize(size);
+		float w = text.measureText(s);
+		if (w > max) text.setTextSize(size * max / w);
+		text.setColor(color);
+		text.setAlpha(alpha);
+		c.drawText(s, x, y - (text.ascent() + text.descent()) / 2f, text);
+	}
+
+	//Four illusions. After the right answer the trap fades, and everybody sees that the others are equal.
+	private void drawIllusion(Canvas c, RectF area, int ms, boolean withMarks, boolean found) {
+		float trap = found ? 0.1f : 1f;
+		if (trick == 2) drawGreys(c, area, ms, found);
+		for (int i = 0; i < count; i++) {
+			int alpha = withMarks && (marks[i] == 1 || marks[i] == 2) ? 45 : 255;
+			float x = centerX(i);
+			float y = top + (i / columns + 0.5f) * cellH;
+			if (trick == 0) drawRound(c, i, x, y - number * 0.5f, ms, alpha, trap);
+			if (trick == 1) drawArrows(c, i, x + cellW * 0.05f, y, ms, alpha, trap);
+			if (trick == 2) drawGrey(c, i, x, y, alpha);
+			if (trick == 3) drawHatched(c, i, x + cellW * 0.05f, y, ms, alpha, trap);
+			if (trick == 0) outlined(c, labelOf(i), x, top + (i / columns + 1) * cellH - number * 0.4f, number * 1.1f, alpha);
+			if (trick == 1 || trick == 3) outlined(c, labelOf(i), left + cellW * 0.05f, y + number * 0.4f, number * 1.1f, alpha);
+			if (withMarks && marks[i] == 1) cross(c, x, y, Math.min(cellW, cellH) * 0.2f);
+		}
+		if (!found) return;
+		shape.setStyle(Paint.Style.STROKE);
+		shape.setColor(GOOD);
+		shape.setStrokeWidth(area.width() * 0.012f);
+		float x = left + answer % columns * cellW, y = top + answer / columns * cellH, m = area.width() * 0.008f;
+		box.set(x + m, y + m, x + cellW - m, y + cellH - m);
+		c.drawRoundRect(box, m * 4f, m * 4f, shape);
+	}
+
+	//Balls in the middle of others: near large ones they look smaller, near small ones they look bigger.
+	private void drawRound(Canvas c, int i, float x, float y, int ms, int alpha, float trap) {
+		float unit = Math.min(cellW, cellH - number * 1.3f) * 0.5f / 3.95f;
+		float r = unit * (i == answer ? 1.24f - 0.05f * hard : 1f);
+		boolean large = flag[i];
+		int n = large ? 6 : 9;
+		float far = unit * (large ? 2.75f : 1.75f), small = unit * (large ? 1.15f : 0.38f);
+		shape.setStyle(Paint.Style.FILL);
+		shape.setColor(0xFF1E88E5);
+		shape.setAlpha(Math.round(alpha * trap));
+		double turn = 2 * Math.PI * (ms % LOOP) / LOOP * (i % 2 == 0 ? 1 : -1);
+		for (int k = 0; k < n; k++) {
+			double a = turn + 2 * Math.PI * k / n;
+			c.drawCircle(x + far * (float) Math.cos(a), y + far * (float) Math.sin(a), small, shape);
+		}
+		shape.setColor(0xFFFB8C00);
+		shape.setAlpha(alpha);
+		c.drawCircle(x, y, r, shape);
+	}
+
+	//Lines with moving tips: open tips make the line look longer, closed ones make it look shorter.
+	private void drawArrows(Canvas c, int i, float x, float y, int ms, int alpha, float trap) {
+		float half = cellW * 0.27f * (i == answer ? 1.13f - 0.025f * hard : 1f);
+		x += cellW * 0.05f * (phase[i] * 2f - 1f);
+		float tip = Math.min(cellH * 0.3f, cellW * 0.09f);
+		float open = tip * wave(i, 2 + i % 3, ms);
+		shape.setStyle(Paint.Style.STROKE);
+		shape.setStrokeWidth(cellW * 0.012f);
+		shape.setColor(WRONG);
+		shape.setAlpha(Math.round(alpha * trap));
+		for (int end = -1; end <= 1; end += 2) {
+			float ex = x + end * half;
+			c.drawLine(ex, y, ex + end * open, y - tip, shape);
+			c.drawLine(ex, y, ex + end * open, y + tip, shape);
+		}
+		shape.setColor(ink);
+		shape.setAlpha(alpha);
+		c.drawLine(x - half, y, x + half, y, shape);
+	}
+
+	//Behind the grey squares, light and dark move from side to side.
+	private void drawGreys(Canvas c, RectF area, int ms, boolean found) {
+		shape.setStyle(Paint.Style.FILL);
+		shape.setColor(0xFFFFFFFF);
+		if (found) {
+			shape.setColor(0xFFDADADA);
+		} else {
+			float w = area.width();
+			LinearGradient g = new LinearGradient(area.left, 0, area.left + w, 0, new int[] {0xFF2A2A2A, 0xFFF2F2F2, 0xFF2A2A2A}, null, Shader.TileMode.REPEAT);
+			Matrix m = new Matrix();
+			m.setTranslate(w * (ms % LOOP) / LOOP, 0);
+			g.setLocalMatrix(m);
+			shape.setShader(g);
+		}
+		c.drawRoundRect(area, area.width() * 0.03f, area.width() * 0.03f, shape);
+		shape.setShader(null);
+	}
+
+	private void drawGrey(Canvas c, int i, float x, float y, int alpha) {
+		int level = i == answer ? 0x80 + 38 - 8 * hard : 0x80;
+		float half = Math.min(cellW, cellH) * 0.33f;
+		shape.setStyle(Paint.Style.FILL);
+		shape.setColor(0xFF000000 | level << 16 | level << 8 | level);
+		shape.setAlpha(alpha);
+		box.set(x - half, y - half, x + half, y + half);
+		c.drawRect(box, shape);
+		centred(c, labelOf(i), x, y, half * 0.8f, half * 1.6f, 0xFF000000, alpha);
+	}
+
+	//Straight lines that look crooked because of the small strokes across them.
+	private void drawHatched(Canvas c, int i, float x, float y, int ms, int alpha, float trap) {
+		float half = cellW * 0.4f;
+		float tilt = i == answer ? (4.2f - 0.7f * hard) * (seed % 2 == 0 ? 1 : -1) : 0f;
+		c.save();
+		c.rotate(tilt, x, y);
+		shape.setStyle(Paint.Style.STROKE);
+		shape.setColor(ink);
+		shape.setStrokeWidth(cellW * 0.007f);
+		shape.setAlpha(Math.round(alpha * trap));
+		float space = cellW * 0.05f, long1 = Math.min(cellH * 0.3f, cellW * 0.045f);
+		float move = space * ((ms * 6L % LOOP) / (float) LOOP);
+		float lean = long1 * (flag[i] ? 0.75f : -0.75f);
+		for (float p = -half + move; p <= half; p += space) c.drawLine(x + p - lean, y - long1, x + p + lean, y + long1, shape);
+		shape.setStrokeWidth(cellW * 0.011f);
+		shape.setAlpha(alpha);
+		c.drawLine(x - half, y, x + half, y, shape);
+		c.restore();
 	}
 
 	private void drawCross(Canvas c, int i) {
-		float x = centerX(i);
-		float y = groundY(i) - itemH / 2f;
-		float r = itemH * 0.26f;
+		cross(c, centerX(i), groundY(i) - itemH / 2f, itemH * 0.26f);
+	}
+
+	private void cross(Canvas c, float x, float y, float r) {
 		shape.setStyle(Paint.Style.STROKE);
-		shape.setStrokeWidth(itemH * 0.13f);
+		shape.setStrokeWidth(r * 0.5f);
 		shape.setColor(WRONG);
 		c.drawLine(x - r, y - r, x + r, y + r, shape);
 		c.drawLine(x - r, y + r, x + r, y - r, shape);
 	}
 
 	private void drawRing(Canvas c, RectF area, int i, int ms) {
+		if (kind == MISSING) {
+			//the places are narrow, and a circle would cut the number
+			shape.setStyle(Paint.Style.STROKE);
+			shape.setColor(GOOD);
+			shape.setStrokeWidth(area.width() * 0.01f);
+			box.set(centerX(i) - cellW * 0.48f, groundY(i) - itemH * 1.06f, centerX(i) + cellW * 0.48f, groundY(i) + number * 1.15f);
+			c.drawRoundRect(box, cellW * 0.14f, cellW * 0.14f, shape);
+			return;
+		}
 		float beat = (float) Math.sin(ms % 1000 * Math.PI / 500);
 		float tall = itemH + number; //the number stays inside too
 		float r = Math.max(Math.min(itemW, itemH * 1.3f), tall) * (0.6f + 0.02f * beat);
