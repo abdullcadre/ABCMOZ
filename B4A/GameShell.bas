@@ -15,6 +15,8 @@ Sub Class_Globals
 	Private Dots As List
 	Private Spoken As String
 	Private lblPrompt As B4XView
+	Private Question As String
+	Private NoteNumber As Int
 	Public Mistakes As Int
 	Private DoneSteps As Int
 	Private NextStars As Int
@@ -69,6 +71,8 @@ End Sub
 'Question at the top of Body, with a button that says it again. Returns the height it takes.
 Public Sub ShowPrompt (Text As String, ToSpeak As String) As Int
 	Spoken = ToSpeak
+	Question = Text
+	NoteNumber = NoteNumber + 1
 	Dim w As Int = Body.Width - 32dip
 	Dim box As B4XView = Kit.CreateClickable(Me, "Say_Again", "", Theme.Surface, Theme.SurfaceHover, Theme.Line, 14dip)
 	Body.AddView(box, 16dip, 4dip, w, PROMPT_H - 8dip)
@@ -81,8 +85,23 @@ End Sub
 
 Public Sub ChangePrompt (Text As String, ToSpeak As String)
 	Spoken = ToSpeak
+	Question = Text
+	NoteNumber = NoteNumber + 1
 	lblPrompt.Text = Text
 	Sounds.Speak(ToSpeak)
+End Sub
+
+'Short message in the place of the question, which comes back by itself.
+Public Sub ShowNote (Text As String)
+	NoteNumber = NoteNumber + 1
+	Dim mine As Int = NoteNumber
+	lblPrompt.Text = Text
+	lblPrompt.TextColor = Theme.Accent
+	Sounds.Speak(Text)
+	Sleep(2600)
+	If mine <> NoteNumber Then Return
+	lblPrompt.Text = Question
+	lblPrompt.TextColor = Theme.TextMain
 End Sub
 
 Private Sub Say_Again (Value As Object)
@@ -114,14 +133,21 @@ Public Sub StarsFromMistakes As Int
 	Return 1
 End Sub
 
-'Keeps the result and goes on. The next level starts at once, with a short message that does not stop the game.
-'Only the last level of a game opens a dialog.
-Public Sub Finish (Stars As Int)
+'Keeps the stars of the level. Returns the new medal, or 0.
+Public Sub KeepStars (Stars As Int) As Int
 	Dim g As GameInfo = Main1.CurrentGame
 	Dim medalsBefore As Int = Progress.MedalsWon
 	Progress.SetStars(g.Id, Main1.CurrentLevel, Stars)
 	Dim medal As Int = Progress.MedalsWon
-	If medal = medalsBefore Then medal = 0 'no new medal
+	If medal = medalsBefore Then Return 0
+	Return medal
+End Sub
+
+'Keeps the result and goes on. The next level starts at once, with a short message that does not stop the game.
+'Only the last level of a game opens a dialog.
+Public Sub Finish (Stars As Int)
+	Dim g As GameInfo = Main1.CurrentGame
+	Dim medal As Int = KeepStars(Stars)
 	Sounds.Play("win")
 	Dim praise As String = Lang.T("Well done!")
 	If Stars = 3 Then praise = Lang.T("Perfect!")

@@ -31,7 +31,7 @@ Letras, números, jogos e a cultura de Moçambique. Sem internet e sem anúncios
 **Full description**
 
 ```text
-O ABCMOZ ajuda as crianças a aprender a brincar. Tem 32 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
+O ABCMOZ ajuda as crianças a aprender a brincar. Tem 34 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
 
 APRENDER
 • Letras e números para traçar com o dedo.
@@ -44,6 +44,9 @@ JOGAR
 • Memória, puzzle, labirinto, sombras, o intruso, sequências e mais ou menos.
 • Apanha a fruta, balões de letras, apanha o rato e repete a música.
 • Dez fases em cada jogo, que ficam mais difíceis aos poucos.
+
+DESAFIOS
+• Todos os sapos saltam, menos um. Todas as bolas giram, menos uma. Consegues encontrar?
 
 DIVERTIR
 • Um papagaio que repete a tua voz.
@@ -80,7 +83,7 @@ Letters, numbers, games and the culture of Mozambique. Offline, with no ads.
 **Full description**
 
 ```text
-ABCMOZ helps children learn by playing. It has 32 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
+ABCMOZ helps children learn by playing. It has 34 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
 
 LEARN
 • Letters and numbers to trace with a finger.
@@ -93,6 +96,9 @@ PLAY
 • Memory, puzzle, maze, shadows, odd one out, sequences, and more or less.
 • Catch the fruit, letter balloons, catch the mouse and repeat the music.
 • Ten levels in each game, harder little by little.
+
+CHALLENGES
+• Every frog jumps, except one. Every ball spins, except one. Can you find it?
 
 HAVE FUN
 • A parrot that repeats your voice.

@@ -9,7 +9,8 @@ Sub Process_Globals
 	Type GameInfo (Id As String, Area As Int, Title As String, Levels As Int, PageId As String)
 	Public Const AREA_LEARN As Int = 0
 	Public Const AREA_PLAY As Int = 1
-	Public Const AREA_FUN As Int = 2
+	Public Const AREA_CHALLENGE As Int = 2
+	Public Const AREA_FUN As Int = 3
 	Private All As List
 End Sub
 
@@ -41,6 +42,8 @@ Public Sub Load
 	Add("sequence", AREA_PLAY, "What comes next?", 10, "quiz")
 	Add("compare", AREA_PLAY, "More or less", 10, "quiz")
 	Add("simon", AREA_PLAY, "Repeat the music", 10, "music")
+	Add("frogs", AREA_CHALLENGE, "Who is not jumping?", 10, "challenge")
+	Add("balls", AREA_CHALLENGE, "Which ball is still?", 10, "challenge")
 	Add("balloons", AREA_FUN, "Pop the balloons", 0, "arcade")
 	Add("talk", AREA_FUN, "Talking parrot", 0, "talk")
 	Add("bubbles", AREA_FUN, "Bubbles", 0, "arcade")

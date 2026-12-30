@@ -81,6 +81,7 @@ Sub Process_Globals
 	Public Const IC_TREND As Int = 42
 	Public Const IC_LEVELS As Int = 43
 	Public Const IC_OPEN As Int = 44
+	Public Const IC_SEARCH As Int = 45
 
 	'Row of icons.png: the colour of the icon
 	Public Const ROW_DARK As Int = 0

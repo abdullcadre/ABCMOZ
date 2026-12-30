@@ -9,7 +9,7 @@
 
 # ABCMOZ
 
-ABCMOZ is an Android app for young children to learn by playing: letters, numbers, animals, fruits, and the culture and provinces of Mozambique. It has 32 activities, works offline, has no ads, and speaks Portuguese, English and French, with item names in Changana.
+ABCMOZ is an Android app for young children to learn by playing: letters, numbers, animals, fruits, and the culture and provinces of Mozambique. It has 34 activities, works offline, has no ads, and speaks Portuguese, English and French, with item names in Changana.
 
 **[ABCMOZ on Google Play](https://play.google.com/store/apps/details?id=com.abdullcadre.abcmoz)**
 
@@ -35,26 +35,28 @@ It is written in [B4A](https://www.b4x.com/b4a.html) and uses only the libraries
 
 ## Activities
 
-| Learn | Play | Have fun |
-|---|---|---|
-| Letters (26 to trace) | Memory | Pop the balloons |
-| Numbers (0 to 20 to trace) | Puzzle | Talking parrot |
-| First letter | Maze | Bubbles |
-| Make words | Catch the fruit | Timbila |
-| Counting | Letter balloons | Drums |
-| Sums | Catch the mouse | Paint |
-| Animals | Shadows | Fireworks |
-| Fruits | Odd one out | Piano |
-| Shapes | What comes next? | |
-| Colours | More or less | |
-| Clock | Repeat the music | |
-| Culture | | |
-| Provinces | | |
+| Learn | Play | Challenges | Have fun |
+|---|---|---|---|
+| Letters (26 to trace) | Memory | Who is not jumping? | Pop the balloons |
+| Numbers (0 to 20 to trace) | Puzzle | Which ball is still? | Talking parrot |
+| First letter | Maze | | Bubbles |
+| Make words | Catch the fruit | | Timbila |
+| Counting | Letter balloons | | Drums |
+| Sums | Catch the mouse | | Paint |
+| Animals | Shadows | | Fireworks |
+| Fruits | Odd one out | | Piano |
+| Shapes | What comes next? | | |
+| Colours | More or less | | |
+| Clock | Repeat the music | | |
+| Culture | | | |
+| Provinces | | | |
+
+The challenges are games of attention: many frogs jump or many balls spin, and only one does not. The movement depends only on a number, the seed, and on the time, and repeats every 12 seconds.
 
 ## Levels, stars and trophies
 
-- Letters and numbers have one level for each sign, always open. The other 22 games have ten levels, and each one opens when the level before has a star.
-- Each level gives one to three stars. A mistake never ends the game.
+- Letters and numbers have one level for each sign, always open. The other 24 games have ten levels, and each one opens when the level before has a star.
+- Each level gives one to three stars. A mistake never ends the game. In the challenges, the help costs one star, and the next level waits for a tap.
 - Stars earn five medals: bronze (15), silver (60), gold (150), platinum (350) and diamond (700).
 - Finishing every level of a game gives a certificate with the name of the child, ready to share.
 
@@ -106,6 +108,7 @@ ABCMOZ/
 │   ├── MapPage.bas            Provinces
 │   ├── MemoryPage.bas, PuzzlePage.bas, MazePage.bas
 │   ├── ArcadePage.bas         Balloons, bubbles, fruit and mouse
+│   ├── ChallengePage.bas, ChallengeScene.bas    The challenges, and the drawing of them
 │   ├── MusicPage.bas          Timbila, piano, drums and repeat the music
 │   ├── TalkPage.bas, PaintPage.bas, FireworksPage.bas
 │   ├── TrophiesPage.bas       Medals and certificates

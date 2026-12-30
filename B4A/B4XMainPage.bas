@@ -4,7 +4,7 @@ ModulesStructureVersion=1
 Type=Class
 Version=14.2
 @EndOfDesignText@
-'Home: the activities of the three areas, the side menu and the tabs.
+'Home: the activities of the four areas, the side menu and the tabs.
 Sub Class_Globals
 	Private Root As B4XView
 	Public Kit As UIKit
@@ -16,7 +16,7 @@ Sub Class_Globals
 	Private Content As B4XView
 	Private Shade, Side As B4XView
 	Private SideOpen As Boolean
-	Private PlacesOfScroll(3) As Int
+	Private PlacesOfScroll(4) As Int
 	Private MainScroll As ScrollView
 	Private Visits As Int 'times this page was shown since the app opened
 	Private Reminded As Boolean
@@ -35,6 +35,7 @@ Sub Class_Globals
 	Private PageMaze As MazePage
 	Private PageArcade As ArcadePage
 	Private PageMusic As MusicPage
+	Private PageChallenge As ChallengePage
 	Private PagePaint As PaintPage
 	Private PageFireworks As FireworksPage
 	Private PageTalk As TalkPage
@@ -67,6 +68,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PageMaze.Initialize
 	PageArcade.Initialize
 	PageMusic.Initialize
+	PageChallenge.Initialize
 	PagePaint.Initialize
 	PageFireworks.Initialize
 	PageTalk.Initialize
@@ -83,6 +85,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	B4XPages.AddPage("maze", PageMaze)
 	B4XPages.AddPage("arcade", PageArcade)
 	B4XPages.AddPage("music", PageMusic)
+	B4XPages.AddPage("challenge", PageChallenge)
 	B4XPages.AddPage("paint", PagePaint)
 	B4XPages.AddPage("fireworks", PageFireworks)
 	B4XPages.AddPage("talk", PageTalk)
@@ -188,10 +191,10 @@ Private Sub BuildTabs
 	Dim tabs As B4XView = Kit.CreatePanel(Theme.SideBack)
 	Root.AddView(tabs, 0, Root.Height - TABS_H, Root.Width, TABS_H)
 	tabs.AddView(Kit.CreatePanel(Theme.Line), 0, 0, tabs.Width, 1dip)
-	Dim icons() As Int = Array As Int(Theme.IC_LEARN, Theme.IC_PLAY, Theme.IC_FUN)
-	Dim names() As String = Array As String("Learn", "Play", "Have fun")
-	Dim tw As Int = tabs.Width / 3
-	For i = 0 To 2
+	Dim icons() As Int = Array As Int(Theme.IC_LEARN, Theme.IC_PLAY, Theme.IC_SEARCH, Theme.IC_FUN)
+	Dim names() As String = Array As String("Learn", "Play", "Challenges", "Have fun")
+	Dim tw As Int = tabs.Width / 4
+	For i = 0 To 3
 		Dim selected As Boolean = (i = CurrentArea)
 		Dim row As Int = Theme.ROW_GREY
 		Dim color As Int = Theme.TextMuted
@@ -223,7 +226,7 @@ Private Sub Choose_Area (Value As Object)
 End Sub
 
 Private Sub BuildGames
-	Dim questions() As String = Array As String("What do you want to learn?", "Which game do you want?", "Time to have fun")
+	Dim questions() As String = Array As String("What do you want to learn?", "Which game do you want?", "Can you find it?", "Time to have fun")
 	Content.AddView(Kit.CreateLabel(Lang.T("Hello!"), 15, Theme.TextMuted, False, "CENTER", "LEFT"), 20dip, 14dip, Root.Width - 40dip, 22dip)
 	Content.AddView(Kit.CreateLabel(Lang.T(questions(CurrentArea)), 23, Theme.TextMain, True, "CENTER", "LEFT"), 20dip, 36dip, Root.Width - 40dip, 34dip)
 

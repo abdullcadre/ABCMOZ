@@ -88,12 +88,14 @@ Private Sub DrawGames (Parent As B4XView, Left As Int, Top As Int, Width As Int,
 	Dim c As B4XView = Kit.CreateCard(Theme.Surface, Theme.Line, 16dip)
 	Parent.AddView(c, Left, Top, Width, Height)
 	Dim list1 As List = Games.WithLevels
+	'six or seven in each row, whichever makes the pictures larger
 	Dim columns As Int = 6
+	If SquareSide(list1.Size, 7, Width, Height) > SquareSide(list1.Size, 6, Width, Height) Then columns = 7
 	Dim rows As Int = Ceil(list1.Size / columns)
 	Dim complete As Int = 0
 	Dim cw As Int = (Width - 16dip) / columns
 	Dim ch As Int = (Height - 72dip) / rows
-	Dim side As Int = Max(16dip, Min(cw - 14dip, ch - 14dip))
+	Dim side As Int = SquareSide(list1.Size, columns, Width, Height)
 	For i = 0 To list1.Size - 1
 		Dim g As GameInfo = list1.Get(i)
 		Dim done As Int = Progress.LevelsDone(g.Id, g.Levels)
@@ -111,6 +113,12 @@ Private Sub DrawGames (Parent As B4XView, Left As Int, Top As Int, Width As Int,
 	c.AddView(Kit.CreateLabel(Lang.T("Certificates"), 17, Theme.TextMain, True, "CENTER", "LEFT"), 16dip, 10dip, Width - 120dip, 30dip)
 	c.AddView(Kit.CreateLabel(complete & " / " & list1.Size, 16, Theme.TextMuted, True, "CENTER", "RIGHT"), Width - 96dip, 10dip, 80dip, 30dip)
 	c.AddView(Kit.CreateLabel(Lang.T("Finish every level of a game to get its certificate."), 11, Theme.TextMuted, False, "CENTER", "CENTER"), 8dip, Height - 25dip, Width - 16dip, 20dip)
+End Sub
+
+Private Sub SquareSide (Count As Int, Columns As Int, Width As Int, Height As Int) As Int
+	Dim cw As Int = (Width - 16dip) / Columns
+	Dim ch As Int = (Height - 72dip) / Ceil(Count / Columns)
+	Return Max(16dip, Min(cw - 14dip, ch - 14dip))
 End Sub
 
 Private Sub Tell_Missing (Value As Object)
