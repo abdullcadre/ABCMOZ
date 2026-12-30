@@ -194,7 +194,7 @@ Private Sub BuildTabs
 	Dim tabs As B4XView = Kit.CreatePanel(Theme.SideBack)
 	Root.AddView(tabs, 0, Root.Height - TABS_H, Root.Width, TABS_H)
 	tabs.AddView(Kit.CreatePanel(Theme.Line), 0, 0, tabs.Width, 1dip)
-	Dim icons() As Int = Array As Int(Theme.IC_LEARN, Theme.IC_PLAY, Theme.IC_SEARCH, Theme.IC_FUN)
+	Dim icons() As Int = Array As Int(Theme.IC_LEARN, Theme.IC_PLAY, Theme.IC_BRAIN, Theme.IC_FUN)
 	Dim names() As String = Array As String("Learn", "Play", "Challenges", "Have fun")
 	Dim tw As Int = tabs.Width / 4
 	For i = 0 To 3

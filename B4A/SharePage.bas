@@ -91,7 +91,7 @@ Private Sub DrawPage
 	Dim w As Int = host.Width - 32dip
 	Dim options As List
 	options.Initialize
-	options.Add(Array As String("challenge", Lang.T("Challenge"), Theme.IC_SEARCH))
+	options.Add(Array As String("challenge", Lang.T("Challenge"), Theme.IC_BRAIN))
 	options.Add(Array As String("answer", Lang.T("Answer"), IIf(Found, Theme.IC_OK, Theme.IC_LOCK)))
 	Kit.AddSegments(host, Me, "Choose_Mode", options, Mode, 16dip, 10dip, w, 48dip)
 
