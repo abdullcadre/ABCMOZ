@@ -36,6 +36,7 @@ Sub Class_Globals
 	Private PageArcade As ArcadePage
 	Private PageMusic As MusicPage
 	Private PageChallenge As ChallengePage
+	Public PageShare As SharePage
 	Private PagePaint As PaintPage
 	Private PageFireworks As FireworksPage
 	Private PageTalk As TalkPage
@@ -69,6 +70,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	PageArcade.Initialize
 	PageMusic.Initialize
 	PageChallenge.Initialize
+	PageShare.Initialize
 	PagePaint.Initialize
 	PageFireworks.Initialize
 	PageTalk.Initialize
@@ -86,6 +88,7 @@ Private Sub B4XPage_Created (Root1 As B4XView)
 	B4XPages.AddPage("arcade", PageArcade)
 	B4XPages.AddPage("music", PageMusic)
 	B4XPages.AddPage("challenge", PageChallenge)
+	B4XPages.AddPage("share", PageShare)
 	B4XPages.AddPage("paint", PagePaint)
 	B4XPages.AddPage("fireworks", PageFireworks)
 	B4XPages.AddPage("talk", PageTalk)

@@ -31,7 +31,7 @@ Letras, números, jogos e a cultura de Moçambique. Sem internet e sem anúncios
 **Full description**
 
 ```text
-O ABCMOZ ajuda as crianças a aprender a brincar. Tem 34 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
+O ABCMOZ ajuda as crianças a aprender a brincar. Tem 40 actividades com letras, números, animais, frutas, música e as províncias de Moçambique. Funciona sem internet e não tem publicidade.
 
 APRENDER
 • Letras e números para traçar com o dedo.
@@ -46,7 +46,9 @@ JOGAR
 • Dez fases em cada jogo, que ficam mais difíceis aos poucos.
 
 DESAFIOS
-• Todos os sapos saltam, menos um. Todas as bolas giram, menos uma. Consegues encontrar?
+• Todos os sapos saltam, menos um. Consegues encontrar? São oito jogos de atenção, com movimento e ilusão óptica.
+• Quem sumiu entre o antes e o depois? Em que caixa ficou a bola?
+• Partilha o desafio em vídeo e vê quem encontra primeiro.
 
 DIVERTIR
 • Um papagaio que repete a tua voz.
@@ -59,6 +61,7 @@ Cada fase dá até três estrelas. As estrelas dão medalhas, do bronze ao diama
 PARA OS PAIS
 • Sem conta, sem anúncios e sem compras.
 • Partilhar um certificado ou apagar o progresso pede a resposta de um adulto.
+• Os vídeos dos desafios são criados no telemóvel e nunca mostram o nome da criança.
 • O microfone só é usado pelo papagaio. A voz não é guardada nem enviada.
 
 Em português, inglês e francês, com nomes em changana. Tema claro e escuro.
@@ -83,7 +86,7 @@ Letters, numbers, games and the culture of Mozambique. Offline, with no ads.
 **Full description**
 
 ```text
-ABCMOZ helps children learn by playing. It has 34 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
+ABCMOZ helps children learn by playing. It has 40 activities with letters, numbers, animals, fruits, music and the provinces of Mozambique. It works offline and has no ads.
 
 LEARN
 • Letters and numbers to trace with a finger.
@@ -98,7 +101,9 @@ PLAY
 • Ten levels in each game, harder little by little.
 
 CHALLENGES
-• Every frog jumps, except one. Every ball spins, except one. Can you find it?
+• Every frog jumps, except one. Can you find it? Eight games of attention, with movement and optical illusion.
+• Who vanished between before and after? Which box has the ball?
+• Share the challenge as a video and see who finds it first.
 
 HAVE FUN
 • A parrot that repeats your voice.
@@ -111,6 +116,7 @@ Each level gives up to three stars. Stars earn medals, from bronze to diamond, a
 FOR PARENTS
 • No account, no ads and no purchases.
 • Sharing a certificate or deleting the progress asks for the answer of a grown-up.
+• The videos of the challenges are made on the phone and never show the name of the child.
 • Only the parrot uses the microphone. The voice is not saved or sent.
 
 In Portuguese, English and French, with names in Changana. Light and dark theme.
@@ -153,6 +159,8 @@ These answers describe the code of version 3.1.0. Check them again if the app ch
 | Advertising ID | Not used |
 | Microphone | Used by the talking parrot, after a tap and the permission of Android. Not recorded, not sent |
 | Content rating | Educational game. No violence, chat, purchases or shared location |
+
+**Before publishing the version with the challenges:** the videos are shared without the question for grown-ups. Read again the Families policy of Google Play about sharing and social features in apps for children, and answer the content rating again.
 
 ## App bundle
 
