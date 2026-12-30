@@ -8,8 +8,6 @@ Version=14.2
 Sub Class_Globals
 	Private Root As B4XView
 	Private xui As XUI
-	Private Main1 As B4XMainPage
-	Private Kit As UIKit
 	Private Shell As GameShell
 	Type Spark (X As Float, Y As Float, SpeedX As Float, SpeedY As Float, Color As Int, Life As Int, Aim As Float)
 	Private Sparks As List
@@ -27,8 +25,6 @@ End Sub
 
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
-	Main1 = B4XPages.MainPage
-	Kit = Main1.Kit
 	Shell.Initialize(Me)
 	Clock.Initialize("Clock", 33)
 End Sub

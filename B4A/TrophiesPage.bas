@@ -162,7 +162,7 @@ Private Sub Share_Certificate (Value As Object)
 	End Try
 End Sub
 
-'Landscape page of 1600 x 1130 pixels.
+'Landscape page of 1600 x 1130 pixels, the same in every phone, so the sizes here have no dip.
 Private Sub DrawCertificate (g As GameInfo) As B4XBitmap
 	Dim w As Int = 1600
 	Dim h As Int = 1130
@@ -174,13 +174,13 @@ Private Sub DrawCertificate (g As GameInfo) As B4XBitmap
 	area.Initialize(0, 0, w, h)
 	cvs.DrawRect(area, 0xFFFFFFFF, True, 0)
 	Dim edge As B4XRect
-	edge.Initialize(0, 0, w, 150)
+	edge.Initialize(0, 0, w, 150) 'ignore
 	cvs.DrawRect(edge, Theme.PRIMARY, True, 0)
 	Dim border As B4XRect
-	border.Initialize(8, 8, w - 8, h - 8)
+	border.Initialize(8, 8, w - 8, h - 8) 'ignore
 	cvs.DrawRect(border, Theme.PRIMARY, False, 16)
 	Dim logo As B4XRect
-	logo.Initialize(60, 25, 160, 125)
+	logo.Initialize(60, 25, 160, 125) 'ignore
 	cvs.DrawBitmap(xui.LoadBitmapResize(File.DirAssets, "abcmoz.png", 192, 192, True), logo)
 	Dim unit As Float = 1 / xui.Scale
 	cvs.DrawText("ABCMOZ", 185, 97, Kit.FontOf(True, 64 * unit), 0xFFFFFFFF, "LEFT")
@@ -191,7 +191,7 @@ Private Sub DrawCertificate (g As GameInfo) As B4XBitmap
 	cvs.DrawLine(400, 585, w - 400, 585, 0xFFE3E3EC, 4)
 	cvs.DrawText(Lang.F("for finishing every level of {1}", Lang.T(g.Title)), w / 2, 670, Kit.FontOf(False, 44 * unit), 0xFF26262B, "CENTER")
 	Dim picture As B4XRect
-	picture.Initialize(w / 2 - 110, 720, w / 2 + 110, 940)
+	picture.Initialize(w / 2 - 110, 720, w / 2 + 110, 940) 'ignore
 	cvs.DrawBitmap(Kit.PictureBitmap("g_" & g.Id, 288), picture)
 	cvs.DrawText(DateTime.Date(DateTime.Now), 80, h - 70, Kit.FontOf(False, 38 * unit), 0xFF5F5F6B, "LEFT")
 	cvs.DrawText("Abdul Cadre  ·  abdullcadre.github.io", w - 80, h - 70, Kit.FontOf(False, 38 * unit), 0xFF5F5F6B, "RIGHT")
